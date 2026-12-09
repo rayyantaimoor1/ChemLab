@@ -39,6 +39,7 @@
 
 import { GONE_MOL, reactionAmounts, scaledTempDelta } from './amounts.js';
 import { amountsSummary, describeAmounts } from './amounts-notebook.js';
+import { isIndicator } from './indicators.js';
 import chemicalData from '../data/chemicals.json' with { type: 'json' };
 import reactionData from '../data/reactions.json' with { type: 'json' };
 import flameTestData from '../data/flame-tests.json' with { type: 'json' };
@@ -316,6 +317,23 @@ export function createEngine({
   deepFreeze(reactions);
 
   const chemicalsById = new Map(chemicals.map((chemical) => [chemical.id, chemical]));
+
+  // A reagent of unknown concentration (stage 2.2.5): a titration's
+  // sodium hydroxide. Its record lists the concentrations it may be
+  // (`unknownConcentrationM`, curated); one is chosen for each run, and the
+  // record handed out carries it as `concentrationM`, so the moles in every
+  // vessel follow from it. Nothing else about the chemical changes.
+  const hiddenConcentration = new Map(); // id -> the merged record
+  const chemicalOf = (id) => hiddenConcentration.get(id) || chemicalsById.get(id) || null;
+
+  function setUnknownConcentration(id, concentrationM) {
+    const chemical = chemicalsById.get(id);
+    const choices = chemical?.unknownConcentrationM;
+    if (!Array.isArray(choices) || !choices.includes(concentrationM)) {
+      throw new Error(`setUnknownConcentration: ${concentrationM} M is not one of ${id}'s curated concentrations`);
+    }
+    hiddenConcentration.set(id, deepFreeze({ ...chemical, concentrationM }));
+  }
   const reactionsById = new Map(reactions.map((reaction) => [reaction.id, reaction]));
 
   // Every rule's reactant list, pre-sorted once so we never re-sort during lookup.
@@ -350,7 +368,7 @@ export function createEngine({
     const wanted = hex.toUpperCase();
 
     for (const id of reaction.products || []) {
-      const product = chemicalsById.get(id);
+      const product = chemicalOf(id);
       if (product?.colorHex?.toUpperCase() === wanted && product.colorName) {
         return product.colorName;
       }
@@ -457,7 +475,7 @@ export function createEngine({
    * wins, because it is the more specific description of what is in the vessel.
    */
   /** A catalyst's readable name for the "you still need this" message. */
-  const catalystName = (id) => chemicalsById.get(id)?.name || id;
+  const catalystName = (id) => chemicalOf(id)?.name || id;
 
   function findRule(species, state) {
     const present = new Set(species);
@@ -547,7 +565,11 @@ export function createEngine({
    */
   function resolve(speciesIds, options = {}) {
     const species = normaliseSpecies(speciesIds);
-    const state = readState(species, options);
+    // An indicator takes no part in any reaction (indicators.js): a few
+    // drops change nothing in the flask. It is looked past here and stays
+    // in the vessel whatever happens.
+    const active = species.filter((id) => !isIndicator(chemicalOf(id)));
+    const state = readState(active, options);
     const shouldLog = options.log !== false;
 
     const base = {
@@ -558,11 +580,11 @@ export function createEngine({
     };
 
     // An empty vessel has nothing to look up.
-    if (species.length === 0) {
+    if (active.length === 0) {
       return { ...base, outcome: OUTCOME.NO_REACTION, message: MESSAGES.NO_REACTION };
     }
 
-    const { rule, blocked } = findRule(species, state);
+    const { rule, blocked } = findRule(active, state);
 
     // A rule exists but a condition is holding it back. We do have data for this
     // mixture, so this is not an "unknown" and must not go in the roadmap log.
@@ -580,19 +602,19 @@ export function createEngine({
       // One lone substance sitting in a vessel is not a gap in our data, it is
       // just a substance sitting in a vessel. (A rule with a single reactant,
       // such as a decomposition on heating, is still allowed to match above.)
-      if (species.length < 2) {
+      if (active.length < 2) {
         return { ...base, outcome: OUTCOME.NO_REACTION, message: MESSAGES.NO_REACTION };
       }
 
       // What is left in the vessel after one of our own reactions finished.
       // We already said what that reaction does; there is nothing missing
       // here to report. See settledOutcomes above.
-      if (isSettled(species)) {
+      if (isSettled(active)) {
         return { ...base, outcome: OUTCOME.NO_REACTION, message: MESSAGES.NO_REACTION, settled: true };
       }
 
       // Nothing in the data files covers this combination at all.
-      if (shouldLog) recordUnknown(species);
+      if (shouldLog) recordUnknown(active);
       return { ...base, outcome: OUTCOME.UNKNOWN, message: MESSAGES.UNKNOWN };
     }
 
@@ -646,7 +668,7 @@ export function createEngine({
     }
 
     const tempDeltaC = amounts
-      ? scaledTempDelta(rule.reaction, amounts.extent, options.volumeMl, (id) => chemicalsById.get(id) || null)
+      ? scaledTempDelta(rule.reaction, amounts.extent, options.volumeMl, chemicalOf)
       : undefined;
 
     return {
@@ -716,7 +738,7 @@ export function createEngine({
     // What ran out and what was left over (stage 2.2.4), said once for the
     // whole cascade, after what was seen.
     const amounts = amountsSummary(steps, species, moles);
-    const amountsSentence = describeAmounts(amounts, (id) => chemicalsById.get(id) || null);
+    const amountsSentence = describeAmounts(amounts, chemicalOf);
 
     const message =
       steps.length > 0
@@ -744,7 +766,34 @@ export function createEngine({
     react,
 
     /** Look up one chemical record. Returns null rather than throwing. */
-    getChemical: (id) => chemicalsById.get(id) || null,
+    getChemical: chemicalOf,
+
+    /**
+     * Chooses the concentration a reagent of unknown concentration has for
+     * this run. Only one of its own curated `unknownConcentrationM` values
+     * is accepted - anything else would be inventing a reagent.
+     */
+    setUnknownConcentration,
+
+    /** The concentration chosen for this run, or null before one is. */
+    getUnknownConcentration: (id) => hiddenConcentration.get(id)?.concentrationM ?? null,
+
+    /**
+     * Picks a concentration for every reagent of unknown concentration, at
+     * random from its curated list. Called when the app opens and again
+     * when a guided run starts. `random` is for tests.
+     */
+    pickUnknownConcentrations(random = Math.random) {
+      const picked = {};
+      for (const chemical of chemicals) {
+        const choices = chemical.unknownConcentrationM;
+        if (!Array.isArray(choices) || choices.length === 0) continue;
+        const choice = choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
+        setUnknownConcentration(chemical.id, choice);
+        picked[chemical.id] = choice;
+      }
+      return picked;
+    },
 
     /** Look up one reaction rule by its id. */
     getReaction: (id) => reactionsById.get(id) || null,

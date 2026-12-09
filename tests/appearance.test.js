@@ -94,7 +94,7 @@ test('the four results that used to show grey now show their colours', () => {
 });
 
 test('a mixture nothing describes stays honestly unknown, and an empty vessel is empty', () => {
-  const unknown = appearanceFor({ speciesIds: ['hcl_1m', 'phenolphthalein_1pct'], temperatureC: 25, heatLevel: 0, electrified: false }, undefined, engine);
+  const unknown = appearanceFor({ speciesIds: ['hcl_1m', 'glucose_aq'], temperatureC: 25, heatLevel: 0, electrified: false }, undefined, engine);
   assert.equal(unknown.colorName, null);
   const empty = appearanceFor({ speciesIds: [], temperatureC: 25, heatLevel: 0, electrified: false }, undefined, engine);
   assert.equal(empty.colorName, 'colourless');
@@ -110,7 +110,7 @@ test('two colourless solutions the data says do nothing stay colourless', () => 
 test('adding something new after a reaction drops the remembered colour', () => {
   const { result } = runRule(engine.getReaction('rxn_test_fe3_thiocyanate'));
   const memory = rememberReaction(undefined, result, result.species, engine);
-  const look = appearanceFor({ speciesIds: [...result.species, 'phenolphthalein_1pct'], temperatureC: 25, heatLevel: 0, electrified: false }, memory, engine);
+  const look = appearanceFor({ speciesIds: [...result.species, 'glucose_aq'], temperatureC: 25, heatLevel: 0, electrified: false }, memory, engine);
   assert.equal(look.colorName, null);
 });
 

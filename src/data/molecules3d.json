@@ -8,6 +8,15 @@
       { "from": "h", "to": "cl", "type": "covalent" }
     ]
   },
+  "hcl_0_1m": {
+    "atoms": [
+      { "id": "h", "element": "H", "x": -0.7, "y": 0, "z": 0 },
+      { "id": "cl", "element": "Cl", "x": 0.6, "y": 0, "z": 0 }
+    ],
+    "bonds": [
+      { "from": "h", "to": "cl", "type": "covalent" }
+    ]
+  },
   "hcl_conc": {
     "atoms": [
       { "id": "h", "element": "H", "x": -0.7, "y": 0, "z": 0 },
@@ -18,6 +27,17 @@
     ]
   },
   "naoh_1m": {
+    "atoms": [
+      { "id": "na", "element": "Na", "x": -1.3, "y": 0, "z": 0 },
+      { "id": "o", "element": "O", "x": 0.3, "y": 0, "z": 0 },
+      { "id": "h", "element": "H", "x": 1.2, "y": 0.5, "z": 0 }
+    ],
+    "bonds": [
+      { "from": "o", "to": "h", "type": "covalent" },
+      { "from": "na", "to": "o", "type": "ionic" }
+    ]
+  },
+  "naoh_unknown": {
     "atoms": [
       { "id": "na", "element": "Na", "x": -1.3, "y": 0, "z": 0 },
       { "id": "o", "element": "O", "x": 0.3, "y": 0, "z": 0 },

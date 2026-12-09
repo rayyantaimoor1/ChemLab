@@ -108,6 +108,8 @@ const CHEMICAL_SOURCE_COVERS = new Set([
   'clarity', 'form', 'texture', 'boilingPoint', 'meltingPoint', 'fumes', 'storage',
   // Stage 2.2's amounts (docs/STAGE_2_2_SCHEMA.md).
   'concentration', 'acidBase',
+  // Stage 2.2.5: an indicator's colour bands, and a curated pH.
+  'indicator', 'pH',
 ]);
 
 function nonEmptyString(value) {
@@ -640,6 +642,45 @@ for (const chemical of chemicals) {
         problems.push(`${chemical.id}: acidBase.perFormula must be 1, 2 or 3 (the H⁺ or OH⁻ each formula unit gives)`);
       }
       if (!hasSource(chemical, 'acidBase')) problems.push(`${chemical.id}: acidBase needs a source that covers it`);
+    }
+
+    // Stage 2.2.5: a reagent of unknown concentration - the titration's
+    // unknown. One of these is chosen for each run; never alongside a
+    // fixed concentrationM, which would give the answer away.
+    if ('unknownConcentrationM' in chemical) {
+      const list = chemical.unknownConcentrationM;
+      if (chemical.state !== 'aqueous') problems.push(`${chemical.id}: unknownConcentrationM is only for solutions`);
+      if ('concentrationM' in chemical) problems.push(`${chemical.id}: a reagent of unknown concentration cannot also carry concentrationM`);
+      if (!Array.isArray(list) || list.length < 2 || !list.every((v) => typeof v === 'number' && v > 0 && v <= 25)) {
+        problems.push(`${chemical.id}: unknownConcentrationM must list at least two concentrations in mol/L, each above 0 and at most 25`);
+      }
+    }
+
+    // Stage 2.2.5: an indicator's colour in each pH band, rising, sourced.
+    if ('indicator' in chemical) {
+      const bands = chemical.indicator?.bands;
+      if (!Array.isArray(bands) || bands.length < 2) {
+        problems.push(`${chemical.id}: indicator.bands must list at least two colours`);
+      } else {
+        let previous = -Infinity;
+        bands.forEach((band, index) => {
+          const last = index === bands.length - 1;
+          if (!nonEmptyString(band.colorName) || !/^#[0-9A-Fa-f]{6}$/.test(band.colorHex ?? '')) {
+            problems.push(`${chemical.id}: indicator band ${index + 1} needs a colorName and a #RRGGBB colorHex`);
+          } else {
+            for (const finding of checkColourName(band.colorName, band.colorHex)) {
+              if (finding.level === 'error') problems.push(`${chemical.id}: indicator band ${index + 1}: ${finding.message}`);
+              else warnings.push(`${chemical.id}: indicator band ${index + 1}: ${finding.message}`);
+            }
+          }
+          if (last && 'belowPH' in band) problems.push(`${chemical.id}: the last indicator band runs to the top of the scale, so it takes no belowPH`);
+          if (!last && !(typeof band.belowPH === 'number' && band.belowPH > previous && band.belowPH <= 14)) {
+            problems.push(`${chemical.id}: indicator band ${index + 1} needs a belowPH above the band before it`);
+          }
+          if (!last) previous = band.belowPH;
+        });
+      }
+      if (!hasSource(chemical, 'indicator')) problems.push(`${chemical.id}: indicator needs a source that covers it`);
     }
   }
 

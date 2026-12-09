@@ -2029,7 +2029,7 @@ reason. Each that remains needs something fixed or decided first:
 
 | Rule(s) | What it needs |
 |---|---|
-| HCl + NaOH (guided titration) | goes in with the titration rebuild, stage 2.2.5 |
+| HCl + NaOH (guided titration) | done with stage 2.2.5 (2026-12-09), see §21 |
 | Grignard formation and hydrolysis | a `concentrationM` for the reagent in ether, instead of a density |
 | Phenol nitration | a `concentrationM` for concentrated nitric acid, about 16 M, from a source |
 | Ethanoic acid with PCl₅ | the rule rewritten to use pure (glacial) ethanoic acid |
@@ -2039,3 +2039,43 @@ reason. Each that remains needs something fixed or decided first:
 | Equilibria (⇌), gases bubbled in, equations in words, mixtures | stage 2.3 for gases; the rest stay the old way by design |
 | Rules where nothing has a known amount | a sourced concentration first |
 | A solid's warming (any amount gives the curated number) | a sourced enthalpy per rule |
+
+## 21. The real titration (BUILD_PHASE_2.md stage 2.2.5)
+
+Owner approved 2026-12-09. Every page below was opened on 2026-12-09.
+
+### New and changed content
+
+- **`rxn_neutralisation_hcl_naoh`** gains `coefficients` 1 : 1 : 1 : 1.
+- **Three new rules** pair the new 0.1 M acid and the unknown alkali with each other and with the
+  1 M solutions:
+  - `rxn_neutralisation_hcl0_1_naoh_unknown`;
+  - `rxn_neutralisation_hcl_naoh_unknown`;
+  - `rxn_neutralisation_hcl0_1_naoh`.
+  - Each makes NaCl and water, 1 : 1 : 1 : 1, resultPH 7.
+  - Each warms by 0.7 °C: the existing OpenStax Appendix G enthalpy applied to equal volumes of
+    0.1 M.
+  - Sources: chemguide, pH (titration) curves (products, pH); OpenStax (temperature).
+- **`hcl_0_1m`**, "Hydrochloric acid, 0.1 M (standard)": `concentrationM` 0.1, strong acid, pH 1.
+  Source: chemguide, Acids (0.1 M HCl has pH 1).
+- **`naoh_unknown`**, "Sodium hydroxide, unknown concentration":
+  - `unknownConcentrationM` [0.08, 0.09, 0.1, 0.11, 0.12];
+  - strong base, pH 13.
+  - Source: chemguide, Bases, for the method. That page works the pH for 0.5 M (13.7); pH 13 for
+    about 0.1 M is our application of the same method.
+- **`phenolphthalein_1pct`** gains `indicator.bands`: colourless below 8.3, pale pink to 10, pink
+  above. Sources: chemguide, Acid-base indicators (8.3–10.0, colourless to pink); Wikipedia,
+  Titration.
+
+### For the owner to check
+
+- **Hazards for the two dilute solutions are a judgement, not a source.** Both are marked
+  `irritant`, the cautious choice for about 0.1 M. The safety data sheet sites (Fisher, Sigma)
+  timed out, and the BBC and RSC pages would not open. A person with a safety data sheet to hand
+  should confirm or correct them.
+- **"Concordant titres agree within about 0.1 mL"** is standard practical teaching, but no page
+  that opened says it in those words. It is written as general guidance in the hints, and the
+  experiment's `source` names the Punjab textbook practical, which a person should check.
+- **Phenolphthalein's "pale pink" band (8.3–10)** is how the pages describe the change starting.
+  The hex values are drawn to match the existing colour names and are not themselves sourced.
+

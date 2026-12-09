@@ -4321,6 +4321,47 @@ html.reduce-motion .ion--anode { transform: translateX(46px); }
   border-left-color: var(--accent);
 }
 
+/* The answer box for a step that asks for the student's own result
+   (BUILD_PHASE_2.md stage 2.2.5). Controls are at least 40 px tall, the
+   project's smallest click target. */
+.guided-stepcard__answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 16px 6px;
+}
+
+.guided-stepcard__answer-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.guided-stepcard__answer-input {
+  width: 110px;
+  min-height: 40px;
+  padding: 0 8px;
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid var(--ink-60);
+  background: #FFFFFF;
+  color: var(--ink);
+}
+
+.guided-stepcard__answer-submit {
+  min-height: 40px;
+  padding: 0 14px;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #FFFFFF;
+  cursor: pointer;
+}
+
 .guided-summary-overlay {
   position: fixed;
   inset: 0;
@@ -4409,6 +4450,27 @@ html.reduce-motion .ion--anode { transform: translateX(46px); }
 .guided-summary-panel__facts dd {
   margin: 0;
   font-family: var(--font-mono);
+}
+
+/* The student's own answer against the true value (stage 2.2.5): the
+   message says within or outside the allowance; the colour reinforces it. */
+.guided-summary-panel__result {
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  border-left: 3px solid var(--ink);
+  background: #FFFFFF;
+}
+
+.guided-summary-panel__result--ok {
+  background: rgba(39, 174, 96, 0.16);
+  border-left-color: #27AE60;
+}
+
+.guided-summary-panel__result--off {
+  background: rgba(168, 112, 43, 0.16);
+  border-left-color: var(--accent);
 }
 
 .guided-summary-panel__note {

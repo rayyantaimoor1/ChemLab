@@ -881,7 +881,15 @@ const actions = createActions({
 const experimentRunner = createExperimentRunner({
   getContainer: (id) => containersById.get(id),
   onNotebookEntry: writeToNotebook,
+  // The true value a student's answer is compared with - for a titration's
+  // unknown, the concentration chosen for this run (stage 2.2.5).
+  getChemical: engine.getChemical,
 });
+
+// A reagent of unknown concentration - the titration's sodium hydroxide -
+// gets one of its curated concentrations when the app opens, and a fresh
+// one each time a guided run starts (stage 2.2.5, owner's decision).
+engine.pickUnknownConcentrations();
 
 // Which tool the student has picked up, if any. This is pure interface state -
 // which button is highlighted - so it lives here rather than in src/core/.
@@ -1148,7 +1156,7 @@ function notify() {
 // experiments.json / experiments.js). Only these are ever handed to the
 // runner - things like selectTool or viewProperties are interface state
 // with nothing for a step to validate.
-const GUIDED_ACTION_NAMES = new Set(['addChemical', 'pour', 'setHeat', 'setPower', 'stir', 'dipTool', 'recordObservation']);
+const GUIDED_ACTION_NAMES = new Set(['addChemical', 'pour', 'setHeat', 'setPower', 'stir', 'dipTool', 'recordObservation', 'enterResult']);
 
 /**
  * Rebuilds the { action, ... } shape experiments.js expects, straight from
@@ -1172,6 +1180,8 @@ function guidedPayload(actionName, args) {
       return { action: 'dipTool', toolId: args[0], containerId: args[1] };
     case 'recordObservation':
       return { action: 'recordObservation', text: args[0] };
+    case 'enterResult':
+      return { action: 'enterResult', value: args[0] };
     default:
       return null;
   }
@@ -1318,6 +1328,12 @@ function guidedStateFor() {
     objective: runnerState.objective,
     status: runnerState.status,
     expectedResult: runnerState.expectedResult,
+    // What the current step asks for - the step card shows an answer box
+    // when it is the student's own result (stage 2.2.5).
+    stepType: runnerState.step?.requiredAction?.type ?? null,
+    resultUnit: runnerState.step?.requiredAction?.unit ?? null,
+    // The student's answer compared with the truth, once given.
+    result: runnerState.result,
     feedback: guidedFeedback,
     summaryVisible: runnerState.status === EXPERIMENT_STATUS.COMPLETE && !guidedSummaryDismissed,
   };
@@ -1599,6 +1615,10 @@ const dispatch = {
   stir: wrap(actions.stir, 'stir'),
   dipTool: wrap(actions.dipTool, 'dipTool'),
   recordObservation: wrap(notebook.recordObservation, 'recordObservation'),
+  // The student's calculated answer for a guided step that asks for one
+  // (stage 2.2.5). Nothing happens on the bench: the runner compares it
+  // with the true value and writes the comparison into the notebook.
+  enterResult: wrap(() => null, 'enterResult'),
   revealReference: wrap(notebook.revealReference, null, 'revealReference'),
 
   selectTool: wrap((toolId) => {
@@ -1783,6 +1803,9 @@ const dispatch = {
     // an earlier attempt would make the very first step's instruction
     // either already satisfied by accident or flatly wrong.
     resetBenchState();
+    // A fresh bottle of any unknown for every run, so a second attempt
+    // cannot simply reuse the first answer.
+    engine.pickUnknownConcentrations();
     // The bench itself starts with nothing on it (see BASE_CONTAINER_DEFS),
     // so a guided run has to put out whatever glassware it actually needs -
     // read straight from that experiment's own curated apparatus list in

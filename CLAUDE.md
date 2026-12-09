@@ -85,6 +85,7 @@ chemlab/
 │   │   ├── engine.js         ← reaction resolution
 │   │   ├── amounts.js        ← moles, the limiting reagent, the pH of a strong excess (stage 2.2)
 │   │   ├── amounts-notebook.js ← the notebook's words for what ran out and what was left over (2.2.4)
+│   │   ├── indicators.js     ← an indicator's colour at the vessel's pH, and the notebook's words for its change (2.2.5)
 │   │   ├── container.js      ← vessel state (contents, volume, temp, pH)
 │   │   ├── actions.js        ← add / pour / heat / stir / dip
 │   │   ├── tools.js          ← pH paper, thermometer, litmus, conductivity
@@ -279,6 +280,27 @@ stage 2.2, owner approved 2026-11-22). The full schema is `docs/STAGE_2_2_SCHEMA
   equation. The validator checks them against the equation.
 - **Anything whose amount is not known counts as plenty.** A rule with no `coefficients` behaves
   exactly as before.
+
+**Indicators and unknowns** (BUILD_PHASE_2.md stage 2.2.5, owner approved 2026-12-09).
+- **`indicator.bands`** on a chemical makes it an indicator. Each band has a `colorName` and
+  `colorHex`, and every band but the last has a `belowPH`, rising:
+  ```json
+  "indicator": { "bands": [
+    { "belowPH": 8.3, "colorName": "colourless", "colorHex": "#EEF3F5" },
+    { "belowPH": 10, "colorName": "pale pink", "colorHex": "#F6C1DD" },
+    { "colorName": "pink", "colorHex": "#E0479E" } ] }
+  ```
+  - An indicator takes no part in reactions: the engine leaves it out when matching rules, and
+    adding one does not change the vessel's pH.
+  - Its colour comes only from the vessel's pH and these curated bands. No pH, no colour.
+  - The notebook says when the colour changes; the bench draws it.
+  - Curated with a source, `covers` set to `indicator`.
+- **`unknownConcentrationM`** on an aqueous chemical is a curated list of molarities, in place
+  of `concentrationM`. The engine picks one when the app opens and when a guided run starts.
+  Nothing a student reads shows the molarity or the mmol until they have given their answer.
+- **A guided step `{ "type": "enterResult", ... }`** asks for the student's calculated number.
+  It names the `chemicalId` and `quantity` it is compared with, a `unit`, a `label` and a curated
+  `tolerancePct`. Any positive number completes the step; the notebook says how close it was.
 
 ### `reactions.json`
 
@@ -678,7 +700,7 @@ owner has confirmed it. Each phase must leave the app in a working state.
 >
 > Each is a one-time capability addition. Content written after each one is
 > pure JSON again.
-| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed |
+| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; see §5 |
 | **10** | Packaging, installer polish, testing on target hardware | Installs and runs on a real 8 GB / i5 5th gen lab PC |
 
 ---

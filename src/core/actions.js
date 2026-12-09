@@ -34,6 +34,10 @@
  */
 
 import { engine as defaultEngine, OUTCOME } from './engine.js';
+import { indicatorReading, describeIndicatorChange } from './indicators.js';
+
+// engine.js's sentence for a reaction with nothing to see (describeEffects).
+const NO_VISIBLE_CHANGE = 'There was no visible change, but a reaction did take place.';
 
 /**
  * Builds the action set for one bench.
@@ -77,7 +81,7 @@ export function createActions({
    * action goes through here rather than each reimplementing the same three
    * steps.
    */
-  function checkForReaction(container) {
+  function checkForReaction(container, indicatorBefore = null) {
     const speciesIds = container.getSpeciesIds();
     const result = engine.react(speciesIds, {
       tempC: container.getTemperatureC(),
@@ -104,7 +108,23 @@ export function createActions({
       container.recheckExcessPH();
     }
 
-    return result;
+    // An indicator in the vessel shows the new pH as a colour (stage 2.2.5,
+    // indicators.js). Said after what reacted, so the sentence reads in
+    // the order a student sees it: the acid runs in, then the pink goes.
+    const indicatorText = describeIndicatorChange(indicatorBefore, readIndicator(container));
+    if (!indicatorText) return result;
+    // The colour IS the visible change, so the words that say there was
+    // none go: "No observable change" when nothing reacted, and "no
+    // visible change, but a reaction did take place" when the acid
+    // neutralised some alkali. Either would contradict the next sentence.
+    if (result.outcome === OUTCOME.NO_REACTION) return { ...result, message: indicatorText };
+    const seen = result.message.replace(NO_VISIBLE_CHANGE, '').replace(/\s{2,}/g, ' ').trim();
+    return { ...result, message: `${seen} ${indicatorText}` };
+  }
+
+  /** What an indicator in the vessel shows now, or null if there is none. */
+  function readIndicator(container) {
+    return typeof container.snapshot === 'function' ? indicatorReading(container.snapshot(), engine.getChemical) : null;
   }
 
   function emitNotebookEntry(action, containerId, text) {
@@ -133,6 +153,7 @@ export function createActions({
     // it is the number on the shelf's dispense control, not a unit promise.
     // container.add() still stores solids in grams; it works out the right
     // unit from the chemical's own state, not from this parameter's name.
+    const indicatorBefore = readIndicator(container);
     const addResult = container.add(chemicalId, amountMl);
 
     let sentence = `Added ${addResult.added} ${addResult.unit} of ${chemicalName(chemicalId)} to ${container.name}.`;
@@ -140,7 +161,7 @@ export function createActions({
       sentence += ` ${addResult.spilled} ${addResult.unit} overflowed the vessel.`;
     }
 
-    const engineResult = checkForReaction(container);
+    const engineResult = checkForReaction(container, indicatorBefore);
     sentence += ` ${engineResult.message}`;
 
     return {
@@ -163,6 +184,7 @@ export function createActions({
     const from = findContainer(fromId, 'pour');
     const to = findContainer(toId, 'pour');
 
+    const indicatorBefore = readIndicator(to);
     const pourResult = from.pourInto(to, amountMl);
 
     let sentence =
@@ -176,7 +198,7 @@ export function createActions({
     // Only the vessel that just received something new can have a fresh
     // reaction start. The source vessel lost volume, not a different mixture -
     // whatever was or was not reacting in it is unchanged.
-    const engineResult = checkForReaction(to);
+    const engineResult = checkForReaction(to, indicatorBefore);
     sentence += ` ${engineResult.message}`;
 
     return {
@@ -227,6 +249,7 @@ export function createActions({
    */
   function setHeat(containerId, level, how = {}) {
     const container = findContainer(containerId, 'setHeat');
+    const indicatorBefore = readIndicator(container);
 
     container.setHeatLevel(level);
 
@@ -235,7 +258,7 @@ export function createActions({
     // Turning the burner on or off can unlock (or, at level 0, no longer
     // satisfy) a rule that requires heat, so the contents need rechecking -
     // see CLAUDE.md section 7, "conditions gate reactions".
-    const engineResult = checkForReaction(container);
+    const engineResult = checkForReaction(container, indicatorBefore);
     const fullSentence = `${sentence} ${engineResult.message}`;
 
     return {
@@ -272,11 +295,12 @@ export function createActions({
       throw new TypeError(`warmTo() needs a temperature in °C, got ${tempC}`);
     }
 
+    const indicatorBefore = readIndicator(container);
     container.setTemperatureC(tempC);
 
     // Reaching a temperature can unlock a rule gated on it - that is the
     // whole point of raising it, so the contents have to be rechecked.
-    const engineResult = checkForReaction(container);
+    const engineResult = checkForReaction(container, indicatorBefore);
 
     const reacted = engineResult.outcome === OUTCOME.REACTION;
     const sentence = `${container.name} reached ${Math.round(tempC)} °C. ${engineResult.message}`;
@@ -303,6 +327,7 @@ export function createActions({
 
   function setPower(containerId, on) {
     const container = findContainer(containerId, 'setPower');
+    const indicatorBefore = readIndicator(container);
 
     container.setElectrified(Boolean(on));
 
@@ -312,7 +337,7 @@ export function createActions({
 
     // Switching the supply on can unlock an electrolysis rule, and switching
     // it off can stop one being satisfied - the same reason setHeat rechecks.
-    const engineResult = checkForReaction(container);
+    const engineResult = checkForReaction(container, indicatorBefore);
     const fullSentence = `${sentence} ${engineResult.message}`;
 
     return {
@@ -332,6 +357,7 @@ export function createActions({
 
   function stir(containerId) {
     const container = findContainer(containerId, 'stir');
+    const indicatorBefore = readIndicator(container);
 
     // Stirring does not add, remove, heat or cool anything - the contents were
     // already treated as evenly mixed the moment they went in (container.js
@@ -340,7 +366,7 @@ export function createActions({
     // the heat was turned up or a catalyst dropped in without anything being
     // added afterwards, nothing has re-checked the contents since. Stirring is
     // the deliberate "check again now" moment, the way it is at a real bench.
-    const engineResult = checkForReaction(container);
+    const engineResult = checkForReaction(container, indicatorBefore);
     const sentence = `The contents of ${container.name} were stirred. ${engineResult.message}`;
 
     return {

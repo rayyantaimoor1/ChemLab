@@ -2,22 +2,138 @@
   {
     "id": "exp_acid_base_titration",
     "title": "Acid–base titration",
+    "level": "fsc",
+    "objective": "Find the concentration of a sodium hydroxide solution by titrating 25 mL of it with 0.1 M standard hydrochloric acid, using phenolphthalein to see the end point.",
+    "apparatus": ["flask", "burette", "stand", "tile"],
+    "reagents": ["hcl_0_1m", "naoh_unknown", "phenolphthalein_1pct"],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Fill the burette with the 0.1 M standard hydrochloric acid.",
+        "requiredAction": { "type": "addChemical", "containerType": "burette", "chemicalId": "hcl_0_1m", "minAmountMl": 30, "maxAmountMl": 50 },
+        "hint": "Drop the 0.1 M hydrochloric acid on the burette and fill it with at least 30 mL. In a real lab you first rinse the burette with a little of the acid, so that water left in it does not dilute the acid.",
+        "onWrongAction": "The burette holds the acid you add, so fill it with the 0.1 M standard hydrochloric acid - its concentration is the one you know accurately."
+      },
+      {
+        "n": 2,
+        "instruction": "Measure exactly 25 mL of the sodium hydroxide of unknown concentration into the conical flask.",
+        "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "naoh_unknown", "minAmountMl": 25, "maxAmountMl": 25 },
+        "hint": "Choose Ask amount, drop the unknown sodium hydroxide on the conical flask, and enter 25 mL. In a real lab a 25 mL pipette delivers exactly this volume.",
+        "onWrongAction": "Measure the unknown alkali into the conical flask: exactly 25 mL of the sodium hydroxide of unknown concentration. The titration works out how many moles are in that 25 mL, so the volume has to be exact."
+      },
+      {
+        "n": 3,
+        "instruction": "Add two or three drops of phenolphthalein to the flask.",
+        "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "phenolphthalein_1pct", "maxAmountMl": 0.5 },
+        "hint": "Use the Dropper and add phenolphthalein to the flask a drop at a time. It turns pink, because the solution is alkaline.",
+        "onWrongAction": "Add only two or three drops of phenolphthalein to the flask. More indicator does not help: it is itself a weak acid, and a large amount uses up a little of the alkali."
+      },
+      {
+        "n": 4,
+        "instruction": "Clamp the burette over the flask, note the starting reading, and run the acid in while swirling until the pink just disappears.",
+        "requiredAction": { "type": "pour", "containerType": "flask" },
+        "hint": "Stand the flask on the white tile on the retort stand and clamp the burette above it. Read the burette at eye level with Look closely before you start. Open the tap, and near the end, when the pink fades more slowly, add the acid a single drop at a time: the colour goes within a drop or two.",
+        "onWrongAction": "Run the acid from the burette into the conical flask. Clamp the burette above the flask first, then open the tap."
+      },
+      {
+        "n": 5,
+        "instruction": "Read the burette again and record your first titre in the notebook: the final reading minus the starting reading.",
+        "requiredAction": { "type": "recordObservation" },
+        "hint": "Look closely at the burette and read the bottom of the meniscus at eye level, to the nearest 0.05 mL. Write both readings and the titre in the notebook. This first one is a rough titration: it tells you roughly where the end point is.",
+        "onWrongAction": "Record your burette readings in the notebook before you carry on - the calculation needs them."
+      },
+      {
+        "n": 6,
+        "instruction": "Start a second titration: measure another exactly 25 mL of the unknown sodium hydroxide into a clean conical flask.",
+        "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "naoh_unknown", "minAmountMl": 25, "maxAmountMl": 25 },
+        "hint": "Take a clean conical flask from the apparatus tray (or empty and rinse the first one) and add exactly 25 mL. If the burette has less than about 30 mL left, top it up and take a new starting reading.",
+        "onWrongAction": "Measure the unknown alkali into the conical flask: exactly 25 mL of the sodium hydroxide of unknown concentration. The titration works out how many moles are in that 25 mL, so the volume has to be exact."
+      },
+      {
+        "n": 7,
+        "instruction": "Add two or three drops of phenolphthalein.",
+        "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "phenolphthalein_1pct", "maxAmountMl": 0.5 },
+        "hint": "Use the Dropper, as before.",
+        "onWrongAction": "Add only two or three drops of phenolphthalein to the flask. More indicator does not help: it is itself a weak acid, and a large amount uses up a little of the alkali."
+      },
+      {
+        "n": 8,
+        "instruction": "Titrate again. This time run the acid in quickly to about 1 mL short of your rough titre, then add it drop by drop until the pink just disappears.",
+        "requiredAction": { "type": "pour", "containerType": "flask" },
+        "hint": "Your rough titre tells you where the end point is, so you can go fast until just before it and then slowly. Swirl after every drop.",
+        "onWrongAction": "Run the acid from the burette into the conical flask. Clamp the burette above the flask first, then open the tap."
+      },
+      {
+        "n": 9,
+        "instruction": "Record your second titre in the notebook.",
+        "requiredAction": { "type": "recordObservation" },
+        "hint": "Starting reading, final reading, and the difference. Good titres agree with each other to within about 0.1 mL.",
+        "onWrongAction": "Record your burette readings in the notebook before you carry on."
+      },
+      {
+        "n": 10,
+        "instruction": "Do a third titration: another exactly 25 mL of the unknown into a clean flask.",
+        "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "naoh_unknown", "minAmountMl": 25, "maxAmountMl": 25 },
+        "hint": "A fresh flask, exactly 25 mL, and top up the burette if it is running low.",
+        "onWrongAction": "Measure the unknown alkali into the conical flask: exactly 25 mL of the sodium hydroxide of unknown concentration. The titration works out how many moles are in that 25 mL, so the volume has to be exact."
+      },
+      {
+        "n": 11,
+        "instruction": "Add two or three drops of phenolphthalein.",
+        "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "phenolphthalein_1pct", "maxAmountMl": 0.5 },
+        "hint": "Use the Dropper, as before.",
+        "onWrongAction": "Add only two or three drops of phenolphthalein to the flask. More indicator does not help: it is itself a weak acid, and a large amount uses up a little of the alkali."
+      },
+      {
+        "n": 12,
+        "instruction": "Titrate a third time, drop by drop near the end point.",
+        "requiredAction": { "type": "pour", "containerType": "flask" },
+        "hint": "As before: quickly to about 1 mL short, then a drop at a time until the pink just goes.",
+        "onWrongAction": "Run the acid from the burette into the conical flask. Clamp the burette above the flask first, then open the tap."
+      },
+      {
+        "n": 13,
+        "instruction": "Record your third titre in the notebook.",
+        "requiredAction": { "type": "recordObservation" },
+        "hint": "Titres that agree to within about 0.1 mL are called concordant. Average the concordant ones and leave out the rough titration if it is well off.",
+        "onWrongAction": "Record your burette readings in the notebook before you carry on."
+      },
+      {
+        "n": 14,
+        "instruction": "Work out the concentration of the sodium hydroxide, in mol/L, from your average concordant titre, and enter it.",
+        "requiredAction": { "type": "enterResult", "chemicalId": "naoh_unknown", "quantity": "concentrationM", "unit": "M", "label": "the concentration of the sodium hydroxide", "tolerancePct": 2 },
+        "hint": "Moles of HCl = 0.1 × average titre ÷ 1000. HCl and NaOH react one to one, so that is also the moles of NaOH in the 25 mL. Concentration of NaOH = moles ÷ 0.025 L. Shortcut: c(NaOH) = 0.1 × titre ÷ 25.",
+        "onWrongAction": "Enter your answer as a number of mol/L, for example 0.104."
+      }
+    ],
+    "expectedResult": {
+      "indicatorColour": "pink in the alkali, turning colourless within a drop or two at the end point",
+      "endpointPH": 7,
+      "concordantTitres": "within about 0.1 mL of each other",
+      "calculation": "c(NaOH) = 0.1 × average titre ÷ 25, which should be within 2% of the true value"
+    },
+    "theory": "Hydrochloric acid and sodium hydroxide react one mole to one mole: HCl + NaOH → NaCl + H₂O. The acid's concentration is known accurately - it is a standard solution - so the volume of it needed to use up exactly all the alkali (the titre) gives the moles of acid, and therefore the moles of sodium hydroxide in the 25 mL sample. Dividing by the sample's volume gives its concentration. For a strong acid and a strong alkali the pH stays high until the alkali is almost used up and then plunges through 7 in a drop or two, so phenolphthalein, which is pink above about pH 8.3 and colourless below it, shows the end point sharply.",
+    "source": "Jim Clark, chemguide — pH (titration) curves and Acid-base indicators; Wikipedia — Titration (method, swirling, dropwise addition near the end point); Punjab Curriculum and Textbook Board, Chemistry 11 practical — acid-base titration"
+  },
+  {
+    "id": "exp_neutralisation_ph_paper",
+    "title": "Neutralisation with pH paper",
     "level": "matric",
-    "objective": "Neutralise a measured volume of sodium hydroxide with hydrochloric acid, and use pH paper to find the point where the mixture is neither acidic nor alkaline.",
+    "objective": "Neutralise exactly 25 mL of 1 M sodium hydroxide with the same volume of 1 M hydrochloric acid, and use pH paper to show that the mixture ends up neither acidic nor alkaline.",
     "apparatus": ["beaker", "stirring_rod", "ph_paper", "thermometer"],
     "reagents": ["naoh_1m", "hcl_1m"],
     "steps": [
       {
         "n": 1,
-        "instruction": "Put about 25 mL of sodium hydroxide solution into the beaker.",
+        "instruction": "Put exactly 25 mL of sodium hydroxide solution into the beaker.",
         "requiredAction": {
           "type": "addChemical",
           "containerType": "beaker",
           "chemicalId": "naoh_1m",
-          "minAmountMl": 15,
-          "maxAmountMl": 40
+          "minAmountMl": 25,
+          "maxAmountMl": 25
         },
-        "hint": "The alkali goes in first, because it is the solution you are testing. Take sodium hydroxide from the shelf and dispense it into the beaker.",
+        "hint": "The alkali goes in first, because it is the solution you are testing. Choose Ask amount, then drop sodium hydroxide on the beaker and enter 25 mL.",
         "onWrongAction": "Start by putting the alkali in the beaker. Sodium hydroxide is the solution being neutralised, so it goes in first and the acid is added to it afterwards."
       },
       {
@@ -29,15 +145,15 @@
       },
       {
         "n": 3,
-        "instruction": "Add about 25 mL of hydrochloric acid to the same beaker.",
+        "instruction": "Add exactly 25 mL of hydrochloric acid to the same beaker.",
         "requiredAction": {
           "type": "addChemical",
           "containerType": "beaker",
           "chemicalId": "hcl_1m",
-          "minAmountMl": 15,
-          "maxAmountMl": 40
+          "minAmountMl": 25,
+          "maxAmountMl": 25
         },
-        "hint": "The acid is added to the alkali, not the other way round. Both solutions are the same strength here, so a similar volume will neutralise it.",
+        "hint": "The acid is added to the alkali, not the other way round. Both solutions are 1 M, so exactly the same volume neutralises it. A few mL more of either would leave the mixture acidic or alkaline - try it afterwards, and dip the paper again.",
         "onWrongAction": "This step needs hydrochloric acid added to the beaker that already holds the sodium hydroxide. Adding it to a different vessel keeps the two apart, so no neutralisation can happen."
       },
       {
@@ -76,7 +192,7 @@
       "observation": "The strongly alkaline solution became neutral, and the beaker grew noticeably warmer. Nothing changed colour and no gas was given off."
     },
     "theory": "An acid and an alkali neutralise each other. The H⁺ ions from the hydrochloric acid and the OH⁻ ions from the sodium hydroxide join to form water, while the Na⁺ and Cl⁻ ions stay dissolved as spectator ions, leaving ordinary salt water behind. Because bonds are formed as the water is made, the reaction gives out heat, which is why the beaker warms up. The end point is where neither acid nor alkali is left in excess, and for a strong acid with a strong alkali that point is at pH 7.",
-    "note": "This version of the lab does not calculate concentration from the volumes used. The neutralised mixture is shown at its curated pH of 7 whatever volume of acid you add, so treat this as a demonstration of the technique and of what neutralisation looks like, not as a quantitative titration. A real titration measures the exact volume of acid needed and uses it to work out the unknown concentration.",
+    "note": "Equal volumes of the two 1 M solutions neutralise each other exactly, so the mixture reads pH 7. The lab counts amounts, so a few mL more of either leaves it acidic or alkaline - which is why a real titration adds the acid a drop at a time from a burette, with an indicator to show the end point. The FSc experiment 'Acid–base titration' does exactly that, and uses it to find an unknown concentration.",
     "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — acids, bases and salts; reaction data from rxn_neutralisation_hcl_naoh in reactions.json"
   },
   {

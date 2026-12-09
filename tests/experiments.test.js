@@ -422,6 +422,7 @@ test('a runner with no container lookup does not accuse the student of a vessel 
 test('the real data file holds the two Phase 7 experiments', () => {
   const ids = experimentData.map((experiment) => experiment.id);
   assert.ok(ids.includes('exp_acid_base_titration'));
+  assert.ok(ids.includes('exp_neutralisation_ph_paper'));
   assert.ok(ids.includes('exp_precipitation_lead_iodide'));
 });
 
@@ -451,8 +452,8 @@ test('every step is numbered in order and carries an instruction, hint and wrong
 
 test('every id the real experiments name actually resolves', () => {
   const toolIds = new Set(Object.values(TOOL));
-  const knownActions = new Set(['addChemical', 'pour', 'setHeat', 'stir', 'dipTool', 'recordObservation']);
-  const knownTypes = new Set(['beaker', 'test_tube', 'conical_flask']);
+  const knownActions = new Set(['addChemical', 'pour', 'setHeat', 'stir', 'dipTool', 'recordObservation', 'enterResult']);
+  const knownTypes = new Set(['beaker', 'test_tube', 'conical_flask', 'flask', 'burette']);
 
   for (const experiment of experimentData) {
     for (const reagentId of experiment.reagents) {
@@ -551,8 +552,8 @@ function performExperiment(experimentId) {
   return { runner, containers, judgements };
 }
 
-test('the titration can be completed by following its own steps', () => {
-  const { runner, containers, judgements } = performExperiment('exp_acid_base_titration');
+test('the neutralisation demo can be completed by following its own steps', () => {
+  const { runner, containers, judgements } = performExperiment('exp_neutralisation_ph_paper');
 
   assert.ok(judgements.every((judgement) => judgement === JUDGEMENT.CORRECT), `unexpected judgements: ${judgements}`);
   assert.equal(runner.getState().status, STATUS.COMPLETE);
@@ -562,8 +563,8 @@ test('the titration can be completed by following its own steps', () => {
   assert.equal(beaker.getPH(), runner.getState().expectedResult.endpointPH);
 });
 
-test('the titration really does warm up by the amount it claims', () => {
-  const { containers, runner } = performExperiment('exp_acid_base_titration');
+test('the neutralisation demo really does warm up by the amount it claims', () => {
+  const { containers, runner } = performExperiment('exp_neutralisation_ph_paper');
   const rise = containers.get('beaker_1').getTemperatureC() - 25;
   assert.equal(rise, runner.getState().expectedResult.temperatureRiseC);
 });

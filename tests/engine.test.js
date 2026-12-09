@@ -897,8 +897,8 @@ test('a real combination we have no data for is refused, not guessed', async () 
   const { createEngine: create } = await import('../src/core/engine.js');
   const engine = create();
 
-  // Nothing in reactions.json covers copper sulfate with phenolphthalein.
-  const result = engine.react(['cuso4_0_5m', 'phenolphthalein_1pct']);
+  // Nothing in reactions.json covers copper sulfate with glucose.
+  const result = engine.react(['cuso4_0_5m', 'glucose_aq']);
 
   assert.equal(result.outcome, OUTCOME.UNKNOWN);
   assert.equal(result.message, MESSAGES.UNKNOWN);
@@ -1014,9 +1014,9 @@ test('a blocked rule is only blamed when it explains the whole vessel', async ()
   assert.match(engine.resolve(['cuso4_0_5m']).message, /needs an electric current/);
 
   // Add something that rule says nothing about and the honest answer
-  // changes: we do not know what phenolphthalein does with copper sulfate,
+  // changes: we do not know what glucose does with copper sulfate,
   // and blaming the missing current would imply that we do.
-  const withExtra = engine.resolve(['cuso4_0_5m', 'phenolphthalein_1pct']);
+  const withExtra = engine.resolve(['cuso4_0_5m', 'glucose_aq']);
   assert.equal(withExtra.outcome, OUTCOME.UNKNOWN);
 });
 

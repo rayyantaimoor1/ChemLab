@@ -58,6 +58,7 @@
  */
 
 import { OUTCOME } from '../core/engine.js';
+import { indicatorReading, isIndicator } from '../core/indicators.js';
 import { heatLookFor } from './heat-look.js';
 import { colouredGasesFor, fumesFor } from './gas-look.js';
 
@@ -316,9 +317,22 @@ export function clarityFor(species, engine) {
   return worst < 0 ? null : CLARITY_ORDER[worst];
 }
 
-function colourFor(species, memory, engine, snapshot) {
+function colourFor(allSpecies, memory, engine, snapshot) {
+  // 0. An indicator showing a colour (stage 2.2.5): phenolphthalein pink in
+  //    the alkali. Read from the same curated bands the notebook uses
+  //    (src/core/indicators.js). Its pH not known: honestly not known.
+  const indicator = indicatorReading(snapshot, engine.getChemical);
+  const others = allSpecies.filter((id) => !isIndicator(engine.getChemical(id)));
+  if (indicator && !indicator.colorName && others.length > 0) return { colorHex: UNKNOWN_HEX, colorName: null };
+  if (indicator && indicator.colorName && indicator.colorName !== 'colourless') {
+    return { colorHex: indicator.colorHex, colorName: indicator.colorName };
+  }
+
   // 1. The reaction that made what is in the vessel now.
-  if (memory?.colour && memory.speciesKey === keyOf(species)) return memory.colour;
+  if (memory?.colour && memory.speciesKey === keyOf(allSpecies)) return memory.colour;
+
+  // A colourless indicator adds nothing to the colour: look at the rest.
+  const species = others.length > 0 ? others : allSpecies;
 
   // 2. One substance.
   if (species.length === 1) {

@@ -554,7 +554,7 @@ test('a real bench: an unknown combination is reported honestly, not guessed', a
   containers.set('beaker', beakerReal);
 
   actions.addChemical('beaker', 'cuso4_0_5m', 20);
-  const result = actions.addChemical('beaker', 'phenolphthalein_1pct', 5);
+  const result = actions.addChemical('beaker', 'glucose_aq', 5);
 
   assert.equal(result.engineResult.outcome, OUTCOME.UNKNOWN);
   assert.match(result.notebookText, /isn't available in this version/);

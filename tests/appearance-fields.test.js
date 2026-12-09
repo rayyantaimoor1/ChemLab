@@ -65,6 +65,7 @@ test('a chemical source names what it confirms, with a link and a date', () => {
           boilingPoint: 'boilingPointC', meltingPoint: 'meltingPointC',
           fumes: 'fumes', storage: 'storage',
           concentration: 'concentrationM', acidBase: 'acidBase',
+          indicator: 'indicator', pH: 'pH',
         }[word];
         assert.ok(field, `${chemical.id}: covers "${word}"`);
         assert.ok(field in chemical, `${chemical.id}: a source confirms ${word}, but there is no ${field}`);

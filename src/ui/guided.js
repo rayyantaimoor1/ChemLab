@@ -29,6 +29,11 @@
  * be exactly the kind of confidently-wrong judgement CLAUDE.md section 6
  * rules out for chemistry, just applied to marking instead. A human reads
  * both columns and decides.
+ *
+ * The one exception is a number the student calculated (stage 2.2.5, the
+ * titration's concentration). There the true value is known exactly, the
+ * tolerance is curated in the experiment, and the comparison is worked out
+ * in experiments.js - this file only shows its sentence, first.
  */
 
 import { engine } from '../core/engine.js';
@@ -269,6 +274,11 @@ export function mountGuidedStepCard({ root, getState, dispatch, subscribe }) {
       card.appendChild(hintText);
     }
 
+    // A step that asks for the student's own calculated answer (stage
+    // 2.2.5): a number box and a button. The runner compares the answer
+    // with the true value and the notebook says how close it was.
+    if (guided.stepType === 'enterResult') card.appendChild(answerForm(guided.resultUnit));
+
     if (guided.feedback) {
       const onTrack = ON_TRACK_JUDGEMENTS.has(guided.feedback.judgement);
       const feedback = document.createElement('p');
@@ -278,6 +288,34 @@ export function mountGuidedStepCard({ root, getState, dispatch, subscribe }) {
     }
 
     root.appendChild(card);
+  }
+
+  /** The answer box for an enterResult step. */
+  function answerForm(unit) {
+    const form = document.createElement('form');
+    form.className = 'guided-stepcard__answer';
+    const label = document.createElement('label');
+    label.className = 'guided-stepcard__answer-label';
+    label.textContent = unit ? `Your answer (${unit})` : 'Your answer';
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.step = 'any';
+    input.min = '0';
+    input.inputMode = 'decimal';
+    input.className = 'guided-stepcard__answer-input';
+    input.required = true;
+    label.appendChild(input);
+    const submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.className = 'guided-stepcard__answer-submit';
+    submit.textContent = 'Check my answer';
+    form.append(label, submit);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = Number.parseFloat(input.value);
+      if (Number.isFinite(value) && value > 0) dispatch.enterResult(value);
+    });
+    return form;
   }
 
   subscribe(() => keepFocus(root, render));
@@ -401,6 +439,16 @@ export function mountGuidedSummary({ root, getState, dispatch, subscribe }) {
     title.textContent = `${guided.title} — complete`;
     panel.appendChild(title);
 
+    // The student's own answer and how close it came (stage 2.2.5) - the
+    // one thing here that IS checked, against the true value. First, so it
+    // is read before the long list of vessels below.
+    if (guided.result) {
+      const result = document.createElement('p');
+      result.className = `guided-summary-panel__result guided-summary-panel__result--${guided.result.within ? 'ok' : 'off'}`;
+      result.textContent = guided.result.text;
+      panel.appendChild(result);
+    }
+
     const columns = document.createElement('div');
     columns.className = 'guided-summary-panel__columns';
 
@@ -467,7 +515,9 @@ export function mountGuidedSummary({ root, getState, dispatch, subscribe }) {
     // file header on why nothing here computes a verdict.
     const note = document.createElement('p');
     note.className = 'guided-summary-panel__note';
-    note.textContent = 'Compare the two columns yourself - nothing here is auto-marked.';
+    note.textContent = guided.result
+      ? 'Apart from your answer above, compare the two columns yourself - nothing else here is marked.'
+      : 'Compare the two columns yourself - nothing here is auto-marked.';
     panel.appendChild(note);
 
     overlay.appendChild(panel);

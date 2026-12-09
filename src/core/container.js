@@ -44,6 +44,7 @@
 
 import { ROOM_TEMPERATURE_C } from './engine.js';
 import { GONE_MOL, amountForMoles, molesFollowAmount, molesFor, strongExcessPH } from './amounts.js';
+import { isIndicator } from './indicators.js';
 
 /** How an amount is measured. Liquids are counted in millilitres, solids in grams. */
 export const UNIT = {
@@ -342,7 +343,9 @@ export function createContainer({
         contents.set(speciesId, { amount: added, unit: useUnit, mol: addedMol });
       }
 
-      recalculatePH();
+      // A few drops of indicator change nothing about the pH (indicators.js);
+      // working it out afresh would only lose a pH a reaction set.
+      if (!isIndicator(lookup(speciesId))) recalculatePH();
       return { added, spilled, overflowed: spilled > 0, unit: useUnit };
     },
 

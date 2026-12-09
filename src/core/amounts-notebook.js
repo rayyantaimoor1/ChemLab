@@ -79,8 +79,21 @@ function list(words) {
   return `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
 }
 
-/** "0.5 g", "8.5 mmol" - grams for a solid, mL for a pure liquid, else mmol. */
+/**
+ * True for a reagent whose concentration the student is finding out - a
+ * titration's unknown (stage 2.2.5). Its moles would give the answer away,
+ * so nothing a student reads ever states them.
+ */
+export function amountIsHidden(chemical) {
+  return Array.isArray(chemical?.unknownConcentrationM);
+}
+
+/**
+ * "0.5 g", "8.5 mmol" - grams for a solid, mL for a pure liquid, else
+ * mmol; null for a reagent whose amount is hidden.
+ */
 export function amountWords(chemical, mol) {
+  if (amountIsHidden(chemical)) return null;
   if (chemical && chemical.state === 'solid') {
     const grams = amountForMoles(chemical, mol, 'g');
     if (typeof grams === 'number') return `${roundForReading(grams)} g`;
@@ -110,9 +123,15 @@ export function describeAmounts(summary, getChemical) {
   let leftPart;
   if (summary.leftOver.length === 1) {
     const { id, mol } = summary.leftOver[0];
-    leftPart = `${nameOf(id)} was in excess, and ${amountWords(getChemical(id), mol)} of it is left`;
+    const words = amountWords(getChemical(id), mol);
+    leftPart = words
+      ? `${nameOf(id)} was in excess, and ${words} of it is left`
+      : `${nameOf(id)} was in excess, and some of it is left`;
   } else {
-    leftPart = `left over in excess: ${list(summary.leftOver.map(({ id, mol }) => `${amountWords(getChemical(id), mol)} of ${nameOf(id)}`))}`;
+    leftPart = `left over in excess: ${list(summary.leftOver.map(({ id, mol }) => {
+      const words = amountWords(getChemical(id), mol);
+      return words ? `${words} of ${nameOf(id)}` : `some ${nameOf(id)}`;
+    }))}`;
   }
   return `${capitalise(usedPart)}; ${leftPart}.`;
 }

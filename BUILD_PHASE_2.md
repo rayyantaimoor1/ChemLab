@@ -275,7 +275,7 @@ concentration. Real labs are all about *how much*.
 > numbers read straight from its equation.
 > - **What remains:** each needs a content fix or a decision first, listed in `batch.md` §20,
 >   "What is left of stage 2.2.3".
-> - **The titration's HCl + NaOH** goes in with 2.2.5.
+> - **The titration's HCl + NaOH** goes in with 2.2.5 (done 2026-12-09).
 > - **The bulk conversion is finished,** so 2.2.4 can start.
 
 **2.2.4 — Sonnet — Show amounts in the UI**
@@ -308,6 +308,46 @@ concentration. Real labs are all about *how much*.
 
 ✅ **Check:** the batch.md §7 silver/lead case now behaves correctly; three titrations in a row
 give consistent titres that lead to the right concentration; every old test still passes.
+
+> **Done (2026-12-09).** Owner decisions, 2026-12-09: indicator colour follows pH; the unknown is
+> hidden and picked per run; the answer must be within 2%; the old demo is kept, renamed.
+> - **Two experiments now.**
+>   - "Neutralisation with pH paper" (Matric, `exp_neutralisation_ph_paper`) is the old demo.
+>     Both steps are now exactly 25 mL, because with amounts unequal volumes no longer read pH 7.
+>   - "Acid–base titration" (FSc, `exp_acid_base_titration`) is the real one, in 14 steps:
+>     - fill a burette with 0.1 M standard HCl;
+>     - pipette 25 mL of the unknown NaOH into a conical flask and add phenolphthalein;
+>     - titrate until the pink just disappears, and record the titre;
+>     - repeat for three titres;
+>     - enter the concentration.
+> - **The unknown.**
+>   - `naoh_unknown`, "Sodium hydroxide, unknown concentration", carries a curated list:
+>     0.080, 0.090, 0.100, 0.110 and 0.120 M.
+>   - The engine picks one when the app opens and again each time a guided run starts.
+>   - The notebook, the close look and the shelf never show its molarity or its mmol. The summary
+>     shows the true value after the student has answered.
+> - **The indicator.**
+>   - Phenolphthalein carries curated colour bands: colourless below pH 8.3, pale pink to 10,
+>     pink above.
+>   - An indicator never takes part in a reaction and does not disturb the pH (`src/core/indicators.js`).
+>   - The flask is drawn in the band's colour.
+>   - The notebook says "The phenolphthalein indicator turned pink." and "The pink colour of the
+>     phenolphthalein indicator disappeared." These replace "no visible change", which would
+>     contradict them.
+> - **The answer.**
+>   - The last step has a number box on the step card.
+>   - The notebook and the summary say how far the answer is from the truth, within or outside
+>     the 2% allowed.
+>   - Answers are never marked wrong as a step: the comparison is the result.
+> - **A step's minimum counts the vessel's total**, so filling the burette in two pours of 25 mL
+>   meets "at least 30 mL".
+> - **Checked:**
+>   - The §7 silver/lead case passes (`tests/engine-amounts.test.js`).
+>   - Three titrations in a row give identical titres at every listed concentration, each within
+>     2% of the truth (`tests/titration.test.js`, 11 tests).
+>   - In the real app, three titrations through the burette's own buttons gave three equal titres,
+>     and the right answer was judged within 2%.
+>   - Every other guided experiment's notebook text is unchanged.
 
 ---
 

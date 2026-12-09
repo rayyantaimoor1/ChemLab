@@ -4,6 +4,7 @@
     "reactants": ["hcl_1m", "naoh_1m"],
     "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
     "products": ["nacl_aq", "water"],
+    "coefficients": { "hcl_1m": 1, "naoh_1m": 1, "nacl_aq": 1, "water": 1 },
     "equation": "HCl + NaOH → NaCl + H₂O",
     "type": "neutralisation",
     "effects": {
@@ -21,6 +22,87 @@
     "levels": ["matric", "fsc"],
     "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — acids, bases and salts; CRC Handbook of Chemistry and Physics, 97th ed. (standard enthalpy of neutralisation, about −57 kJ per mole)",
     "sources": [
+      { "ref": "OpenStax Chemistry 2e, Appendix G — Standard Thermodynamic Properties for Selected Substances (ΔfH° values used to check the temperature change)", "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances", "checked": "2026-11-02", "covers": ["temperature"] }
+    ]
+  },
+  {
+    "id": "rxn_neutralisation_hcl0_1_naoh_unknown",
+    "reactants": ["hcl_0_1m", "naoh_unknown"],
+    "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
+    "products": ["nacl_aq", "water"],
+    "coefficients": { "hcl_0_1m": 1, "naoh_unknown": 1, "nacl_aq": 1, "water": 1 },
+    "equation": "HCl + NaOH → NaCl + H₂O",
+    "type": "neutralisation",
+    "effects": {
+      "colorToHex": "#EEF3F5",
+      "precipitate": null,
+      "gas": null,
+      "bubbles": false,
+      "smoke": false,
+      "tempDeltaC": 0.7,
+      "resultPH": 7
+    },
+    "hazard": null,
+    "molecularAnimation": "anim_neutralisation",
+    "explanation": "H⁺ ions from the acid combine with OH⁻ ions from the alkali to form water; Na⁺ and Cl⁻ stay dissolved. Both solutions are dilute, so the warming is small - well under a degree for equal volumes. The pH stays high until the alkali is almost used up, then plunges through 7 within a drop or two: that is why an indicator such as phenolphthalein shows the end point so sharply.",
+    "levels": ["fsc", "bs"],
+    "source": "Jim Clark, chemguide — pH (titration) curves (strong acid with strong base: the equivalence point is neutral, pH 7, and the pH plunges steeply there); standard enthalpy of neutralisation about −57 kJ per mole",
+    "sources": [
+      { "ref": "Jim Clark, chemguide — pH (titration) curves (sodium hydroxide with hydrochloric acid: neutral at the equivalence point, a steep plunge around it)", "url": "https://www.chemguide.co.uk/physical/acidbaseeqia/phcurves.html", "checked": "2026-12-09", "covers": ["products", "pH"] },
+      { "ref": "OpenStax Chemistry 2e, Appendix G — Standard Thermodynamic Properties for Selected Substances (ΔfH° values used to check the temperature change)", "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances", "checked": "2026-11-02", "covers": ["temperature"] }
+    ]
+  },
+  {
+    "id": "rxn_neutralisation_hcl_naoh_unknown",
+    "reactants": ["hcl_1m", "naoh_unknown"],
+    "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
+    "products": ["nacl_aq", "water"],
+    "coefficients": { "hcl_1m": 1, "naoh_unknown": 1, "nacl_aq": 1, "water": 1 },
+    "equation": "HCl + NaOH → NaCl + H₂O",
+    "type": "neutralisation",
+    "effects": {
+      "colorToHex": "#EEF3F5",
+      "precipitate": null,
+      "gas": null,
+      "bubbles": false,
+      "smoke": false,
+      "tempDeltaC": 0.7,
+      "resultPH": 7
+    },
+    "hazard": null,
+    "molecularAnimation": "anim_neutralisation",
+    "explanation": "H⁺ ions from the acid combine with OH⁻ ions from the alkali to form water; Na⁺ and Cl⁻ stay dissolved. The 1 M acid is ten times stronger than the alkali, so only a tenth of the volume neutralises it - too little to measure accurately, which is why titrations use a 0.1 M standard acid. Equal volumes warm by under a degree, because the alkali is dilute.",
+    "levels": ["fsc", "bs"],
+    "source": "Jim Clark, chemguide — pH (titration) curves (strong acid with strong base: the equivalence point is neutral, pH 7, and the pH plunges steeply there); standard enthalpy of neutralisation about −57 kJ per mole",
+    "sources": [
+      { "ref": "Jim Clark, chemguide — pH (titration) curves (sodium hydroxide with hydrochloric acid: neutral at the equivalence point, a steep plunge around it)", "url": "https://www.chemguide.co.uk/physical/acidbaseeqia/phcurves.html", "checked": "2026-12-09", "covers": ["products", "pH"] },
+      { "ref": "OpenStax Chemistry 2e, Appendix G — Standard Thermodynamic Properties for Selected Substances (ΔfH° values used to check the temperature change)", "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances", "checked": "2026-11-02", "covers": ["temperature"] }
+    ]
+  },
+  {
+    "id": "rxn_neutralisation_hcl0_1_naoh",
+    "reactants": ["hcl_0_1m", "naoh_1m"],
+    "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
+    "products": ["nacl_aq", "water"],
+    "coefficients": { "hcl_0_1m": 1, "naoh_1m": 1, "nacl_aq": 1, "water": 1 },
+    "equation": "HCl + NaOH → NaCl + H₂O",
+    "type": "neutralisation",
+    "effects": {
+      "colorToHex": "#EEF3F5",
+      "precipitate": null,
+      "gas": null,
+      "bubbles": false,
+      "smoke": false,
+      "tempDeltaC": 0.7,
+      "resultPH": 7
+    },
+    "hazard": null,
+    "molecularAnimation": "anim_neutralisation",
+    "explanation": "H⁺ ions from the acid combine with OH⁻ ions from the alkali to form water; Na⁺ and Cl⁻ stay dissolved. The 0.1 M acid is ten times weaker than the 1 M alkali, so it takes ten times the volume to neutralise it. Equal volumes warm by under a degree, because the acid is dilute.",
+    "levels": ["fsc", "bs"],
+    "source": "Jim Clark, chemguide — pH (titration) curves (strong acid with strong base: the equivalence point is neutral, pH 7, and the pH plunges steeply there); standard enthalpy of neutralisation about −57 kJ per mole",
+    "sources": [
+      { "ref": "Jim Clark, chemguide — pH (titration) curves (sodium hydroxide with hydrochloric acid: neutral at the equivalence point, a steep plunge around it)", "url": "https://www.chemguide.co.uk/physical/acidbaseeqia/phcurves.html", "checked": "2026-12-09", "covers": ["products", "pH"] },
       { "ref": "OpenStax Chemistry 2e, Appendix G — Standard Thermodynamic Properties for Selected Substances (ΔfH° values used to check the temperature change)", "url": "https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances", "checked": "2026-11-02", "covers": ["temperature"] }
     ]
   },

@@ -105,6 +105,7 @@ export function createExperimentRunner({
   experiments = experimentData,
   getContainer = null,
   onNotebookEntry = null,
+  getChemical = null,
 } = {}) {
   deepFreeze(experiments);
 
@@ -113,6 +114,37 @@ export function createExperimentRunner({
   let current = null; // the experiment being run, or null in Free Lab
   let stepIndex = 0;
   let status = STATUS.NOT_STARTED;
+  let result = null; // the student's answer, compared with the truth (enterResult)
+
+  /** At most three significant figures: 0.1, 0.104, 0.0915. */
+  const sig3 = (value) => String(Number(value.toPrecision(3)));
+
+  /**
+   * Compares the student's answer with the true value (stage 2.2.5).
+   * The true value is read from the chemical - for a titration's unknown,
+   * the concentration chosen for this run - and the allowance is the
+   * step's curated tolerancePct. Returns the comparison and its sentence.
+   */
+  function compareResult(required, value) {
+    const chemical = typeof getChemical === 'function' ? getChemical(required.chemicalId) : null;
+    const truth = chemical ? chemical[required.quantity] : null;
+    const unit = required.unit ? ` ${required.unit}` : '';
+    const what = required.label || 'your answer';
+    if (typeof truth !== 'number') {
+      return {
+        value, truth: null, differencePct: null, within: null,
+        text: `You entered ${sig3(value)}${unit} for ${what}. The lab has no true value to check it against.`,
+      };
+    }
+    const differencePct = (Math.abs(value - truth) / truth) * 100;
+    const tolerance = required.tolerancePct;
+    const within = differencePct <= tolerance;
+    const how = within ? `within the ${tolerance}% allowed - a good titration` : `outside the ${tolerance}% allowed`;
+    return {
+      value, truth, differencePct, within, tolerancePct: tolerance,
+      text: `You calculated ${what} as ${sig3(value)}${unit}. The true value was ${sig3(truth)}${unit}: your answer is ${differencePct.toFixed(1)}% away, ${how}.`,
+    };
+  }
 
   function emitNotebookEntry(action, text, extra = {}) {
     const entry = { text, action, timestamp: Date.now(), ...extra };
@@ -137,6 +169,15 @@ export function createExperimentRunner({
     const name = actionName(action);
 
     if (required.type && name !== required.type) return null; // different kind of action entirely
+
+    // The student's own answer (stage 2.2.5): any number is accepted as an
+    // answer. Whether it is RIGHT is not a mistake to correct here - it is
+    // the result of the experiment, compared with the truth in the notebook.
+    if (name === 'enterResult') {
+      return typeof action.value === 'number' && Number.isFinite(action.value) && action.value > 0
+        ? null
+        : 'Enter your answer as a number.';
+    }
 
     if (required.chemicalId && action.chemicalId !== required.chemicalId) {
       return 'That is not the reagent this step asks for.';
@@ -168,14 +209,30 @@ export function createExperimentRunner({
     // eye is not failed for being 2 mL out. How wide that range is belongs to
     // the content, not to this file.
     const amount = action.amountMl;
-    if (typeof required.minAmountMl === 'number' && typeof amount === 'number' && amount < required.minAmountMl) {
-      return `That is less than this step needs — aim for about ${required.minAmountMl} to ${required.maxAmountMl ?? required.minAmountMl} mL.`;
+    if (typeof required.minAmountMl === 'number' && typeof amount === 'number' && amount < required.minAmountMl
+      && heldMl(usedId, required.chemicalId) < required.minAmountMl) {
+      return `That is less than this step needs — aim for about ${required.minAmountMl} to ${required.maxAmountMl ?? required.minAmountMl} mL in all.`;
     }
     if (typeof required.maxAmountMl === 'number' && typeof amount === 'number' && amount > required.maxAmountMl) {
       return `That is more than this step needs — aim for about ${required.minAmountMl ?? required.maxAmountMl} to ${required.maxAmountMl} mL.`;
     }
 
     return null;
+  }
+
+  /**
+   * How many mL of a reagent the vessel holds now. A step that asks for "at
+   * least 30 mL" is met by two pours of 25 mL as well as by one of 50 -
+   * filling a burette in two goes is not a mistake (stage 2.2.5). Only the
+   * minimum is judged this way; the maximum stays per pour.
+   */
+  function heldMl(containerId, chemicalId) {
+    if (!chemicalId || typeof getContainer !== 'function') return 0;
+    const vessel = getContainer(containerId);
+    const item = vessel && typeof vessel.getContents === 'function'
+      ? vessel.getContents().find((c) => c.id === chemicalId && c.unit === 'mL')
+      : null;
+    return item ? item.amount : 0;
   }
 
   /** True when the action is the right KIND of action for the step, whatever
@@ -220,6 +277,8 @@ export function createExperimentRunner({
       // Only revealed once the run is finished, so it cannot be read off the
       // screen as an answer key while the student is still working.
       expectedResult: status === STATUS.COMPLETE && current ? current.expectedResult ?? null : null,
+      // The student's answer and how it compared, once they have given one.
+      result,
     });
   }
 
@@ -235,6 +294,7 @@ export function createExperimentRunner({
     current = experiment;
     stepIndex = 0;
     status = STATUS.IN_PROGRESS;
+    result = null;
 
     emitNotebookEntry('experimentStart', `Started the guided experiment: ${experiment.title}. ${experiment.objective}`, {
       experimentId: experiment.id,
@@ -249,6 +309,7 @@ export function createExperimentRunner({
     current = null;
     stepIndex = 0;
     status = STATUS.NOT_STARTED;
+    result = null;
     return getState();
   }
 
@@ -285,6 +346,12 @@ export function createExperimentRunner({
 
     /* --- the step in front of them ---------------------------------- */
     if (satisfies(step, action)) {
+      // An answer is compared with the truth before the step is marked done,
+      // so the notebook reads: your answer, how close it was, then "done".
+      if (actionName(action) === 'enterResult') {
+        result = compareResult(step.requiredAction, action.value);
+        emitNotebookEntry('experimentResult', result.text, { experimentId: current.id, stepNumber: step.n });
+      }
       stepIndex += 1;
       const finished = stepIndex >= current.steps.length;
       if (finished) status = STATUS.COMPLETE;

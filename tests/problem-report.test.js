@@ -92,7 +92,7 @@ test('electrolysis with the current on is reported with the vessel state at that
 test('a combination with no rule at all is not reportable here (it is logged automatically)', () => {
   const { actions, report } = bench();
   actions.addChemical('b1', 'hcl_1m', 10);
-  const result = actions.addChemical('b1', 'phenolphthalein_1pct', 1);
+  const result = actions.addChemical('b1', 'glucose_aq', 1);
   assert.equal(result.engineResult.outcome, 'unknown');
   assert.equal(report(result), null);
 });

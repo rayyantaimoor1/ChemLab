@@ -17,7 +17,7 @@
  * reason.
  */
 
-import { roundForReading, amountWords } from '../core/amounts-notebook.js';
+import { roundForReading, amountWords, amountIsHidden } from '../core/amounts-notebook.js';
 
 /**
  * One row per substance: [name, "8.5 mL · 8.5 mmol"].
@@ -32,7 +32,9 @@ export function amountRows(contents, getChemical) {
     const chemical = getChemical(chemicalId);
     const parts = [];
     if (typeof amount === 'number' && amount > 0 && unit) parts.push(`${roundForReading(amount)} ${unit}`);
-    if (typeof mol === 'number') parts.push(`${roundForReading(mol * 1000)} mmol`);
+    // A titration's unknown: its moles are the answer (stage 2.2.5).
+    if (amountIsHidden(chemical)) parts.push('mmol unknown - find it by titration');
+    else if (typeof mol === 'number') parts.push(`${roundForReading(mol * 1000)} mmol`);
     if (parts.length === 0) parts.push('amount not measured');
     return [chemical?.name || chemicalId, parts.join(' · ')];
   });
@@ -52,7 +54,10 @@ export function limitingText(summary, getChemical) {
   const ranOut = summary.usedUp.length === 1 ? `${used} ran out first (the limiting reagent)` : `${used} were used up`;
   if (summary.leftOver.length === 0) return `${ranOut}.`;
   const left = summary.leftOver
-    .map(({ id, mol }) => `${nameOf(id)} (${amountWords(getChemical(id), mol)})`)
+    .map(({ id, mol }) => {
+      const words = amountWords(getChemical(id), mol);
+      return words ? `${nameOf(id)} (${words})` : nameOf(id);
+    })
     .join(', ');
   return `${ranOut}; left over in excess: ${left}.`;
 }
