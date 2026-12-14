@@ -38,6 +38,11 @@ function runRule(reaction) {
     tempC,
     heating: c.requiresHeat === true || typeof c.minTempC === 'number',
     electrified: c.requiresElectricity === true,
+    // A rule about a gas bubbled through a liquid runs on gas arriving down
+    // a delivery tube (stage 2.3).
+    bubbledIn: c.bubbledThrough === true
+      ? reaction.reactants.filter((id) => engine.getChemical(id)?.state === 'gas')
+      : [],
   };
   const result = engine.react([...reaction.reactants, ...(c.catalyst ? [c.catalyst] : [])], options);
   const memory = rememberReaction(undefined, result, result.species, engine);

@@ -115,6 +115,16 @@ export function createContainer({
   // decide what electrolysis produces. engine.js does that, from
   // reactions.json, exactly as it does for every other reaction.
   let electrified = false;
+  // The vessel's mouth (stage 2.3): open, closed with a stopper, or
+  // closed with a stopper that carries a delivery tube to another vessel.
+  // This file only records it; actions.js decides where a gas goes.
+  let stoppered = false;
+  let tubeTo = null;
+  // Gases on the move: given off by a reaction here, or bubbled in through
+  // a delivery tube, and free to leave by the mouth. A gas the student put
+  // in on purpose - oxygen from the shelf, say - is not on the move and
+  // stays. Each remembers how fast its reaction gives it off (gasRate).
+  const freeGases = new Map();
 
   const lookup = (speciesId) => (typeof getChemical === 'function' ? getChemical(speciesId) : null);
 
@@ -125,6 +135,11 @@ export function createContainer({
     // which is what reaction products usually are.
     if (!chemical) return true;
     return LIQUID_STATES.has(chemical.state);
+  }
+
+  /** True for a gas: it sits above the liquid, not in it. */
+  function isGas(speciesId) {
+    return lookup(speciesId)?.state === 'gas';
   }
 
   function defaultUnitFor(speciesId) {
@@ -161,6 +176,7 @@ export function createContainer({
     const after = before - mol;
     if (after < GONE_MOL) {
       contents.delete(speciesId);
+      freeGases.delete(speciesId);
       return;
     }
     const chemical = lookup(speciesId);
@@ -286,7 +302,78 @@ export function createContainer({
         electrified,
         pH,
         pHSource,
+        stoppered,
+        tubeTo,
+        freeGases: [...freeGases.keys()].filter((gasId) => contents.has(gasId)).sort(),
       });
+    },
+
+    /* ---------------------------------------------------------------- *
+     * The mouth, and gases on the move (stage 2.3)
+     * ---------------------------------------------------------------- */
+
+    /** True when a stopper closes the mouth (with or without a tube). */
+    isStoppered: () => stoppered,
+
+    /** The id of the vessel a delivery tube from this mouth leads to, or null. */
+    getTubeTo: () => tubeTo,
+
+    /**
+     * Sets the mouth: open, stoppered, or stoppered with a delivery tube
+     * leading to another vessel. A tube needs a stopper to hold it.
+     */
+    setMouth({ stopper = false, tube = null } = {}) {
+      if (tube !== null && (typeof tube !== 'string' || tube.length === 0)) {
+        throw new TypeError('setMouth() needs the id of the vessel the tube leads to');
+      }
+      if (tube === id) throw new Error('a delivery tube cannot lead back into the same vessel');
+      tubeTo = tube;
+      stoppered = Boolean(stopper) || tube !== null;
+    },
+
+    /**
+     * The gases on the move, with their moles (null = not known, plenty)
+     * and the pace their reaction gives them off at.
+     */
+    getFreeGases() {
+      return [...freeGases.entries()]
+        .filter(([gasId]) => contents.has(gasId))
+        .map(([gasId, { rate }]) => ({ id: gasId, mol: molOf(gasId), rate }))
+        .sort((a, b) => a.id.localeCompare(b.id));
+    },
+
+    /**
+     * Lets some moles of a gas out of the vessel. A gas whose amount is not
+     * known is plenty: the portion leaves and the plenty stays. The liquid's
+     * pH is not touched - a gas leaving from above it does not change it.
+     * @returns {number} the moles that left
+     */
+    releaseGas(gasId, mol) {
+      if (!contents.has(gasId) || typeof mol !== 'number' || mol <= 0) return 0;
+      const present = molOf(gasId);
+      if (typeof present !== 'number') return mol;
+      const leaving = Math.min(mol, present);
+      useUp(gasId, leaving);
+      return leaving;
+    },
+
+    /**
+     * Takes in a gas bubbled through a delivery tube. It is on the move
+     * here too: what does not react leaves by this vessel's own mouth.
+     * `mol` null means the gas came from a supply of unknown amount.
+     */
+    receiveGas(gasId, mol, rate = null) {
+      if (!isGas(gasId)) throw new TypeError(`receiveGas() needs a gas, got '${gasId}'`);
+      const existing = contents.get(gasId);
+      if (typeof mol !== 'number') {
+        contents.set(gasId, { amount: null, unit: UNIT.GRAM, mol: null });
+      } else if (existing && molOf(gasId) === null) {
+        // Plenty plus some is still plenty.
+      } else {
+        const total = (existing ? molOf(gasId) : 0) + mol;
+        contents.set(gasId, { amount: amountForMoles(lookup(gasId), total, UNIT.GRAM), unit: UNIT.GRAM, mol: total });
+      }
+      freeGases.set(gasId, { rate });
     },
 
     /* ---------------------------------------------------------------- *
@@ -345,7 +432,8 @@ export function createContainer({
 
       // A few drops of indicator change nothing about the pH (indicators.js);
       // working it out afresh would only lose a pH a reaction set.
-      if (!isIndicator(lookup(speciesId))) recalculatePH();
+      // Nor does a gas sitting above the liquid (stage 2.3).
+      if (!isIndicator(lookup(speciesId)) && !isGas(speciesId)) recalculatePH();
       return { added, spilled, overflowed: spilled > 0, unit: useUnit };
     },
 
@@ -360,6 +448,7 @@ export function createContainer({
       if (amount === null || entry.amount === null || amount >= entry.amount) {
         const removed = entry.amount ?? 0;
         contents.delete(speciesId);
+        freeGases.delete(speciesId);
         recalculatePH();
         return removed;
       }
@@ -376,6 +465,7 @@ export function createContainer({
     /** Tips everything out. Temperature stays as it is — the glass is still warm. */
     empty() {
       contents.clear();
+      freeGases.clear();
       pH = null;
       pHSource = PH_SOURCE.NONE;
     },
@@ -546,6 +636,16 @@ export function createContainer({
       const sharePerProduct =
         sharedProducts.length > 0 ? Math.round((freedVolume / sharedProducts.length) * 1000) / 1000 : 0;
 
+      // Nothing made dissolves to take the freed volume - limewater gives
+      // only solid calcium carbonate and water. The solution was a solution
+      // IN WATER, and that water is still there: without this the limewater
+      // shrank to a smear as carbon dioxide bubbled through (stage 2.3).
+      if (sharedProducts.length === 0 && freedVolume > 0 && lookup('water')) {
+        const water = contents.get('water');
+        const amount = water && typeof water.amount === 'number' ? water.amount + freedVolume : freedVolume;
+        contents.set('water', { amount: Math.round(amount * 1000) / 1000, unit: UNIT.ML, mol: null });
+      }
+
       for (const productId of sharedProducts) {
         const existing = contents.get(productId);
         const amount =
@@ -573,6 +673,14 @@ export function createContainer({
           unit: UNIT.GRAM,
           mol,
         });
+      }
+
+      // A gas the reaction gives off is on the move: it leaves by the mouth,
+      // at the pace the rule curates (stage 2.3).
+      for (const productId of solidProducts) {
+        if (isGas(productId) && contents.has(productId)) {
+          freeGases.set(productId, { rate: reaction.effects?.gasRate ?? null });
+        }
       }
 
       const effects = reaction.effects || {};

@@ -366,10 +366,49 @@ student must never do in a real practical.
 > what it does in the receiving vessel still come only from reactions.json. Show me the
 > limewater, hydrogen "pop" and oxygen "relights a glowing splint" tests in your design.
 
+> **Done (2026-12-14).** The design is `docs/STAGE_2_3_DESIGN.md`. The owner approved it with
+> four decisions:
+> - gases travel, and a sealed vessel raises a pressure hazard;
+> - gas arrives a portion at a time, so limewater goes milky before it clears;
+> - gas jars use curated collection methods;
+> - a gas meeting a liquid no rule covers is "not available yet".
+
 **2.3.2 — Opus — Engine + tests**
 > Implement it. Tests: CO₂ from marble + acid turns limewater milky in a *separate* tube; too much
 > CO₂ clears it again (needs 2.2's amounts); a sealed vessel with no outlet builds pressure and
 > raises a hazard.
+
+> **Done (2026-12-14), headless: the screen comes with 2.3.3.**
+> - **`src/core/gas-transfer.js`** holds the pace and the three kinds of mouth: open, a delivery
+>   tube, or sealed. `container.js` keeps the mouth, and which gases are "on the move": given off
+>   by a reaction, or arriving down a tube. A gas the student puts in from the shelf stays put.
+> - **Three new actions:** `fitStopper`, `fitDeliveryTube` and `passGas`. The app's clock will
+>   call `passGas`.
+>   - Gas leaves at 0.005, 0.01 or 0.02 mmol per second, by the rule's `gasRate`. This is a pace to
+>     watch, not a measured rate; no millimole is lost.
+>   - The notebook is told only what is new: the gas starting to flow, a different result in the
+>     receiving vessel, and the gas running out.
+> - **Two curated conditions, both needed for the limewater test:**
+>   - `onlyWhenAbsent`: excess CO₂ dissolves the calcium carbonate only once the calcium
+>     hydroxide has gone.
+>   - `bubbledThrough`: the clearing rule runs only on gas arriving down a tube. Otherwise the
+>     CO₂ made in a flask of marble and acid dissolved its own marble.
+> - **New data:**
+>   - the clearing rule, `rxn_limewater_clears_excess_co2`;
+>   - limewater at 0.023 M;
+>   - amounts on the limewater rule;
+>   - the sealed-vessel hazard, in `src/data/gas-handling.json`.
+>   Sources are in `batch.md` §22.
+> - **A stage-2.2 gap fixed on the way:** when a rule used up all of a solution and made nothing
+>   that dissolves, the solution's water disappeared, and limewater shrank to a smear. That water
+>   now stays.
+> - **Tests:** `tests/gas-transfer.test.js` (11).
+>   - CO₂ from marble and acid turns limewater milky in a separate tube.
+>   - It clears again, with made = reacted + escaped + still around.
+>   - A stoppered vessel warns once and keeps its gas.
+>   - Open vessels lose their gas to the air.
+>   - Hydrogen into copper sulfate is "not available yet" and is logged.
+>   - Every other guided experiment's notebook text is unchanged.
 
 **2.3.3 — Sonnet — Apparatus and tools**
 > Add a delivery tube (drag from one vessel's mouth to another), a gas jar, and three gas-test

@@ -533,6 +533,7 @@
     "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
     "products": ["caco3_s", "water"],
     "equation": "Ca(OH)₂ + CO₂ → CaCO₃ + H₂O",
+    "coefficients": { "caoh2_aq": 1, "co2_g": 1, "caco3_s": 1, "water": 1 },
     "type": "gas_test",
     "effects": {
       "colorToHex": "#F4F3EF",
@@ -551,6 +552,38 @@
     "sources": [
       { "ref": "Wikipedia — Limewater (sulfur dioxide forms solid calcium sulfite; excess CO₂ clears the milkiness)", "url": "https://en.wikipedia.org/wiki/Limewater", "checked": "2026-11-02", "covers": ["explanation"] },
       { "ref": "StudyMind — Identifying common gases (acidified dichromate turns orange to green with sulfur dioxide)", "url": "https://studymind.co.uk/notes/identifying-common-gases/", "checked": "2026-11-02", "covers": ["explanation"] }
+    ]
+  },
+  {
+    "id": "rxn_limewater_clears_excess_co2",
+    "reactants": ["caco3_s", "co2_g", "water"],
+    "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null, "onlyWhenAbsent": ["caoh2_aq"], "bubbledThrough": true },
+    "products": ["cahco3_aq"],
+    "equation": "CaCO₃ + CO₂ + H₂O → Ca(HCO₃)₂",
+    "coefficients": { "caco3_s": 1, "co2_g": 1, "water": 1, "cahco3_aq": 1 },
+    "type": "gas_test",
+    "effects": {
+      "colorToHex": "#EEF3F5",
+      "precipitate": null,
+      "dissolves": "the white calcium carbonate, so the milky limewater clears",
+      "gas": null,
+      "bubbles": false,
+      "smoke": false,
+      "tempDeltaC": 0,
+      "resultPH": 8
+    },
+    "hazard": null,
+    "molecularAnimation": null,
+    "explanation": "Keep bubbling carbon dioxide through limewater after it has turned milky, and the milkiness clears. Once all the calcium hydroxide has been used up, more carbon dioxide reacts with the white calcium carbonate and water to make calcium hydrogencarbonate, which dissolves. This is the same reaction that makes temporary hard water, when rain carrying carbon dioxide trickles through limestone. It is also why the limewater test is done with a few bubbles: bubble for too long and the milky result you are looking for disappears.",
+    "levels": ["matric", "fsc", "bs"],
+    "source": "Wikipedia — Calcium hydroxide (limewater; excess carbon dioxide gives soluble calcium bicarbonate)",
+    "sources": [
+      {
+        "ref": "Wikipedia — Calcium hydroxide (CaCO₃ + H₂O + CO₂ → Ca(HCO₃)₂; the milkiness disappears since calcium bicarbonate is water-soluble)",
+        "url": "https://en.wikipedia.org/wiki/Calcium_hydroxide",
+        "checked": "2026-12-14",
+        "covers": ["products", "equation", "explanation", "conditions"]
+      }
     ]
   },
   {

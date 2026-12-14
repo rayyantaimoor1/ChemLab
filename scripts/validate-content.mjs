@@ -224,6 +224,26 @@ const reactions = readJson('reactions.json') ?? [];
       problems.push(`${id}: unknown catalyst "${catalyst}"`);
     }
 
+    // Stage 2.3: a rule held back while something else is still there, and
+    // a rule about a gas bubbled through a liquid.
+    const absent = reaction.conditions?.onlyWhenAbsent;
+    if (absent !== undefined) {
+      if (!Array.isArray(absent) || absent.length === 0) {
+        problems.push(`${id}: conditions.onlyWhenAbsent must be a list of chemical ids`);
+      } else {
+        for (const absentId of absent) {
+          if (!chemicalsById.has(absentId)) problems.push(`${id}: onlyWhenAbsent names unknown chemical "${absentId}"`);
+          if ((reaction.reactants || []).includes(absentId)) problems.push(`${id}: onlyWhenAbsent names one of its own reactants, "${absentId}"`);
+        }
+      }
+    }
+    const bubbled = reaction.conditions?.bubbledThrough;
+    if (bubbled !== undefined) {
+      if (bubbled !== true) problems.push(`${id}: conditions.bubbledThrough is either true or left out`);
+      const gasReactants = (reaction.reactants || []).filter((r) => chemicalsById.get(r)?.state === 'gas');
+      if (gasReactants.length === 0) problems.push(`${id}: bubbledThrough needs a gas among the reactants`);
+    }
+
     // The two shapes CLAUDE.md section 6.2 draws a hard line between.
     if (reaction.noReaction === true) {
       if (reaction.products) problems.push(`${id}: a noReaction rule should not carry products`);

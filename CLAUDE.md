@@ -86,6 +86,7 @@ chemlab/
 │   │   ├── amounts.js        ← moles, the limiting reagent, the pH of a strong excess (stage 2.2)
 │   │   ├── amounts-notebook.js ← the notebook's words for what ran out and what was left over (2.2.4)
 │   │   ├── indicators.js     ← an indicator's colour at the vessel's pH, and the notebook's words for its change (2.2.5)
+│   │   ├── gas-transfer.js   ← where a gas goes from a vessel's mouth: air, a delivery tube, or nowhere (2.3)
 │   │   ├── container.js      ← vessel state (contents, volume, temp, pH)
 │   │   ├── actions.js        ← add / pour / heat / stir / dip
 │   │   ├── tools.js          ← pH paper, thermometer, litmus, conductivity
@@ -98,6 +99,7 @@ chemlab/
 │   │   ├── experiments.json
 │   │   ├── flame-tests.json  ← flame colour per element, read by tools.js
 │   │   ├── ghs-hazards.json  ← GHS pictogram(s) for every hazard word; read by the validator
+│   │   ├── gas-handling.json ← the sealed-vessel pressure hazard (2.3)
 │   │   └── molecules/        ← .mol files + 2D structure PNGs
 │   ├── ui/                   ← DOM, rendering, effects. Replaceable.
 │   │   ├── app.js            ← wires core to the zones; holds interface state; the burner clock
@@ -423,6 +425,23 @@ because a flask cannot stand in ice and over a flame at once, and a single
 setting makes that impossible to express by accident. An ice bath is *not*
 heating, so `requiresHeat` rules stay correctly blocked while one is in use.
 
+### Gases on the move — `onlyWhenAbsent` and `bubbledThrough` (stage 2.3)
+
+A gas a reaction gives off leaves by the vessel's mouth, a portion each tick of the app's clock.
+From an open mouth it goes into the air. Down a delivery tube it goes into another vessel, where
+reactions.json decides what it does. Behind a stopper with no tube it stays, and the sealed-vessel
+hazard is raised (owner approved 2026-12-14, `docs/STAGE_2_3_DESIGN.md`). Two curated
+conditions let a rule say what the limewater test needs:
+
+- **`conditions.onlyWhenAbsent: [ids]`:** the rule does not run while any of these is in the
+  vessel. Excess carbon dioxide dissolves calcium carbonate only once the calcium hydroxide is
+  used up.
+- **`conditions.bubbledThrough: true`:** the rule runs only on its gas arriving down a delivery
+  tube. Carbon dioxide made in a flask of marble and acid bubbles away; it does not stay and
+  dissolve the marble.
+
+Both are curated with sources, never worked out.
+
 ### Electrolysis (variant)
 
 `conditions.requiresElectricity` gates a rule on the power supply being
@@ -700,7 +719,7 @@ owner has confirmed it. Each phase must leave the app in a working state.
 >
 > Each is a one-time capability addition. Content written after each one is
 > pure JSON again.
-| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; see §5 |
+| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); see §5 |
 | **10** | Packaging, installer polish, testing on target hardware | Installs and runs on a real 8 GB / i5 5th gen lab PC |
 
 ---

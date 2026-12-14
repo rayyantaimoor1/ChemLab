@@ -2079,3 +2079,43 @@ Owner approved 2026-12-09. Every page below was opened on 2026-12-09.
 - **Phenolphthalein's "pale pink" band (8.3–10)** is how the pages describe the change starting.
   The hex values are drawn to match the existing colour names and are not themselves sourced.
 
+## 22. Gases that travel (BUILD_PHASE_2.md stage 2.3.2)
+
+Owner approved the design on 2026-12-14 (`docs/STAGE_2_3_DESIGN.md`). Pages opened 2026-12-14.
+
+### New and changed content
+
+- **`rxn_limewater_clears_excess_co2`:** CaCO₃ + CO₂ + H₂O → Ca(HCO₃)₂, coefficients 1 : 1 : 1 : 1.
+  - Its conditions: `onlyWhenAbsent: ["caoh2_aq"]` and `bubbledThrough: true`.
+  - Source: Wikipedia, Calcium hydroxide. It gives that equation for "excess CO₂" and says the
+    milkiness disappears because calcium bicarbonate is water-soluble. (The Limewater article
+    now redirects there.)
+- **`rxn_gastest_co2_limewater`** gains coefficients 1 : 1 : 1 : 1.
+- **`caoh2_aq`** gains `concentrationM` 0.023. Wikipedia, Calcium hydroxide, gives the solubility
+  as 1.73 g/L at 20 °C, and 1.73 ÷ 74.09 = 0.023 M. The record's own solubility words, 0.17 g per
+  100 mL, agree.
+- **`src/data/gas-handling.json`**, the sealed-vessel hazard. Source: School Science Lessons,
+  Study of preparation of gases, 13.3.0: grease the stopper so that if a sudden increase in
+  pressure occurs, "the stopper blows out of the test-tube".
+
+### For the owner to check
+
+- **The sealed-vessel warning has a thin source.** The RSC page "Generating, collecting and
+  testing gases" would not load, and the ASE's "Accidents caused by blocked apparatus" PDF could
+  not be read. So the warning claims only what the page that did open supports: the pressure
+  rises until it forces the stopper out. A person with CLEAPSS guidance to hand should confirm it
+  or add to it.
+- **The pace of gas** (0.005 / 0.01 / 0.02 mmol per second for slow / steady / vigorous) is chosen
+  so limewater visibly goes milky and then clears. It is not a measured rate, and the code says so.
+- **The limewater precipitate is called "calcium carbonate (marble chips)".** The precipitate
+  and the marble on the shelf are one record, `caco3_s`. Renaming the record "Calcium carbonate"
+  would read better wherever a reaction makes it.
+- **The pH of half-reacted limewater reads 8, the rule's curated value,** while calcium
+  hydroxide is still in excess. It would really still be strongly alkaline. Calcium hydroxide is
+  not marked as a strong base (`acidBase`), because its curated pH of 12.4 and the pH worked out
+  from 0.023 M (about 12.7) disagree. Which to trust is a decision for you.
+- **Hydrogen through limewater reads "No observable change".** That is right, and it comes from
+  an existing assertion: calcium and water make exactly limewater and hydrogen, and that rule's
+  curated amounts say the two do nothing more to each other. No new `noReaction` rules were
+  needed for the tests. Oxygen through limewater still has none.
+

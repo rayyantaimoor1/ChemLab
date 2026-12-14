@@ -31,10 +31,18 @@
  * setPower(containerId, on) is the one addition to that list, for
  * electrolysis. See the comment above it for why an electric current could
  * not be squeezed into the existing conditions.
+ *
+ * Stage 2.3 adds the gas actions (owner approved 2026-12-14,
+ * docs/STAGE_2_3_DESIGN.md):
+ *
+ *   fitStopper(containerId, on)        // close the mouth, or open it again
+ *   fitDeliveryTube(fromId, toId)      // a stopper with a tube into another vessel
+ *   passGas(containerId, seconds)      // the app's clock: let a portion of gas go
  */
 
 import { engine as defaultEngine, OUTCOME } from './engine.js';
 import { indicatorReading, describeIndicatorChange } from './indicators.js';
+import { MOUTH, SEALED_VESSEL_HAZARD, portionMol, mouthOf, gasWords } from './gas-transfer.js';
 
 // engine.js's sentence for a reaction with nothing to see (describeEffects).
 const NO_VISIBLE_CHANGE = 'There was no visible change, but a reaction did take place.';
@@ -81,9 +89,12 @@ export function createActions({
    * action goes through here rather than each reimplementing the same three
    * steps.
    */
-  function checkForReaction(container, indicatorBefore = null) {
+  function checkForReaction(container, indicatorBefore = null, bubbledIn = []) {
     const speciesIds = container.getSpeciesIds();
     const result = engine.react(speciesIds, {
+      // Gases arriving down a delivery tube just now (stage 2.3), for rules
+      // that are about a gas bubbled through a liquid.
+      bubbledIn,
       tempC: container.getTemperatureC(),
       heating: container.isHeating(),
       electrified: container.isElectrified(),
@@ -405,7 +416,141 @@ export function createActions({
     };
   }
 
-  return { addChemical, pour, setHeat, setPower, warmTo, stir, dipTool };
+  /* ------------------------------------------------------------------ *
+   * The gas actions (stage 2.3)
+   * ------------------------------------------------------------------ */
+
+  // What passGas has already told the notebook, so a gas flowing for a
+  // minute is written up once, not a hundred times - the same reason the
+  // burner's clock does not log every degree.
+  const flowing = new Set(); // `${fromId}|${gasId}` that has started to flow
+  const lastOutcomeByReceiver = new Map(); // receiver id -> what last happened there
+  const warnedSealed = new Set(); // vessel ids already warned about pressure
+
+  function forgetMouth(containerId) {
+    warnedSealed.delete(containerId);
+    for (const key of [...flowing]) if (key.startsWith(`${containerId}|`)) flowing.delete(key);
+  }
+
+  /** fitStopper(containerId, on): close the vessel's mouth, or open it (and take any tube out). */
+  function fitStopper(containerId, on) {
+    const container = findContainer(containerId, 'fitStopper');
+    if (typeof on !== 'boolean') throw new TypeError(`fitStopper() needs true or false, got ${on}`);
+    container.setMouth({ stopper: on });
+    forgetMouth(containerId);
+    const sentence = on
+      ? `A stopper was put in the ${container.name}.`
+      : `The ${container.name} was opened: nothing closes its mouth now.`;
+    return {
+      action: 'fitStopper',
+      containerId,
+      on,
+      notebookText: sentence,
+      notebookEntry: emitNotebookEntry('fitStopper', containerId, sentence),
+    };
+  }
+
+  /** fitDeliveryTube(fromId, toId): a stopper with a delivery tube from one vessel into another. */
+  function fitDeliveryTube(fromId, toId) {
+    const from = findContainer(fromId, 'fitDeliveryTube');
+    const to = findContainer(toId, 'fitDeliveryTube');
+    from.setMouth({ tube: toId });
+    forgetMouth(fromId);
+    const sentence = `A stopper and delivery tube were fitted to the ${from.name}, leading into the ${to.name}.`;
+    return {
+      action: 'fitDeliveryTube',
+      fromId,
+      toId,
+      notebookText: sentence,
+      notebookEntry: emitNotebookEntry('fitDeliveryTube', fromId, sentence),
+    };
+  }
+
+  /**
+   * passGas(containerId, seconds): the app's clock lets a portion of each
+   * gas on the move leave the vessel - into the air from an open mouth,
+   * down a delivery tube into another vessel, or nowhere from behind a
+   * stopper, which raises the pressure hazard. What the gas does where it
+   * arrives comes only from reactions.json, through checkForReaction.
+   *
+   * Returns notebookText null when nothing new happened.
+   */
+  function passGas(containerId, seconds) {
+    const from = findContainer(containerId, 'passGas');
+    const gases = from.getFreeGases();
+    const mouth = mouthOf(from);
+    const quiet = { action: 'passGas', containerId, mouth, moved: [], engineResult: null, hazard: null, notebookText: null, notebookEntry: null };
+    if (gases.length === 0) return quiet;
+
+    const names = gases.map((gas) => gasWords(engine.getChemical(gas.id), gas.id));
+
+    if (mouth === MOUTH.SEALED) {
+      if (warnedSealed.has(containerId)) return quiet;
+      warnedSealed.add(containerId);
+      const sentence = `Gas is building up in the stoppered ${from.name}: the ${names.join(' and ')} has no way out, and the pressure is rising.`;
+      return {
+        ...quiet,
+        hazard: SEALED_VESSEL_HAZARD,
+        notebookText: sentence,
+        notebookEntry: emitNotebookEntry('passGas', containerId, sentence),
+      };
+    }
+
+    const to = mouth === MOUTH.TUBE ? getContainer(from.getTubeTo()) : null;
+    const indicatorBefore = to ? readIndicator(to) : null;
+    const news = [];
+    const moved = [];
+
+    gases.forEach((gas, index) => {
+      const left = from.releaseGas(gas.id, portionMol(gas.rate, seconds));
+      if (!(left > 0)) return;
+      if (to) to.receiveGas(gas.id, left, gas.rate);
+      moved.push({ id: gas.id, mol: left, to: to ? to.id : null });
+      const key = `${containerId}|${gas.id}`;
+      if (!flowing.has(key)) {
+        flowing.add(key);
+        const name = names[index].charAt(0).toUpperCase() + names[index].slice(1);
+        news.push(to
+          ? `${name} began to bubble through the delivery tube into the ${to.name}.`
+          : `${name} escaped from the ${from.name} into the air.`);
+      }
+    });
+
+    // What the gas does where it arrives: reactions.json only.
+    let engineResult = null;
+    if (to && moved.length > 0) {
+      engineResult = checkForReaction(to, indicatorBefore, moved.map((gas) => gas.id));
+      const outcome = `${engineResult.outcome}:${(engineResult.steps || []).map((step) => step.reaction.id).join(',')}`;
+      if (lastOutcomeByReceiver.get(to.id) !== outcome) {
+        lastOutcomeByReceiver.set(to.id, outcome);
+        if (engineResult.message) news.push(`In the ${to.name}: ${engineResult.message}`);
+      }
+    }
+
+    // A gas through a tube that has all gone: say so once.
+    if (to) {
+      const still = new Set(from.getFreeGases().map((gas) => gas.id));
+      gases.forEach((gas, index) => {
+        const key = `${containerId}|${gas.id}`;
+        if (!still.has(gas.id) && flowing.has(key)) {
+          flowing.delete(key);
+          news.push(`No more ${names[index]} came through from the ${from.name}.`);
+        }
+      });
+    }
+
+    if (news.length === 0) return { ...quiet, moved, engineResult };
+    const sentence = news.join(' ');
+    return {
+      ...quiet,
+      moved,
+      engineResult,
+      notebookText: sentence,
+      notebookEntry: emitNotebookEntry('passGas', to ? to.id : containerId, sentence),
+    };
+  }
+
+  return { addChemical, pour, setHeat, setPower, warmTo, stir, dipTool, fitStopper, fitDeliveryTube, passGas };
 }
 
 export default createActions;

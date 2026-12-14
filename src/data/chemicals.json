@@ -766,6 +766,7 @@
     "name": "Calcium hydroxide solution (limewater)",
     "formula": "Ca(OH)2",
     "concentration": "saturated",
+    "concentrationM": 0.023,
     "state": "aqueous",
     "colorHex": "#EEF3F5",
     "colorName": "colourless",
@@ -782,6 +783,14 @@
     "clarity": "clear",
     "boilingPointC": 100,
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, solubility); PubChem, National Library of Medicine — Calcium hydroxide",
+    "sources": [
+      {
+        "ref": "Wikipedia — Calcium hydroxide (limewater is a saturated solution; solubility 1.73 g/L at 20 °C, so 1.73 ÷ 74.09 = 0.023 M)",
+        "url": "https://en.wikipedia.org/wiki/Calcium_hydroxide",
+        "checked": "2026-12-14",
+        "covers": ["concentration"]
+      }
+    ],
     "flameElements": ["calcium"],
     "category": "reagent"
   },

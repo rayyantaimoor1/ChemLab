@@ -1,0 +1,18 @@
+{
+  "sealedVessel": {
+    "severity": "high",
+    "type": "pressure",
+    "title": "Pressure building",
+    "warning": "Gas is being given off in a stoppered vessel with no way out. The pressure inside rises with every bubble until it forces the stopper out, spraying what is inside.",
+    "visualEffect": "pressure",
+    "whatToDoInstead": "Never let a gas build up in a closed vessel. Give it a way out: take the stopper out, or fit a stopper with a delivery tube.",
+    "sources": [
+      {
+        "ref": "School Science Lessons — Study of preparation of gases (13.3.0, gas generation apparatus)",
+        "url": "https://johnelfick.github.io/school-science-lessons/topics/topic13.html",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      }
+    ]
+  }
+}

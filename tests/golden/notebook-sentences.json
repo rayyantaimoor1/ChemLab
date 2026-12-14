@@ -146,6 +146,13 @@
     ],
     "sentence": "Ca(OH)₂ + CO₂ → CaCO₃ + H₂O. A precipitate formed: white calcium carbonate."
   },
+  "rxn_limewater_clears_excess_co2": {
+    "outcome": "reaction",
+    "fired": [
+      "rxn_limewater_clears_excess_co2"
+    ],
+    "sentence": "CaCO₃ + CO₂ + H₂O → Ca(HCO₃)₂. The solid dissolved: the white calcium carbonate, so the milky limewater clears."
+  },
   "rxn_neutralisation_cuo_hcl": {
     "outcome": "reaction",
     "fired": [

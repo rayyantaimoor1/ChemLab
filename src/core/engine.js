@@ -480,8 +480,26 @@ export function createEngine({
   function findRule(species, state) {
     const present = new Set(species);
 
+    // A rule that only happens once something else has gone (stage 2.3):
+    // excess carbon dioxide dissolves the calcium carbonate only after the
+    // calcium hydroxide is used up. Curated as conditions.onlyWhenAbsent,
+    // never worked out - the lab cannot know which of two reactions goes
+    // first unless a source says so.
+    const blockedByPresence = (reaction) =>
+      (reaction.conditions?.onlyWhenAbsent || []).some((id) => present.has(id));
+
+    // A rule about a gas BUBBLED THROUGH a liquid (stage 2.3): it runs only
+    // on gas arriving down a delivery tube. Carbon dioxide made in a flask
+    // of marble and acid bubbles away; it does not stay to dissolve the
+    // marble, as carbon dioxide bubbled on and on through milky limewater
+    // dissolves the calcium carbonate there. Curated, never inferred.
+    const bubbledIn = new Set(state?.bubbledIn || []);
+    const notBubbled = (reaction) =>
+      reaction.conditions?.bubbledThrough === true
+      && !reaction.reactants.filter((id) => chemicalOf(id)?.state === 'gas').every((id) => bubbledIn.has(id));
+
     const candidates = rules
-      .filter(({ reactants }) => reactants.length > 0 && reactants.every((id) => present.has(id)))
+      .filter(({ reactants, reaction }) => reactants.length > 0 && reactants.every((id) => present.has(id)) && !blockedByPresence(reaction) && !notBubbled(reaction))
       .sort(
         (a, b) =>
           b.reactants.length - a.reactants.length ||
@@ -584,7 +602,7 @@ export function createEngine({
       return { ...base, outcome: OUTCOME.NO_REACTION, message: MESSAGES.NO_REACTION };
     }
 
-    const { rule, blocked } = findRule(active, state);
+    const { rule, blocked } = findRule(active, { ...state, bubbledIn: options.bubbledIn || [] });
 
     // A rule exists but a condition is holding it back. We do have data for this
     // mixture, so this is not an "unknown" and must not go in the roadmap log.

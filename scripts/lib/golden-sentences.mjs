@@ -68,6 +68,12 @@ export function buildGoldenSentences(engine) {
         tempC: temperatureMeetingConditions(c),
         heating: c.requiresHeat === true || typeof c.minTempC === 'number',
         electrified: c.requiresElectricity === true,
+        // A rule about a gas bubbled through a liquid (stage 2.3) runs on
+        // gas arriving down a delivery tube, so the approved sentence is
+        // the one a student reads when they bubble it.
+        bubbledIn: c.bubbledThrough === true
+          ? reaction.reactants.filter((id) => engine.getChemical(id)?.state === 'gas')
+          : [],
       }
     );
 
