@@ -110,6 +110,8 @@ const CHEMICAL_SOURCE_COVERS = new Set([
   'concentration', 'acidBase',
   // Stage 2.2.5: an indicator's colour bands, and a curated pH.
   'indicator', 'pH',
+  // Stage 2.3.3: how a gas is collected in a gas jar.
+  'collection',
 ]);
 
 function nonEmptyString(value) {
@@ -616,6 +618,63 @@ for (const chemical of chemicals) {
     }
     if (!(chemical.sources || []).some((s) => (s.covers || []).includes('storage'))) {
       problems.push(`${chemical.id}: storage needs a source that covers it`);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Collecting a gas (BUILD_PHASE_2.md stage 2.3.3, owner approved
+ * 2026-12-14): collectedBy lists the ways a gas jar collects it, and
+ * notCollectedBy says, in words, what happens with a way that does not.
+ * Gases only, the three ways only, never both for one way, with a source.
+ * ------------------------------------------------------------------ */
+{
+  const WAYS = new Set(['overWater', 'upwards', 'downwards']);
+  for (const chemical of chemicals) {
+    if (!('collectedBy' in chemical) && !('notCollectedBy' in chemical)) continue;
+    if (chemical.state !== 'gas') problems.push(`${chemical.id}: only a gas is collected in a gas jar`);
+    const yes = chemical.collectedBy ?? [];
+    const no = chemical.notCollectedBy ?? {};
+    if (!Array.isArray(yes) || yes.some((way) => !WAYS.has(way))) {
+      problems.push(`${chemical.id}: collectedBy must list overWater, upwards or downwards`);
+    }
+    for (const [way, words] of Object.entries(no)) {
+      if (!WAYS.has(way)) problems.push(`${chemical.id}: notCollectedBy "${way}" is not overWater, upwards or downwards`);
+      if (!nonEmptyString(words)) problems.push(`${chemical.id}: notCollectedBy "${way}" needs the words for what happens`);
+      if (yes.includes(way)) problems.push(`${chemical.id}: "${way}" is both collected and not collected`);
+    }
+    if (!(chemical.sources || []).some((s) => (s.covers || []).includes('collection'))) {
+      problems.push(`${chemical.id}: how it is collected needs a source that covers it`);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Gas tests (stage 2.3.3): what a lit splint, a glowing splint and damp
+ * litmus do with a gas, in src/data/gas-tests.json. Every entry is a known
+ * gas, each result has words, and a source covers each test it gives.
+ * ------------------------------------------------------------------ */
+{
+  const gasTests = readJson('gas-tests.json') ?? {};
+  const TESTS = ['litSplint', 'glowingSplint', 'dampLitmus'];
+  for (const [id, entry] of Object.entries(gasTests)) {
+    const chemical = chemicals.find((c) => c.id === id);
+    if (!chemical) problems.push(`gas-tests.json: "${id}" is not in chemicals.json`);
+    else if (chemical.state !== 'gas') problems.push(`gas-tests.json: "${id}" is not a gas`);
+    const given = TESTS.filter((test) => test in entry);
+    if (given.length === 0) problems.push(`gas-tests.json: "${id}" gives no test`);
+    for (const key of Object.keys(entry)) {
+      if (key !== 'sources' && !TESTS.includes(key)) problems.push(`gas-tests.json: "${id}" has an unknown test "${key}"`);
+    }
+    for (const test of given) {
+      if (!nonEmptyString(entry[test])) problems.push(`gas-tests.json: "${id}" ${test} needs words`);
+      if (!(entry.sources || []).some((s) => (s.covers || []).includes(test))) {
+        problems.push(`gas-tests.json: "${id}" ${test} needs a source that covers it`);
+      }
+    }
+    for (const source of entry.sources || []) {
+      if (!/^https:\/\//.test(source.url ?? '')) problems.push(`gas-tests.json: "${id}" source needs a url`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(source.checked ?? '')) problems.push(`gas-tests.json: "${id}" source needs a checked date`);
     }
   }
 }

@@ -85,6 +85,9 @@ function deepFreeze(value) {
  *   the engine's getChemical here. Without it the vessel still works, it just
  *   cannot tell solids from liquids or report a pH.
  */
+// How a gas jar collects gas (stage 2.3.3, chemguide's three ways).
+export const COLLECTION = Object.freeze({ OVER_WATER: 'overWater', UPWARDS: 'upwards', DOWNWARDS: 'downwards' });
+
 export function createContainer({
   id = 'container',
   name = 'Beaker',
@@ -92,6 +95,9 @@ export function createContainer({
   capacityMl = 250,
   tempC = ROOM_TEMPERATURE_C,
   getChemical = null,
+  // A gas jar collects the gas a delivery tube brings, set up one of three
+  // ways; anything else leaves this null.
+  gasJar = false,
 } = {}) {
   /** @type {Map<string, {amount: number|null, unit: string, mol: number|null}>} */
   const contents = new Map();
@@ -125,6 +131,7 @@ export function createContainer({
   // in on purpose - oxygen from the shelf, say - is not on the move and
   // stays. Each remembers how fast its reaction gives it off (gasRate).
   const freeGases = new Map();
+  let collection = gasJar ? COLLECTION.OVER_WATER : null;
 
   const lookup = (speciesId) => (typeof getChemical === 'function' ? getChemical(speciesId) : null);
 
@@ -304,6 +311,7 @@ export function createContainer({
         pHSource,
         stoppered,
         tubeTo,
+        collection,
         freeGases: [...freeGases.keys()].filter((gasId) => contents.has(gasId)).sort(),
       });
     },
@@ -311,6 +319,18 @@ export function createContainer({
     /* ---------------------------------------------------------------- *
      * The mouth, and gases on the move (stage 2.3)
      * ---------------------------------------------------------------- */
+
+    /** How this gas jar is collecting - overWater, upwards, downwards - or null if it is not a jar. */
+    getCollection: () => collection,
+
+    /** Sets a gas jar up over water, upside down (upwards), or upright (downwards). */
+    setCollection(method) {
+      if (collection === null) throw new Error(`${name} is not a gas jar`);
+      if (!Object.values(COLLECTION).includes(method)) {
+        throw new RangeError(`setCollection() needs one of ${Object.values(COLLECTION).join(', ')}, got ${method}`);
+      }
+      collection = method;
+    },
 
     /** True when a stopper closes the mouth (with or without a tube). */
     isStoppered: () => stoppered,
@@ -362,7 +382,7 @@ export function createContainer({
      * here too: what does not react leaves by this vessel's own mouth.
      * `mol` null means the gas came from a supply of unknown amount.
      */
-    receiveGas(gasId, mol, rate = null) {
+    receiveGas(gasId, mol, rate = null, { collected = false } = {}) {
       if (!isGas(gasId)) throw new TypeError(`receiveGas() needs a gas, got '${gasId}'`);
       const existing = contents.get(gasId);
       if (typeof mol !== 'number') {
@@ -373,7 +393,10 @@ export function createContainer({
         const total = (existing ? molOf(gasId) : 0) + mol;
         contents.set(gasId, { amount: amountForMoles(lookup(gasId), total, UNIT.GRAM), unit: UNIT.GRAM, mol: total });
       }
-      freeGases.set(gasId, { rate });
+      // Gas collected in a jar stays there until it is tested or the jar
+      // is emptied; gas bubbled into a liquid is still on the move.
+      if (collected) freeGases.delete(gasId);
+      else freeGases.set(gasId, { rate });
     },
 
     /* ---------------------------------------------------------------- *

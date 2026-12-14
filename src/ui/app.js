@@ -95,6 +95,9 @@ const VESSEL_TYPES = {
   cylinder: vesselType('cylinder', 'Measuring cylinder', 'Measuring cylinder', 100),
   burette: vesselType('burette', 'Burette 50 mL', 'Burette', 50),
   dish: vesselType('dish', 'Evaporating dish', 'Evaporating dish', 60),
+  // A gas jar collects gas from a delivery tube, set up over water, upside
+  // down or upright (stage 2.3.3). About 250 mL, the usual school size.
+  gas_jar: vesselType('gas_jar', 'Gas jar', 'Gas jar', 250),
 };
 
 // topY is how far below the furniture's own top edge a vessel's BASE sits
@@ -177,7 +180,7 @@ function withArticle(noun, capital = false) {
 }
 
 function buildContainer(def) {
-  return createContainer({ ...def, getChemical: engine.getChemical });
+  return createContainer({ ...def, gasJar: def.type === 'gas_jar', getChemical: engine.getChemical });
 }
 
 const containers = BASE_CONTAINER_DEFS.map(buildContainer);
@@ -783,6 +786,11 @@ function removeVessel(containerId) {
     containerId: null,
     action: 'removeVessel',
   });
+  // A delivery tube that led into it comes out with it, leaving the other
+  // vessel's mouth open (stage 2.3.3).
+  for (const other of containers) {
+    if (other.getTubeTo() === containerId) actions.fitStopper(other.id, false);
+  }
   notify();
 }
 
@@ -1119,7 +1127,7 @@ let guidedSummaryDismissed = false;
 function trackAnimatedReaction(result) {
   // addChemical/setHeat/stir report containerId; pour reports the vessel it
   // poured INTO as toId, which is the only one actions.js runs the engine on.
-  const containerId = result.containerId ?? result.toId;
+  const containerId = result.reactedIn ?? result.containerId ?? result.toId;
   const steps = result.engineResult?.steps;
   if (!containerId || !steps) return;
 
@@ -1198,7 +1206,7 @@ const STUDENT_NOTEBOOK_WRITES = new Set(['recordObservation', 'revealReference',
 // it. Heating an unknown mixture asks the engine about it again on every
 // burner tick; logging those would bury one real attempt under a hundred
 // repeats of it.
-const COMBINING_ACTIONS = new Set(['addChemical', 'pour']);
+const COMBINING_ACTIONS = new Set(['addChemical', 'pour', 'passGas']);
 
 /**
  * Wraps a dispatch function so every call updates the hazard and molecular
@@ -1229,6 +1237,8 @@ function wrap(fn, actionName = null, traceName = actionName) {
     ) {
       logUnknownCombination(result.engineResult.species);
     }
+    // A stoppered vessel with no way out (stage 2.3): the pressure hazard.
+    if (result && result.hazard) activeHazard = result.hazard;
     if (result && result.engineResult) {
       trackHazard(result.engineResult);
       trackAnimatedReaction(result);
@@ -1257,7 +1267,7 @@ function wrap(fn, actionName = null, traceName = actionName) {
     // step with whatever the engine last said about that vessel, so adding
     // a reagent to a live cell updates it rather than leaving stale words.
     if (result && result.engineResult) {
-      const noteFor = result.containerId ?? result.toId;
+      const noteFor = result.reactedIn ?? result.containerId ?? result.toId;
       if (noteFor) {
         const container = containersById.get(noteFor);
         if (result.action === 'setPower' && !result.on) {
@@ -1272,6 +1282,11 @@ function wrap(fn, actionName = null, traceName = actionName) {
       const judged = experimentRunner.recordAction(payload);
       guidedFeedback = { judgement: judged.judgement, message: judged.message, hint: judged.hint };
     }
+    // A tick of gas leaving a vessel with nothing new to say redraws
+    // nothing: gas can take minutes to leave, and the screen only changes
+    // when the notebook does - the gas starting, a new result where it
+    // arrives, the gas running out (stage 2.3.3).
+    if (traceName === 'passGas' && result && !result.notebookText && !result.hazard) return result;
     recordTrace(traceName, args);
     notify();
     return result;
@@ -1290,7 +1305,7 @@ const vesselLookByContainer = new Map();
 function rememberVesselLook(result) {
   const engineResult = result?.engineResult;
   if (!engineResult?.steps?.length) return;
-  const containerId = result.containerId ?? result.toId;
+  const containerId = result.reactedIn ?? result.containerId ?? result.toId;
   const container = containersById.get(containerId);
   if (!container) return;
   vesselLookByContainer.set(
@@ -1452,6 +1467,14 @@ function getState() {
         strip: stripByContainer.get(snapshot.id) || null,
         // The engine's own account of what the current is doing here.
         powerNote: powerNoteByContainer.get(snapshot.id) || null,
+        // The mouth (stage 2.3): a stopper, a delivery tube into another
+        // vessel, and for a gas jar how it is set up to collect.
+        stoppered: snapshot.stoppered,
+        tubeTo: snapshot.tubeTo && containersById.has(snapshot.tubeTo) ? snapshot.tubeTo : null,
+        collection: snapshot.collection ?? null,
+        // Gas from a reaction still leaving by the mouth: drawn as bubbles
+        // in the tube and the vessel it leads to.
+        gasFlowing: snapshot.freeGases.length > 0,
       };
     }),
     // Bench furniture from the apparatus tray, each at its own spot on the
@@ -1614,6 +1637,14 @@ const dispatch = {
   warmTo: wrap(actions.warmTo, null, 'warmTo'),
   stir: wrap(actions.stir, 'stir'),
   dipTool: wrap(actions.dipTool, 'dipTool'),
+  // The mouth of a vessel and a gas jar's set-up (stage 2.3.3).
+  fitStopper: wrap(actions.fitStopper, null, 'fitStopper'),
+  fitDeliveryTube: wrap(actions.fitDeliveryTube, null, 'fitDeliveryTube'),
+  setCollection: wrap(actions.setCollection, null, 'setCollection'),
+  // Called by the clock below, never by a control: a portion of each gas
+  // on the move leaves by the mouth. Through wrap so a gas meeting a liquid
+  // no rule covers is logged, and a reaction it causes is remembered.
+  passGas: wrap(actions.passGas, 'passGas', 'passGas'),
   recordObservation: wrap(notebook.recordObservation, 'recordObservation'),
   // The student's calculated answer for a guided step that asks for one
   // (stage 2.2.5). Nothing happens on the bench: the runner compares it
@@ -2034,6 +2065,17 @@ function burnerTick() {
     stillBusy = true;
   }
 
+  // Gas on the move (stage 2.3.3): each tick a portion leaves every vessel
+  // that has some, into the air, down a delivery tube, or - behind a
+  // stopper with no tube - nowhere, which raises the pressure hazard once.
+  // A sealed vessel keeps its gas, so it does not keep the clock running.
+  for (const container of [...containers]) {
+    if (container.getFreeGases().length === 0) continue;
+    dispatch.passGas(container.id, BURNER_TICK_MS / 1000);
+    if (container.getFreeGases().length > 0 && !container.isStoppered()) stillBusy = true;
+    if (container.getFreeGases().length > 0 && container.getTubeTo()) stillBusy = true;
+  }
+
   // Nothing left to warm or cool: stop the clock rather than leave a timer
   // running behind an idle bench (CLAUDE.md section 9's performance budget).
   if (!stillBusy) {
@@ -2061,6 +2103,8 @@ subscribe(() => {
   const needsClock = containers.some(
     (container) => container.getHeatLevel() !== 0
       || Math.abs(container.getTemperatureC() - ROOM_TEMPERATURE_C) >= 0.5
+      // A reaction gave off a gas that still has to leave by the mouth.
+      || container.getFreeGases().length > 0
   );
   if (needsClock) ensureBurnerTicking();
 });

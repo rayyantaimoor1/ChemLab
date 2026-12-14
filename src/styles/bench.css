@@ -4756,3 +4756,149 @@ html.effects-low .vessel__fuming > span:nth-child(2) {
   padding: 10px 0;
   margin: -10px 0;
 }
+
+
+/* ------------------------------------------------------------------ *
+ * Gases that travel (stage 2.3.3): stoppers, delivery tubes, the trough,
+ * an upside-down gas jar, and the splints and damp litmus held at a mouth.
+ * Animated by transform and opacity only.
+ * ------------------------------------------------------------------ */
+.bench-plumbing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.bench-plumbing .stopper {
+  fill: #6B5E57;
+  stroke: #3F3733;
+  stroke-width: 1;
+}
+
+.bench-plumbing .delivery-tube__glass {
+  fill: none;
+  stroke: #BFD6DE;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+.bench-plumbing .delivery-tube__bore {
+  fill: none;
+  stroke: #EEF6F8;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.bench-plumbing .delivery-tube__bubble {
+  fill: rgba(255, 255, 255, 0.85);
+  stroke: #9DB9C3;
+  stroke-width: 0.8;
+  animation: fx-tube-bubble 780ms linear infinite;
+}
+
+@keyframes fx-tube-bubble {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-34px); opacity: 0; }
+}
+
+html.reduce-motion .bench-plumbing .delivery-tube__bubble {
+  animation: none;
+}
+
+.bench-plumbing .trough__glass {
+  fill: none;
+  stroke: #A9C3CC;
+  stroke-width: 2;
+}
+
+.bench-plumbing .trough__water {
+  fill: #CFE6EE;
+  opacity: 0.75;
+}
+
+/* A gas jar set up upside down - in air or over water - is drawn mouth down. */
+.vessel--gas_jar.is-inverted > svg {
+  transform: scaleY(-1);
+}
+
+/* The splints and damp litmus are held at the mouth, not dipped in. */
+.vessel__dip--lit_splint,
+.vessel__dip--glowing_splint,
+.vessel__dip--damp_litmus {
+  animation-name: fx-hold-at-mouth;
+}
+
+@keyframes fx-hold-at-mouth {
+  0% { transform: translateY(-30px); opacity: 0; }
+  20% { opacity: 1; }
+  38%, 68% { transform: translateY(-6px); opacity: 1; }
+  100% { transform: translateY(-30px); opacity: 0; }
+}
+
+html.reduce-motion .vessel__dip--lit_splint,
+html.reduce-motion .vessel__dip--glowing_splint,
+html.reduce-motion .vessel__dip--damp_litmus {
+  transform: translateY(-6px);
+}
+
+.vessel__dip--lit_splint,
+.vessel__dip--glowing_splint {
+  width: 8px;
+  height: 58px;
+  margin-left: -4px;
+}
+
+.vessel__dip-splint {
+  position: absolute;
+  left: 2px;
+  top: 0;
+  bottom: 6px;
+  width: 4px;
+  background: #C9A46A;
+  border-radius: 1px;
+}
+
+.vessel__dip-flame {
+  position: absolute;
+  left: -1px;
+  bottom: -6px;
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 45% 45%;
+  background: #F6A623;
+}
+
+.vessel__dip-ember {
+  position: absolute;
+  left: 1px;
+  bottom: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #E0471F;
+}
+
+.vessel__dip--damp_litmus {
+  width: 20px;
+  height: 46px;
+  margin-left: -10px;
+}
+
+.vessel__dip-litmus {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  border-radius: 1px;
+}
+
+.vessel__dip-litmus--red { left: 0; background: #D9534F; }
+.vessel__dip-litmus--blue { right: 0; background: #3F7FBF; }
+
+.bench-plumbing .delivery-tube__bubble--1 { animation-delay: 260ms; }
+.bench-plumbing .delivery-tube__bubble--2 { animation-delay: 520ms; }

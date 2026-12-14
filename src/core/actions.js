@@ -38,6 +38,7 @@
  *   fitStopper(containerId, on)        // close the mouth, or open it again
  *   fitDeliveryTube(fromId, toId)      // a stopper with a tube into another vessel
  *   passGas(containerId, seconds)      // the app's clock: let a portion of gas go
+ *   setCollection(jarId, method)       // a gas jar over water, upwards or downwards
  */
 
 import { engine as defaultEngine, OUTCOME } from './engine.js';
@@ -427,6 +428,36 @@ export function createActions({
   const lastOutcomeByReceiver = new Map(); // receiver id -> what last happened there
   const warnedSealed = new Set(); // vessel ids already warned about pressure
 
+  /** How a jar set up this way is described in the notebook. */
+  const COLLECTION_WORDS = {
+    overWater: 'over water',
+    upwards: 'upside down (upward delivery)',
+    downwards: 'upright (downward delivery)',
+  };
+
+  /**
+   * Whether a gas collects in a jar set up this way. Curated on the gas
+   * (collectedBy, notCollectedBy, from chemguide) and never worked out from
+   * a density or a solubility: with no record, the lab says so and collects
+   * nothing rather than guess.
+   */
+  function collectionVerdict(gas, method) {
+    if (Array.isArray(gas?.collectedBy) && gas.collectedBy.includes(method)) return { ok: true };
+    const reason = gas?.notCollectedBy?.[method];
+    if (reason) return { ok: false, reason };
+    const name = gas?.name ? gas.name.charAt(0).toLowerCase() + gas.name.slice(1) : 'this gas';
+    return { ok: false, reason: `the lab has no record of collecting ${name} this way, so it does not claim that it works` };
+  }
+
+  /** setCollection(jarId, method): over water, upside down (upwards) or upright (downwards). */
+  function setCollection(jarId, method) {
+    const jar = findContainer(jarId, 'setCollection');
+    jar.setCollection(method);
+    for (const key of [...flowing]) flowing.delete(key); // say again what happens with the new set-up
+    const sentence = `The ${jar.name} was set up ${COLLECTION_WORDS[method]}.`;
+    return { action: 'setCollection', containerId: jarId, method, notebookText: sentence, notebookEntry: emitNotebookEntry('setCollection', jarId, sentence) };
+  }
+
   function forgetMouth(containerId) {
     warnedSealed.delete(containerId);
     for (const key of [...flowing]) if (key.startsWith(`${containerId}|`)) flowing.delete(key);
@@ -497,19 +528,35 @@ export function createActions({
     }
 
     const to = mouth === MOUTH.TUBE ? getContainer(from.getTubeTo()) : null;
-    const indicatorBefore = to ? readIndicator(to) : null;
+    const jar = to && typeof to.getCollection === 'function' && to.getCollection() !== null ? to : null;
+    const indicatorBefore = to && !jar ? readIndicator(to) : null;
     const news = [];
     const moved = [];
 
     gases.forEach((gas, index) => {
       const left = from.releaseGas(gas.id, portionMol(gas.rate, seconds));
       if (!(left > 0)) return;
+      const key = `${containerId}|${gas.id}`;
+      const name = names[index].charAt(0).toUpperCase() + names[index].slice(1);
+      const first = !flowing.has(key);
+      flowing.add(key);
+
+      if (jar) {
+        // A gas jar: does this gas collect the way the jar is set up?
+        const collect = collectionVerdict(engine.getChemical(gas.id), jar.getCollection());
+        if (collect.ok) jar.receiveGas(gas.id, left, gas.rate, { collected: true });
+        moved.push({ id: gas.id, mol: left, to: collect.ok ? jar.id : null });
+        if (first) {
+          news.push(collect.ok
+            ? `${name} began to collect in the ${jar.name}, ${COLLECTION_WORDS[jar.getCollection()]}.`
+            : `${name} did not collect in the ${jar.name} set up ${COLLECTION_WORDS[jar.getCollection()]}: ${collect.reason}.`);
+        }
+        return;
+      }
+
       if (to) to.receiveGas(gas.id, left, gas.rate);
       moved.push({ id: gas.id, mol: left, to: to ? to.id : null });
-      const key = `${containerId}|${gas.id}`;
-      if (!flowing.has(key)) {
-        flowing.add(key);
-        const name = names[index].charAt(0).toUpperCase() + names[index].slice(1);
+      if (first) {
         news.push(to
           ? `${name} began to bubble through the delivery tube into the ${to.name}.`
           : `${name} escaped from the ${from.name} into the air.`);
@@ -518,7 +565,7 @@ export function createActions({
 
     // What the gas does where it arrives: reactions.json only.
     let engineResult = null;
-    if (to && moved.length > 0) {
+    if (to && !jar && moved.length > 0) {
       engineResult = checkForReaction(to, indicatorBefore, moved.map((gas) => gas.id));
       const outcome = `${engineResult.outcome}:${(engineResult.steps || []).map((step) => step.reaction.id).join(',')}`;
       if (lastOutcomeByReceiver.get(to.id) !== outcome) {
@@ -535,22 +582,26 @@ export function createActions({
         if (!still.has(gas.id) && flowing.has(key)) {
           flowing.delete(key);
           news.push(`No more ${names[index]} came through from the ${from.name}.`);
+          if (jar && jar.has(gas.id)) news.push(`The ${jar.name} holds ${(jar.getMolesOf(gas.id) * 1000).toPrecision(3)} mmol of ${names[index]}, ready to test.`);
         }
       });
     }
 
-    if (news.length === 0) return { ...quiet, moved, engineResult };
+    // The engine ran in the receiving vessel, not this one.
+    const reactedIn = engineResult ? to.id : undefined;
+    if (news.length === 0) return { ...quiet, moved, engineResult, reactedIn };
     const sentence = news.join(' ');
     return {
       ...quiet,
       moved,
       engineResult,
+      reactedIn,
       notebookText: sentence,
       notebookEntry: emitNotebookEntry('passGas', to ? to.id : containerId, sentence),
     };
   }
 
-  return { addChemical, pour, setHeat, setPower, warmTo, stir, dipTool, fitStopper, fitDeliveryTube, passGas };
+  return { addChemical, pour, setHeat, setPower, warmTo, stir, dipTool, fitStopper, fitDeliveryTube, passGas, setCollection };
 }
 
 export default createActions;

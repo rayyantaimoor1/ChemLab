@@ -540,7 +540,13 @@
     "structure": "molecules/h2.svg",
     "description": "Colourless, odourless gas given off when a reactive metal dissolves in an acid. It burns very easily and forms an explosive mixture with air, which is why a flame must be kept well away. It is the lightest of all gases.",
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, gas density, solubility); PubChem, National Library of Medicine — Hydrogen",
-    "category": "element"
+    "category": "element",
+    "collectedBy": ["overWater", "upwards"],
+    "notCollectedBy": {"downwards": "it is lighter than air, so it rises out of an upright jar"},
+    "sources": [
+      {"ref": "Jim Clark, chemguide (Core Chemistry 14-16) — Collecting and testing gases (over water; upwards for gases lighter than air; downwards for heavier ones)", "url": "https://chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-14", "covers": ["collection"]},
+      {"ref": "Wikipedia — Pneumatic trough (used for collecting gases such as hydrogen, oxygen and nitrogen)", "url": "https://en.wikipedia.org/wiki/Pneumatic_trough", "checked": "2026-12-14", "covers": ["collection"]}
+    ]
   },
   {
     "id": "mg_metal",
@@ -1039,7 +1045,12 @@
     "structure": "molecules/co2.svg",
     "description": "Colourless, odourless gas given off whenever an acid meets a carbonate or a hydrogencarbonate. It does not burn and does not support burning, so it puts a lighted splint out. The standard test for it is that it turns limewater milky. It is denser than air, so it can collect in the bottom of a container.",
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, gas density, solubility); PubChem, National Library of Medicine — Carbon dioxide",
-    "category": "oxide"
+    "category": "oxide",
+    "collectedBy": ["downwards", "overWater"],
+    "notCollectedBy": {"upwards": "it is heavier than air, so it falls out of an upside-down jar"},
+    "sources": [
+      {"ref": "Jim Clark, chemguide (Core Chemistry 14-16) — Collecting and testing gases (over water; upwards for gases lighter than air; downwards for heavier ones)", "url": "https://chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-14", "covers": ["collection"]}
+    ]
   },
   {
     "id": "nh3_g",
@@ -1060,7 +1071,12 @@
     "structure": "molecules/nh3.svg",
     "description": "Colourless gas with a sharp, choking smell, released when an ammonium salt is warmed with an alkali. It is the only common alkaline gas, which is why damp red litmus turning blue identifies it. Extremely soluble in water, where it forms a weakly alkaline solution.",
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, gas density, solubility); PubChem, National Library of Medicine — Ammonia",
-    "category": "base"
+    "category": "base",
+    "collectedBy": ["upwards"],
+    "notCollectedBy": {"overWater": "it is extremely soluble in water, so it dissolves in the trough instead of filling the jar", "downwards": "it is lighter than air, so it rises out of an upright jar"},
+    "sources": [
+      {"ref": "Jim Clark, chemguide (Core Chemistry 14-16) — Collecting and testing gases (over water; upwards for gases lighter than air; downwards for heavier ones)", "url": "https://chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-14", "covers": ["collection"]}
+    ]
   },
   {
     "id": "cacl2_aq",
@@ -1429,7 +1445,12 @@
     "structure": "molecules/o2.svg",
     "description": "Colourless, odourless gas making up about a fifth of the air. It does not burn itself but it supports burning, so a glowing splint bursts back into flame in it — that is the standard test for oxygen. It is the oxidising agent in every combustion and in the rusting of iron.",
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, gas density, solubility); PubChem, National Library of Medicine — Oxygen",
-    "category": "element"
+    "category": "element",
+    "collectedBy": ["overWater", "downwards"],
+    "sources": [
+      {"ref": "Jim Clark, chemguide (Core Chemistry 14-16) — Collecting and testing gases (over water; upwards for gases lighter than air; downwards for heavier ones)", "url": "https://chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-14", "covers": ["collection"]},
+      {"ref": "Wikipedia — Pneumatic trough (used for collecting gases such as hydrogen, oxygen and nitrogen)", "url": "https://en.wikipedia.org/wiki/Pneumatic_trough", "checked": "2026-12-14", "covers": ["collection"]}
+    ]
   },
   {
     "id": "cl2_aq",
@@ -1691,7 +1712,12 @@
     "structure": "molecules/cl2.svg",
     "description": "Choking pale yellow-green gas, denser than air and poisonous to breathe. It is given off at the anode whenever a chloride is electrolysed, and it bleaches damp litmus paper — which is how it is identified. It must only ever be produced in a fume cupboard or a very well ventilated room.",
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, gas density, solubility); PubChem, National Library of Medicine — Chlorine",
-    "category": "element"
+    "category": "element",
+    "collectedBy": ["downwards"],
+    "notCollectedBy": {"overWater": "it is moderately soluble in water, so it dissolves in the trough instead of filling the jar", "upwards": "it is heavier than air, so it falls out of an upside-down jar"},
+    "sources": [
+      {"ref": "Jim Clark, chemguide (Core Chemistry 14-16) — Collecting and testing gases (over water; upwards for gases lighter than air; downwards for heavier ones)", "url": "https://chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-14", "covers": ["collection"]}
+    ]
   },
   {
     "id": "naoh_aq",
@@ -1795,7 +1821,11 @@
     "structure": "molecules/n2.svg",
     "description": "Colourless, odourless gas making up about 78 per cent of the air. Its two atoms are held by a triple bond, which is extremely hard to break — that is why nitrogen is so unreactive that it can be used to keep food and chemicals from reacting with air. Only at the temperature of a lightning strike or a car engine will it combine with oxygen.",
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, gas density, solubility); Punjab Curriculum and Textbook Board, Chemistry 10 — The Atmosphere, composition of air",
-    "category": "element"
+    "category": "element",
+    "collectedBy": ["overWater"],
+    "sources": [
+      {"ref": "Wikipedia — Pneumatic trough (used for collecting gases such as hydrogen, oxygen and nitrogen)", "url": "https://en.wikipedia.org/wiki/Pneumatic_trough", "checked": "2026-12-14", "covers": ["collection"]}
+    ]
   },
   {
     "id": "so2_g",

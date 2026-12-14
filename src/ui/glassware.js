@@ -220,6 +220,18 @@ const DISH = (() => {
   };
 })();
 
+// A gas jar (stage 2.3.3): a plain glass cylinder about 50 mm across and
+// 150 mm tall with a ground flange at the top, for collecting a gas. It
+// carries no scale - it collects, it does not measure.
+const GAS_JAR = (() => {
+  const w = mm(50);
+  const h = mm(150);
+  return {
+    w, h, wall: 2, half: flatBottomed(w, h, mm(3)), bodyW: w,
+    fullY: Math.round(h * 0.05), spout: false, rim: 'flared', scale: null,
+  };
+})();
+
 export const GLASSWARE = {
   beaker: beakerSpec(70, 95, 6),
   beaker_small: beakerSpec(50, 70, 5),
@@ -230,6 +242,7 @@ export const GLASSWARE = {
   cylinder: CYLINDER,
   burette: BURETTE,
   dish: DISH,
+  gas_jar: GAS_JAR,
 };
 
 /**

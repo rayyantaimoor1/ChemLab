@@ -14,7 +14,7 @@ import { GLASSWARE, LATER_GLASSWARE, glassGeometry, liquidFraction, frontSvg, ba
 // The capacities the apparatus tray gives each vessel (src/ui/app.js).
 const CAPACITY = {
   beaker: 250, beaker_small: 100, flask: 250, flask_small: 100, test_tube: 20,
-  boiling_tube: 55, cylinder: 100, burette: 50, dish: 60,
+  boiling_tube: 55, cylinder: 100, burette: 50, dish: 60, gas_jar: 250,
 };
 
 test('every vessel on the apparatus tray has a drawing', () => {

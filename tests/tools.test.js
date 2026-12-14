@@ -70,12 +70,13 @@ function vessel(options = {}) {
  * The tool set itself
  * ------------------------------------------------------------------ */
 
-test('all four tools from UI.md section 7 are present, plus the flame test', () => {
+test('all four tools from UI.md section 7 are present, plus the flame test and the three gas tests', () => {
   const ids = makeTools().listTools().map((tool) => tool.id);
 
   assert.deepEqual(
     ids.sort(),
-    [TOOL.CONDUCTIVITY, TOOL.LITMUS, TOOL.PH_PAPER, TOOL.THERMOMETER, TOOL.FLAME_TEST].sort()
+    [TOOL.CONDUCTIVITY, TOOL.LITMUS, TOOL.PH_PAPER, TOOL.THERMOMETER, TOOL.FLAME_TEST,
+      TOOL.LIT_SPLINT, TOOL.GLOWING_SPLINT, TOOL.DAMP_LITMUS].sort()
   );
 });
 

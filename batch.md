@@ -2119,3 +2119,40 @@ Owner approved the design on 2026-12-14 (`docs/STAGE_2_3_DESIGN.md`). Pages open
   curated amounts say the two do nothing more to each other. No new `noReaction` rules were
   needed for the tests. Oxygen through limewater still has none.
 
+## 23. Gas jars and gas tests (BUILD_PHASE_2.md stage 2.3.3)
+
+Pages opened 2026-12-14.
+
+### Sources
+
+- **Jim Clark, chemguide (Core Chemistry 14–16): "Collecting and testing gases"**,
+  https://chemguide.co.uk/14to16/analysis/gases.html.
+  - **The tests:** hydrogen gives a squeaky pop with a lighted splint; oxygen relights a glowing
+    splint; ammonia turns damp red litmus blue; chlorine turns damp blue litmus red, then
+    bleaches it white.
+  - **Collecting:**
+    - over water is fine for hydrogen and oxygen, and common for carbon dioxide although it is
+      slightly soluble;
+    - ammonia (extremely soluble) and chlorine (moderately soluble) cannot be collected over water;
+    - upwards suits gases lighter than air (hydrogen, ammonia);
+    - downwards suits heavier ones (carbon dioxide, chlorine);
+    - oxygen can be collected downwards if it is wanted dry.
+- **Wikipedia, "Splint (laboratory equipment)":** the squeaky pop, and the glowing splint
+  re-igniting in oxygen.
+- **Wikipedia, "Litmus":** ammonia turns red litmus blue; chlorine bleaches blue litmus white.
+- **Wikipedia, "Pneumatic trough":** hydrogen, oxygen and nitrogen are collected over water.
+  It is the only source for nitrogen: over water only, with no upward or downward record.
+
+### For the owner to check
+
+- **Carbon dioxide and a lit splint have no record.** The splint going out is the familiar
+  result. No page that would open says it: the BBC pages refuse automated reading, and Wikipedia's
+  Carbon dioxide article only says CO₂ puts out flames in general. So the lit splint in carbon
+  dioxide says the lab has no record. The test for CO₂ remains the limewater. A source would let
+  `gas-tests.json` gain the line, with a note that nitrogen puts the splint out too.
+- **No record yet** for hydrogen chloride, sulfur dioxide, nitrogen dioxide and the other gases
+  in either file. Their tests and ways of collecting need a page that says so.
+- **The pace of the gas** (stage 2.3.2) still applies: 2 mmol of hydrogen from zinc, at the
+  curated slow pace, takes about 400 s to fill a jar. That is slow enough that a student may wait.
+  A faster display pace would be a one-line change in `gas-transfer.js`, if you prefer.
+

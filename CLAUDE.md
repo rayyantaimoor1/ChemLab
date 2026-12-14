@@ -100,6 +100,7 @@ chemlab/
 │   │   ├── flame-tests.json  ← flame colour per element, read by tools.js
 │   │   ├── ghs-hazards.json  ← GHS pictogram(s) for every hazard word; read by the validator
 │   │   ├── gas-handling.json ← the sealed-vessel pressure hazard (2.3)
+│   │   ├── gas-tests.json    ← what a lit splint, a glowing splint and damp litmus do with each gas (2.3.3)
 │   │   └── molecules/        ← .mol files + 2D structure PNGs
 │   ├── ui/                   ← DOM, rendering, effects. Replaceable.
 │   │   ├── app.js            ← wires core to the zones; holds interface state; the burner clock
@@ -441,6 +442,16 @@ conditions let a rule say what the limewater test needs:
   dissolve the marble.
 
 Both are curated with sources, never worked out.
+
+**Gas jars and gas tests** (stage 2.3.3):
+- **`collectedBy` and `notCollectedBy` on a gas** say whether a gas jar collects it over water,
+  upside down (upward delivery) or upright (downward delivery). `notCollectedBy` gives, in words,
+  what happens instead.
+- **`src/data/gas-tests.json`** says what a lit splint, a glowing splint and damp litmus do with a
+  gas, as tools that read and change nothing.
+- **Both are curated with sources**, `covers` set to `collection` or to the test's name. They are
+  never worked out from a density or a solubility. With no record, nothing is collected or read,
+  and the lab says so.
 
 ### Electrolysis (variant)
 

@@ -134,6 +134,15 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     }
   });
 
+  // Stoppers, delivery tubes and a gas jar's trough (stage 2.3.3), drawn
+  // over the bench in one SVG and redrawn with it. They pass clicks through
+  // to the glass underneath.
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const plumbing = document.createElementNS(SVG_NS, 'svg');
+  plumbing.setAttribute('class', 'bench-plumbing');
+  plumbing.setAttribute('aria-hidden', 'true');
+  canvas.appendChild(plumbing);
+
   // The single control strip for whatever is selected.
   const controlStrip = document.createElement('div');
   controlStrip.className = 'bench-controls';
@@ -222,6 +231,7 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       }
     }
 
+    renderPlumbing(state);
     resolveLabelOverlaps();
     renderCloseLook(state);
 
@@ -1090,6 +1100,20 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       const bulb = document.createElement('span');
       bulb.className = 'vessel__dip-therm-bulb';
       wrap.append(stem, bulb);
+    } else if (toolId === 'lit_splint' || toolId === 'glowing_splint') {
+      // A wooden splint held at the mouth: a flame, or a red ember, on its end.
+      const stick = document.createElement('span');
+      stick.className = 'vessel__dip-splint';
+      const end = document.createElement('span');
+      end.className = toolId === 'lit_splint' ? 'vessel__dip-flame' : 'vessel__dip-ember';
+      wrap.append(stick, end);
+    } else if (toolId === 'damp_litmus') {
+      // Damp red and blue litmus side by side, held at the mouth.
+      const red = document.createElement('span');
+      red.className = 'vessel__dip-litmus vessel__dip-litmus--red';
+      const blue = document.createElement('span');
+      blue.className = 'vessel__dip-litmus vessel__dip-litmus--blue';
+      wrap.append(red, blue);
     } else if (toolId === 'flame_test') {
       const wire = document.createElement('span');
       wire.className = 'vessel__dip-wire';
@@ -1568,6 +1592,8 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     const under = container.standOn ? state.equipment.find((q) => q.id === container.standOn) : null;
     refs.el.classList.toggle('is-in-bath', !!under && (under.kind === 'ice_bath' || under.kind === 'water_bath'));
     refs.el.classList.toggle('is-in-fume-cupboard', under?.kind === 'fume_cupboard');
+    // A gas jar set up upside down, in air or over water (stage 2.3.3).
+    refs.vessel.classList.toggle('is-inverted', container.type === 'gas_jar' && !!container.collection && container.collection !== 'downwards');
     // A tube over a burner is held in a test-tube holder, not stood on the
     // gauze (UI.6.1).
     const tube = container.type === 'test_tube' || container.type === 'boiling_tube';
@@ -1844,6 +1870,19 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
   }
 
   function renderStripChoice(vessel, state) {
+    if (stripChoice.kind === 'tube') {
+      controlSub.textContent = `Lead the delivery tube from the ${vessel.name.toLowerCase()} into which vessel?`;
+      for (const target of state.containers.filter((c) => c.id !== vessel.id && c.type !== 'burette')) {
+        controlButton(`${target.name} · ${target.id}`, () => {
+          stripChoice = null;
+          dispatch.fitDeliveryTube(vessel.id, target.id);
+          playSound('clink');
+          focusVessel(vessel.id);
+        }, { key: `tube-${target.id}` });
+      }
+      controlButton('Cancel', cancelChoice, { key: 'cancel', title: 'Cancel (Esc)' });
+      return;
+    }
     if (stripChoice.kind === 'pour') {
       controlSub.textContent = vessel.type === 'burette'
         ? 'Clamp it above which vessel?'
@@ -1943,6 +1982,112 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       : 'Blue, roaring flame: hot and clean, with no soot - the one to heat with.';
   }
 
+  /**
+   * The mouth of the selected vessel (stage 2.3.3): a stopper, a stopper
+   * with a delivery tube into another vessel, and for a gas jar the way it
+   * is set up to collect. What happens to the gas is the engine's.
+   */
+  function mouthControls(vessel, state) {
+    if (vessel.type === 'gas_jar') {
+      const ways = [['overWater', 'Over water', 'Upside down, full of water, in a trough: the gas pushes the water out'],
+        ['upwards', 'Upside down', 'Upside down in air: for a gas lighter than air (upward delivery)'],
+        ['downwards', 'Upright', 'Upright in air: for a gas heavier than air (downward delivery)']];
+      for (const [method, label, title] of ways) {
+        controlButton(label, () => dispatch.setCollection(vessel.id, method), {
+          active: vessel.collection === method, key: `collect-${method}`, title,
+        });
+      }
+      return;
+    }
+    if (vessel.type === 'burette' || vessel.type === 'dish') return;
+    const others = state.containers.filter((c) => c.id !== vessel.id && c.type !== 'burette');
+    if (vessel.tubeTo) {
+      controlButton('Take the tube out', () => dispatch.fitStopper(vessel.id, false), {
+        key: 'tube', title: 'Take out the stopper and delivery tube',
+      });
+      return;
+    }
+    controlButton(vessel.stoppered ? 'Take stopper out' : 'Put stopper in', () => {
+      dispatch.fitStopper(vessel.id, !vessel.stoppered);
+      playSound('clink');
+    }, { active: vessel.stoppered, key: 'stopper' });
+    controlButton('Delivery tube to…', () => chooseIn('tube', vessel.id), {
+      key: 'tube',
+      disabled: others.length === 0,
+      title: others.length === 0
+        ? 'There is no other vessel on the bench'
+        : 'Fit a stopper and delivery tube leading into another vessel',
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Stoppers, delivery tubes and the trough (stage 2.3.3)
+   *
+   * Drawn from where the vessels stand, every render. A tube rises out of
+   * the stopper, crosses over, and goes down into the other vessel to
+   * near its floor, so the gas bubbles up through what is there - the
+   * picture every textbook draws for the limewater test. Into a gas jar
+   * set up upside down it comes up from below; over water the jar stands
+   * in a trough. Bubbles rise at the tube's end while gas is coming
+   * through. Nothing here decides anything: it draws the state.
+   * ------------------------------------------------------------------ */
+  function mouthPoint(container) {
+    const refs = vesselEls.get(container.id);
+    if (!refs || refs.el.classList.contains('is-held-tilted')) return null;
+    const geometry = glassGeometry(container.type, container.capacityMl);
+    if (!geometry) return null;
+    const left = container.position.x + refs.vessel.offsetLeft;
+    const top = container.position.y + refs.vessel.offsetTop;
+    return { x: left + geometry.cx, top, bottom: top + geometry.h, floor: top + geometry.floorY, w: geometry.w };
+  }
+
+  function renderPlumbing(state) {
+    const parts = [];
+    plumbing.setAttribute('width', String(canvas.clientWidth));
+    plumbing.setAttribute('height', String(canvas.clientHeight));
+    const byId = new Map(state.containers.map((c) => [c.id, c]));
+
+    for (const jar of state.containers) {
+      if (jar.type !== 'gas_jar' || jar.collection !== 'overWater') continue;
+      const m = mouthPoint(jar);
+      if (!m) continue;
+      const w = m.w + 44;
+      parts.push(`<rect class="trough__water" x="${m.x - w / 2}" y="${m.bottom - 26}" width="${w}" height="26"/>`,
+        `<rect class="trough__glass" x="${m.x - w / 2}" y="${m.bottom - 34}" width="${w}" height="34" rx="3"/>`);
+    }
+
+    for (const source of state.containers) {
+      const from = mouthPoint(source);
+      if (!from) continue;
+      if (source.stoppered) {
+        parts.push(`<path class="stopper" d="M${from.x - 7} ${from.top - 7} h14 l-2 13 h-10 z"/>`);
+      }
+      const target = source.tubeTo ? byId.get(source.tubeTo) : null;
+      const to = target ? mouthPoint(target) : null;
+      if (!to) continue;
+      const rise = Math.min(from.top, to.top) - 26;
+      let d;
+      let end;
+      if (target.type === 'gas_jar' && target.collection !== 'downwards') {
+        // Into an upside-down jar from below, its mouth at the bottom.
+        const side = to.x + (from.x < to.x ? -1 : 1) * (to.w / 2 + 16);
+        const under = to.bottom + 10;
+        end = { x: to.x, y: to.bottom - 30 };
+        d = `M${from.x} ${from.top} V${rise} H${side} V${under} H${to.x} V${end.y}`;
+      } else {
+        end = { x: to.x + (from.x < to.x ? -3 : 3), y: Math.max(to.top + 20, to.floor - 8) };
+        d = `M${from.x} ${from.top} V${rise} H${end.x} V${end.y}`;
+      }
+      parts.push(`<path class="delivery-tube__glass" d="${d}"/>`, `<path class="delivery-tube__bore" d="${d}"/>`);
+      if (source.gasFlowing) {
+        for (let k = 0; k < 3; k += 1) {
+          parts.push(`<circle class="delivery-tube__bubble delivery-tube__bubble--${k}" cx="${end.x}" cy="${end.y}" r="2.6"/>`);
+        }
+      }
+    }
+    plumbing.innerHTML = parts.join('');
+  }
+
   function renderControlStrip(state) {
     controlButtons.innerHTML = '';
 
@@ -2024,7 +2169,8 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
         ? state.tools.find((t) => t.id === state.selectedToolId)
         : null;
       const dipping = !!vessel.dipping;
-      controlButton(dipping ? 'Dipping…' : heldTool ? `Dip ${heldTool.name}` : 'Dip a tool', () => {
+      const atMouth = heldTool?.quantity === 'gas';
+      controlButton(dipping ? (atMouth ? 'Testing…' : 'Dipping…') : heldTool ? (atMouth ? `Hold ${heldTool.name.toLowerCase()} at the mouth` : `Dip ${heldTool.name}`) : 'Dip a tool', () => {
         dispatch.beginDip(state.selectedToolId, vessel.id);
       }, {
         disabled: !state.selectedToolId || dipping,
@@ -2032,6 +2178,8 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
         title: state.selectedToolId ? 'Dip the tool you are holding' : 'Pick up a tool from the tray first',
         className: state.selectedToolId && !dipping ? 'bench-control--accent' : '',
       });
+
+      mouthControls(vessel, state);
 
       controlButton(vessel.electrified ? 'Current on' : 'Current off', () => {
         withEffects(vessel.id, () => dispatch.setPower(vessel.id, !vessel.electrified));

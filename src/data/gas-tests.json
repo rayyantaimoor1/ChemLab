@@ -1,0 +1,30 @@
+{
+  "h2_g": {
+    "litSplint": "burned with a squeaky pop - the test for hydrogen",
+    "sources": [
+      { "ref": "Jim Clark, chemguide (Core Chemistry 14-16) — Collecting and testing gases (a lighted splint: a squeaky pop)", "url": "https://chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-14", "covers": ["litSplint"] },
+      { "ref": "Wikipedia — Splint (laboratory equipment) (a distinctive 'squeaky pop' sound)", "url": "https://en.wikipedia.org/wiki/Splint_(laboratory_equipment)", "checked": "2026-12-14", "covers": ["litSplint"] }
+    ]
+  },
+  "o2_g": {
+    "glowingSplint": "relit - the test for oxygen",
+    "sources": [
+      { "ref": "Jim Clark, chemguide (Core Chemistry 14-16) — Collecting and testing gases (oxygen relights a glowing splint)", "url": "https://chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-14", "covers": ["glowingSplint"] },
+      { "ref": "Wikipedia — Splint (laboratory equipment) (the glowing ember flares and re-ignites)", "url": "https://en.wikipedia.org/wiki/Splint_(laboratory_equipment)", "checked": "2026-12-14", "covers": ["glowingSplint"] }
+    ]
+  },
+  "nh3_g": {
+    "dampLitmus": "turned damp red litmus paper blue - ammonia, an alkaline gas",
+    "sources": [
+      { "ref": "Jim Clark, chemguide (Core Chemistry 14-16) — Collecting and testing gases (ammonia turns damp red litmus paper blue)", "url": "https://chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-14", "covers": ["dampLitmus"] },
+      { "ref": "Wikipedia — Litmus (ammonia gas, which is alkaline, turns red litmus paper blue)", "url": "https://en.wikipedia.org/wiki/Litmus", "checked": "2026-12-14", "covers": ["dampLitmus"] }
+    ]
+  },
+  "cl2_g": {
+    "dampLitmus": "turned damp blue litmus paper red, then bleached it white - the test for chlorine",
+    "sources": [
+      { "ref": "Jim Clark, chemguide (Core Chemistry 14-16) — Collecting and testing gases (chlorine turns damp blue litmus red first, then bleaches it white)", "url": "https://chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-14", "covers": ["dampLitmus"] },
+      { "ref": "Wikipedia — Litmus (chlorine gas turns blue litmus paper white; the dye is bleached)", "url": "https://en.wikipedia.org/wiki/Litmus", "checked": "2026-12-14", "covers": ["dampLitmus"] }
+    ]
+  }
+}

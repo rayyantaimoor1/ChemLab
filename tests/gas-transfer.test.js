@@ -181,7 +181,8 @@ test('a gas meeting a liquid no rule covers is "not available yet", and is logge
   const lab = bench();
   lab.actions.addChemical('tube', 'cuso4_0_5m', 5);
   lab.actions.fitDeliveryTube('flask', 'tube');
-  lab.actions.addChemical('flask', 'h2so4_1m', 10);
+  // 2 mL of 1 M acid: 2 mmol of hydrogen, at zinc's curated slow pace.
+  lab.actions.addChemical('flask', 'h2so4_1m', 2);
   lab.actions.addChemical('flask', 'zn_metal', 1);
   assert.ok(lab.vessels.flask.getFreeGases().some((gas) => gas.id === 'h2_g'));
   const result = lab.actions.passGas('flask', TICK_S);
@@ -205,4 +206,91 @@ test('the clearing rule waits for the calcium hydroxide to be used up (onlyWhenA
   assert.deepEqual(cleared.steps.map((step) => step.reaction.id), ['rxn_limewater_clears_excess_co2']);
   const notBubbled = engine.react(['caco3_s', 'co2_g', 'water']);
   assert.ok(!notBubbled.steps.some((step) => step.reaction.id === 'rxn_limewater_clears_excess_co2'));
+});
+
+/* ---------------- stage 2.3.3: gas jars and gas tests ---------------- */
+
+import { createTools, TOOL } from '../src/core/tools.js';
+import gasTests from '../src/data/gas-tests.json' with { type: 'json' };
+
+function jarBench(method) {
+  const lab = bench();
+  lab.vessels.jar = createContainer({ id: 'jar', name: 'Gas jar', type: 'gas_jar', capacityMl: 250, gasJar: true, getChemical: lab.engine.getChemical });
+  // 2 mL of 1 M acid: 2 mmol of hydrogen, at zinc's curated slow pace.
+  lab.actions.addChemical('flask', 'h2so4_1m', 2);
+  lab.actions.addChemical('flask', 'zn_metal', 1);
+  lab.actions.fitDeliveryTube('flask', 'jar');
+  lab.actions.setCollection('jar', method);
+  return lab;
+}
+
+const testJar = (lab, toolId) =>
+  createTools({ getChemical: lab.engine.getChemical }).dip(toolId, lab.vessels.jar.snapshot()).text;
+
+test('hydrogen collected over water gives the squeaky pop, and the jar holds every millimole that left the flask', () => {
+  const lab = jarBench('overWater');
+  const made = lab.vessels.flask.getMolesOf('h2_g') ?? 0;
+  const escaped = run(lab, 500);
+  assert.equal(lab.vessels.flask.getFreeGases().length, 0, 'the flask has finished giving off hydrogen');
+  assert.ok(!(escaped.h2_g > 0), 'none of it went into the air');
+  assert.ok(Math.abs(lab.vessels.jar.getMolesOf('h2_g') - 0.002) < 1e-9, '2 mmol of acid gives 2 mmol of hydrogen');
+  assert.ok(made >= 0);
+  // Collected gas sits in the jar: it is not "on the move" any more.
+  assert.equal(lab.vessels.jar.getFreeGases().length, 0);
+  assert.match(testJar(lab, TOOL.LIT_SPLINT), /squeaky pop/);
+  assert.ok(lab.notebook.some((t) => /began to collect in the Gas jar, over water/.test(t)));
+  assert.ok(lab.notebook.some((t) => /holds 2\.00 mmol of hydrogen, ready to test/.test(t)));
+});
+
+test('hydrogen into an upright jar does not collect, and the notebook says why', () => {
+  const lab = jarBench('downwards');
+  run(lab, 40);
+  assert.equal(lab.vessels.jar.has('h2_g'), false);
+  assert.ok(lab.notebook.some((t) => /did not collect .* lighter than air/.test(t)));
+  // An empty jar tests as air.
+  assert.match(testJar(lab, TOOL.LIT_SPLINT), /kept burning as it does in air/);
+});
+
+test('a gas with no curated way of collecting is not collected, and the lab says it has no record', () => {
+  const lab = bench();
+  lab.vessels.jar = createContainer({ id: 'jar', name: 'Gas jar', capacityMl: 250, gasJar: true, getChemical: lab.engine.getChemical });
+  lab.vessels.flask.add('so2_g', 0, null, 0.001);
+  lab.vessels.flask.receiveGas('so2_g', 0, 'steady');
+  lab.actions.fitDeliveryTube('flask', 'jar');
+  run(lab, 1);
+  if (lab.engine.getChemical('so2_g')?.collectedBy) return; // curated since this test was written
+  assert.equal(lab.vessels.jar.has('so2_g'), false);
+  assert.ok(lab.notebook.some((t) => /no record of collecting/.test(t)));
+});
+
+test('a gas test only reads: the jar is the same before and after', () => {
+  const lab = jarBench('overWater');
+  run(lab, 60);
+  const before = JSON.stringify(lab.vessels.jar.snapshot());
+  for (const tool of [TOOL.LIT_SPLINT, TOOL.GLOWING_SPLINT, TOOL.DAMP_LITMUS]) testJar(lab, tool);
+  assert.equal(JSON.stringify(lab.vessels.jar.snapshot()), before);
+});
+
+test('a gas test with no curated result for a gas says so, rather than guessing', () => {
+  const lab = jarBench('overWater');
+  run(lab, 60);
+  assert.match(testJar(lab, TOOL.GLOWING_SPLINT), /no record of what hydrogen does to a glowing splint/);
+});
+
+test('oxygen relights a glowing splint, ammonia turns damp red litmus blue, chlorine bleaches it', () => {
+  const tools = createTools({ getChemical: createEngine().getChemical });
+  const holding = (id) => ({ id: 'j', name: 'Gas jar', speciesIds: [id], contents: [{ id }] });
+  assert.match(tools.dip(TOOL.GLOWING_SPLINT, holding('o2_g')).text, /relit/);
+  assert.match(tools.dip(TOOL.DAMP_LITMUS, holding('nh3_g')).text, /red litmus paper blue/);
+  assert.match(tools.dip(TOOL.DAMP_LITMUS, holding('cl2_g')).text, /bleached it white/);
+});
+
+test('every gas test result is a known gas with a source for each test', () => {
+  const engine = createEngine();
+  for (const [id, entry] of Object.entries(gasTests)) {
+    assert.equal(engine.getChemical(id)?.state, 'gas', id);
+    for (const test of ['litSplint', 'glowingSplint', 'dampLitmus'].filter((t) => t in entry)) {
+      assert.ok(entry.sources.some((s) => s.covers.includes(test) && /^https:\/\//.test(s.url)), `${id} ${test}`);
+    }
+  }
 });

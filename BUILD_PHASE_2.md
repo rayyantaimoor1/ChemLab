@@ -417,6 +417,34 @@ student must never do in a real practical.
 
 ✅ **Check:** the full "test for CO₂" practical runs in two vessels, exactly as a textbook draws it.
 
+> **Done (2026-12-14).** In the real app: marble and acid in a boiling tube, and a delivery tube
+> into limewater in a test tube. The limewater turned white within 1.5 s and was colourless again
+> by about 28 s.
+> - **On the bench:**
+>   - "Put stopper in" and "Delivery tube to…" on every vessel but a burette or dish, and "Take
+>     the tube out" once one is fitted. They are buttons, not a drag, so the keyboard can do it too.
+>   - The tube is drawn from the stopper over into the other vessel, down to near its floor, with
+>     bubbles at its end while gas comes through.
+>   - The app's clock calls `passGas` every 400 ms. A tick with nothing new to say redraws nothing.
+> - **A gas jar** on the apparatus tray, set up **Over water** (in a trough), **Upside down**
+>   (upward delivery) or **Upright** (downward delivery).
+>   - Whether a gas collects is curated on the gas: `collectedBy` and `notCollectedBy`, from
+>     chemguide, for hydrogen, oxygen, carbon dioxide, ammonia, chlorine and nitrogen.
+>   - The wrong way says why, for example "it is lighter than air, so it rises out of an upright
+>     jar".
+>   - A gas with no record is not collected, and the lab says it has no record.
+> - **Three gas tests** in the tool tray: **Lit splint**, **Glowing splint**, **Damp litmus
+>   paper**. They are held at the mouth (the button reads "Hold … at the mouth"), and they only
+>   read.
+>   - What each does is curated in `src/data/gas-tests.json` with sources: hydrogen's squeaky
+>     pop, oxygen relighting the splint, ammonia turning red litmus blue, chlorine bleaching it.
+>   - A gas with no entry gives no reading and says so. An empty jar tests as air.
+> - **Tests:** 7 more in `tests/gas-transfer.test.js` (18 in all).
+> - **Checks:** 955 tests, validate 0 errors, keyboard, contrast, click targets, the packaged app.
+>   `npm run access` still fails one check, at 125% text, and the 2.2.5 commit fails it the same
+>   way, so this stage did not cause it: an electrolysis ion label ("Cl⁻") is cut by the bench's
+>   edge. Sources and gaps are in `batch.md` §23.
+
 ---
 
 ## Stage 2.4 — Separation techniques

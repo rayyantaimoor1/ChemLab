@@ -1,6 +1,7 @@
 /**
  * tools.js — the measuring instruments: pH paper, thermometer, litmus paper,
- * a conductivity tester and a flame test wire.
+ * a conductivity tester, a flame test wire, and the three gas tests held at
+ * a vessel's mouth - a lit splint, a glowing splint and damp litmus.
  *
  * WHY THIS FILE EXISTS
  * CLAUDE.md section 7 is blunt about it: "Tools read state, never modify it.
@@ -45,12 +46,18 @@
  */
 
 /** The tools from UI.md section 7's inventory, plus the flame test. */
+import defaultGasTests from '../data/gas-tests.json' with { type: 'json' };
+
 export const TOOL = {
   PH_PAPER: 'ph_paper',
   THERMOMETER: 'thermometer',
   LITMUS: 'litmus',
   CONDUCTIVITY: 'conductivity',
   FLAME_TEST: 'flame_test',
+  // Held at a vessel's mouth to test the gas there (stage 2.3.3).
+  LIT_SPLINT: 'lit_splint',
+  GLOWING_SPLINT: 'glowing_splint',
+  DAMP_LITMUS: 'damp_litmus',
 };
 
 /** What a reading is measuring, used to match an estimate against it. */
@@ -60,6 +67,22 @@ export const QUANTITY = {
   ACIDITY: 'acidity',
   CONDUCTIVITY: 'conductivity',
   CATION: 'cation',
+  GAS: 'gas',
+};
+
+/*
+ * THE GAS TESTS (stage 2.3.3). A lit splint, a glowing splint and damp
+ * litmus are held at the mouth of a vessel or gas jar. What each does with
+ * each gas is curated in src/data/gas-tests.json with sources, and never
+ * worked out: a gas with no entry for a test gives no reading and says so.
+ * The hydrogen pop burns a tiny sample in reality, but the reading changes
+ * nothing here - a splint burns too little to matter, and section 7 says a
+ * tool only reads.
+ */
+const GAS_TESTS = {
+  [TOOL.LIT_SPLINT]: { key: 'litSplint', name: 'Lit splint', action: 'held at the mouth of', noun: 'a lit splint', inAir: 'it kept burning as it does in air' },
+  [TOOL.GLOWING_SPLINT]: { key: 'glowingSplint', name: 'Glowing splint', action: 'held in the mouth of', noun: 'a glowing splint', inAir: 'it kept glowing as it does in air, and did not relight' },
+  [TOOL.DAMP_LITMUS]: { key: 'dampLitmus', name: 'Damp litmus paper', action: 'held at the mouth of', noun: 'damp litmus paper', inAir: 'neither the red nor the blue paper changed colour' },
 };
 
 /**
@@ -178,7 +201,7 @@ export const TOLERANCE = {
  *   Pass the engine's getChemical. Without it the conductivity tester has no
  *   curated data to read and will honestly report no reading.
  */
-export function createTools({ getChemical = null, getFlameTest = null } = {}) {
+export function createTools({ getChemical = null, getFlameTest = null, gasTests = defaultGasTests } = {}) {
   const lookup = (id) => (typeof getChemical === 'function' ? getChemical(id) : null);
   const flameFor = (element) =>
     typeof getFlameTest === 'function' ? getFlameTest(element) : null;
@@ -427,6 +450,49 @@ export function createTools({ getChemical = null, getFlameTest = null } = {}) {
       },
     },
   };
+
+  /** A gas test: what the splint or paper does with each gas at the mouth. */
+  function gasTestTool(toolId) {
+    const test = GAS_TESTS[toolId];
+    return {
+      id: toolId,
+      name: test.name,
+      quantity: QUANTITY.GAS,
+      read(snapshot) {
+        const base = { toolId, toolName: test.name, containerId: snapshot.id, containerName: snapshot.name, quantity: QUANTITY.GAS };
+        const opening = `${test.name} ${test.action} the ${snapshot.name}:`;
+        const gases = (snapshot.contents || [])
+          .map((item) => item.id ?? item.chemicalId)
+          .filter((id) => lookup(id)?.state === 'gas');
+
+        if (gases.length === 0) {
+          return makeReading({ ...base, text: `${opening} ${test.inAir}.`, note: 'There is no gas from a reaction here, only air.' });
+        }
+
+        const known = [];
+        const unknown = [];
+        for (const id of gases) {
+          const result = gasTests?.[id]?.[test.key];
+          const name = lookup(id)?.name || id;
+          if (typeof result === 'string') known.push({ id, name, result });
+          else unknown.push(name.charAt(0).toLowerCase() + name.slice(1));
+        }
+
+        const parts = known.map((k) => `it ${k.result}.`);
+        const caveat = unknown.length > 0
+          ? `the lab has no record of what ${unknown.join(' or ')} does to ${test.noun}, so there is no reading for ${unknown.length === 1 ? 'it' : 'them'}.`
+          : '';
+        const text = [opening, ...parts, caveat].filter(Boolean).join(' ');
+        return makeReading({
+          ...base,
+          value: known.map((k) => k.id).join('+') || null,
+          text,
+          note: known.length > 1 ? 'More than one gas is here, and each is reported: the test does not choose between them.' : null,
+        });
+      },
+    };
+  }
+  for (const toolId of Object.keys(GAS_TESTS)) definitions[toolId] = gasTestTool(toolId);
 
   return {
     /** Every tool, for the UI's tool tray. */
