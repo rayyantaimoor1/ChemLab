@@ -613,6 +613,33 @@
     ]
   },
   {
+    "id": "rxn_neutralisation_cuo_h2so4",
+    "reactants": ["cuo_s", "h2so4_1m"],
+    "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
+    "products": ["cuso4_aq", "water"],
+    "coefficients": { "cuo_s": 1, "h2so4_1m": 1, "cuso4_aq": 1, "water": 1 },
+    "equation": "CuO + H₂SO₄ → CuSO₄ + H₂O",
+    "type": "neutralisation",
+    "effects": {
+      "colorToHex": "#1F6FB2",
+      "precipitate": null,
+      "dissolves": "the black copper(II) oxide, leaving a blue solution of copper(II) sulfate",
+      "gas": null,
+      "bubbles": false,
+      "smoke": false,
+      "tempDeltaC": 15,
+      "resultPH": 4
+    },
+    "hazard": null,
+    "molecularAnimation": null,
+    "explanation": "Copper(II) oxide is a base, so it neutralises sulfuric acid to a salt and water, with no gas. The black powder disappears into the acid and the solution turns blue as copper(II) sulfate forms. This is the first step in making copper sulfate crystals: add the oxide until no more dissolves, so that no acid is left, then filter off the excess black oxide. Warming the acid makes it dissolve faster.",
+    "levels": ["matric", "fsc"],
+    "source": "Wikipedia — Copper(II) oxide (reactions with mineral acids)",
+    "sources": [
+      { "ref": "Wikipedia — Copper(II) oxide (reacts with sulfuric acid: CuO + H2SO4 → CuSO4 + H2O)", "url": "https://en.wikipedia.org/wiki/Copper(II)_oxide", "checked": "2026-12-14", "covers": ["products", "equation"] }
+    ]
+  },
+  {
     "id": "rxn_neutralisation_mgo_hcl",
     "reactants": ["hcl_1m", "mgo_s"],
     "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
@@ -1938,6 +1965,8 @@
     "reactants": ["kno3_s", "water_distilled"],
     "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
     "products": ["kno3_aq"],
+    "solvent": "water_distilled",
+    "coefficients": { "kno3_s": 1, "kno3_aq": 1 },
     "equation": "KNO₃(s) →(water) KNO₃(aq)",
     "type": "dissolution",
     "effects": {
@@ -6295,6 +6324,8 @@
     "reactants": ["nacl_s", "water_distilled"],
     "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
     "products": ["nacl_aq"],
+    "solvent": "water_distilled",
+    "coefficients": { "nacl_s": 1, "nacl_aq": 1 },
     "equation": "NaCl(s) →(water) Na⁺(aq) + Cl⁻(aq)",
     "type": "dissolution",
     "effects": {
@@ -9453,5 +9484,93 @@
     "explanation": "Heat it as hard as this laboratory allows and hydrogen chloride does not budge, while hydrogen iodide in the next tube fills with violet vapour at a few hundred degrees. Chlorine is a much smaller atom than iodine, so the shared pair is held close and tightly by both nuclei. Hydrogen chloride does decompose eventually — at temperatures no school furnace will reach — and the gap between the two tubes is a direct measure of how much bond strength changes down a group.",
     "levels": ["bs"],
     "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — thermal stability of the hydrogen halides"
+  },
+  {
+    "id": "rxn_none_ethanol_water",
+    "reactants": ["c2h5oh_aq", "water_distilled"],
+    "noReaction": true,
+    "explanation": "Ethanol and water mix completely in any proportion: one clear liquid, no layers and no reaction. The mixture warms very slightly and its volume is a little less than the two added together, but neither is easy to see. Because they mix, a separating funnel cannot part them - they have to be distilled, and even then the ethanol that comes over still carries some water.",
+    "levels": ["matric", "fsc", "bs"],
+    "source": "Wikipedia — Ethanol (miscible with water)",
+    "sources": [
+      { "ref": "Wikipedia — Ethanol (miscible with water; mixing is slightly exothermic and the volume contracts)", "url": "https://en.wikipedia.org/wiki/Ethanol", "checked": "2026-12-14", "covers": ["noReaction", "explanation"] }
+    ]
+  },
+  {
+    "id": "rxn_dissolution_cuso4_5h2o",
+    "reactants": ["cuso4_5h2o_s", "water_distilled"],
+    "conditions": { "requiresHeat": false, "minTempC": null, "catalyst": null },
+    "products": ["cuso4_aq"],
+    "solvent": "water_distilled",
+    "coefficients": { "cuso4_5h2o_s": 1, "cuso4_aq": 1 },
+    "equation": "CuSO₄·5H₂O(s) →(water) CuSO₄(aq) + 5H₂O(l)",
+    "type": "dissolution",
+    "effects": {
+      "colorToHex": "#1F6FB2",
+      "precipitate": null,
+      "dissolves": "the blue crystals went into the water, giving a blue solution",
+      "gas": null,
+      "bubbles": false,
+      "smoke": false,
+      "tempDeltaC": -1,
+      "resultPH": 4
+    },
+    "hazard": null,
+    "molecularAnimation": null,
+    "explanation": "The blue crystals of copper(II) sulfate dissolve to give the familiar blue solution, and boiling most of the water off again and letting it cool gives the crystals back: dissolving is a physical change, undone by evaporation. The blue belongs to the copper(II) ion surrounded by water molecules, which is why the crystals - with water locked inside them - are blue too, and the white anhydrous powder is not. The slight cooling is worked out from standard enthalpies for 10 g in 100 mL; it is too small to feel.",
+    "levels": ["matric", "fsc", "bs"],
+    "source": "Wikipedia — Copper(II) sulfate; Wikipedia — Solubility table",
+    "sources": [
+      { "ref": "Wikipedia — Copper(II) sulfate (the pentahydrate is a bright blue crystal that dissolves in water; it is produced by crystallisation from solution)", "url": "https://en.wikipedia.org/wiki/Copper(II)_sulfate", "checked": "2026-12-14", "covers": ["products", "explanation"] },
+      { "ref": "Wikipedia — Solubility table (copper(II) sulfate pentahydrate, g per 100 g water, 0-100 °C)", "url": "https://en.wikipedia.org/wiki/Solubility_table", "checked": "2026-12-14", "covers": ["products"] }
+    ]
+  },
+  {
+    "id": "rxn_none_nacl_sio2",
+    "reactants": ["nacl_s", "sio2_s"],
+    "noReaction": true,
+    "explanation": "Sand and salt mixed dry are just a mixture: each keeps its own properties, which is what makes it possible to separate them again. Salt dissolves in water and sand does not, so adding water, filtering and evaporating the filtrate takes them apart.",
+    "levels": ["matric", "fsc", "bs"],
+    "source": "Wikipedia — Silicon dioxide; Wikipedia — Sand",
+    "sources": [
+      { "ref": "Wikipedia — Silicon dioxide (silica is the major constituent of sand; poorly soluble)", "url": "https://en.wikipedia.org/wiki/Silicon_dioxide", "checked": "2026-12-14", "covers": ["noReaction"] },
+      { "ref": "Wikipedia — Sand (the most common constituent of sand is silica, usually quartz)", "url": "https://en.wikipedia.org/wiki/Sand", "checked": "2026-12-14", "covers": ["noReaction"] }
+    ]
+  },
+  {
+    "id": "rxn_none_nacl_aq_sio2",
+    "reactants": ["nacl_aq", "sio2_s"],
+    "noReaction": true,
+    "explanation": "The salt has dissolved and the sand has not: sand is mostly silica, a giant covalent network that water cannot break up. The sand sits at the bottom of the salt solution, ready to be filtered off.",
+    "levels": ["matric", "fsc", "bs"],
+    "source": "Wikipedia — Silicon dioxide; Wikipedia — Sand",
+    "sources": [
+      { "ref": "Wikipedia — Silicon dioxide (silica is the major constituent of sand; poorly soluble)", "url": "https://en.wikipedia.org/wiki/Silicon_dioxide", "checked": "2026-12-14", "covers": ["noReaction"] },
+      { "ref": "Wikipedia — Sand (the most common constituent of sand is silica, usually quartz)", "url": "https://en.wikipedia.org/wiki/Sand", "checked": "2026-12-14", "covers": ["noReaction"] }
+    ]
+  },
+  {
+    "id": "rxn_none_nacl_aq_sio2_water",
+    "reactants": ["nacl_aq", "sio2_s", "water_distilled"],
+    "noReaction": true,
+    "explanation": "More water only dilutes the salt solution; the sand still does not dissolve. This is what washing the sand on the filter paper does: fresh water carries the last of the salt solution through.",
+    "levels": ["matric", "fsc", "bs"],
+    "source": "Wikipedia — Silicon dioxide; Wikipedia — Sand",
+    "sources": [
+      { "ref": "Wikipedia — Silicon dioxide (silica is the major constituent of sand; poorly soluble)", "url": "https://en.wikipedia.org/wiki/Silicon_dioxide", "checked": "2026-12-14", "covers": ["noReaction"] },
+      { "ref": "Wikipedia — Sand (the most common constituent of sand is silica, usually quartz)", "url": "https://en.wikipedia.org/wiki/Sand", "checked": "2026-12-14", "covers": ["noReaction"] }
+    ]
+  },
+  {
+    "id": "rxn_none_nacl_aq_nacl_s_sio2",
+    "reactants": ["nacl_aq", "nacl_s", "sio2_s"],
+    "noReaction": true,
+    "explanation": "More salt than the water can hold: the solution is saturated, the extra salt stays as crystals, and the sand stays as sand. Adding more water, or warming it, dissolves more of the salt.",
+    "levels": ["matric", "fsc", "bs"],
+    "source": "Wikipedia — Silicon dioxide; Wikipedia — Sand",
+    "sources": [
+      { "ref": "Wikipedia — Silicon dioxide (silica is the major constituent of sand; poorly soluble)", "url": "https://en.wikipedia.org/wiki/Silicon_dioxide", "checked": "2026-12-14", "covers": ["noReaction"] },
+      { "ref": "Wikipedia — Sand (the most common constituent of sand is silica, usually quartz)", "url": "https://en.wikipedia.org/wiki/Sand", "checked": "2026-12-14", "covers": ["noReaction"] }
+    ]
   }
 ]

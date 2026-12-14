@@ -291,7 +291,19 @@ const PAGE_LIB = `
       const cutWords = !bounds ? [] : [...canvas.querySelectorAll('*')]
         .filter((el) => !el.closest('.bench-controls__buttons') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
         .filter((el) => this.visible(el) || (() => { const r = el.getBoundingClientRect(); return r.width > 0 && getComputedStyle(el).visibility !== 'hidden'; })())
-        .filter((el) => { const r = el.getBoundingClientRect(); return r.right > bounds.right + 1 || r.left < bounds.left - 1; })
+        .filter((el) => {
+          // Only the part that can show: a word inside something that
+          // clips (an ion drifting in a vessel's overflow-hidden layer) is
+          // cut there, not at the bench's edge.
+          let { left, right } = el.getBoundingClientRect();
+          for (let a = el.parentElement; a && a !== canvas; a = a.parentElement) {
+            if (getComputedStyle(a).overflowX === 'visible') continue;
+            const c = a.getBoundingClientRect();
+            left = Math.max(left, c.left);
+            right = Math.min(right, c.right);
+          }
+          return right > left && (right > bounds.right + 1 || left < bounds.left - 1);
+        })
         .map((el) => this.name(el));
       return {
         sideways, width: document.documentElement.scrollWidth, viewport: innerWidth,
@@ -389,10 +401,20 @@ async function tabWalk(win) {
   if (!dbg.isAttached()) dbg.attach('1.3');
   await dbg.sendCommand('DOM.enable');
   await dbg.sendCommand('CSS.enable');
+  // The bench can redraw between two of these calls - a vessel boiling
+  // away on the clock does (stage 2.4) - and then the node found a moment
+  // ago is gone. Look it up again rather than fail the whole check.
   const forced = async (classes) => {
-    const { root } = await dbg.sendCommand('DOM.getDocument', { depth: 0 });
-    const { nodeId } = await dbg.sendCommand('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-a11y-current]' });
-    if (nodeId) await dbg.sendCommand('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: classes });
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        const { root } = await dbg.sendCommand('DOM.getDocument', { depth: 0 });
+        const { nodeId } = await dbg.sendCommand('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-a11y-current]' });
+        if (nodeId) await dbg.sendCommand('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: classes });
+        return;
+      } catch (error) {
+        if (!/Could not find node/.test(String(error?.message ?? error))) throw error;
+      }
+    }
   };
   await page(win, `document.activeElement && document.activeElement.blur(); window.focus();`);
   win.focus();
@@ -413,6 +435,7 @@ async function tabWalk(win) {
     await forced(['focus', 'focus-visible']);
     const stop = await page(win, `
       const el = document.querySelector('[data-a11y-current]');
+      if (!el) return null;
       if (!el.dataset.a11yStop) el.dataset.a11yStop = String(Math.random()).slice(2);
       return { id: el.dataset.a11yStop, ...__a11y.ring(el), visible: __a11y.visible(el) };
     `);

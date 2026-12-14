@@ -1502,5 +1502,193 @@
     },
     "theory": "The iodoform test is positive for any compound carrying a CH₃CO- group directly on a carbon, or an alcohol that oxidises to give one, and propanone is the simplest example. Iodine and alkali together convert that methyl group step by step into triiodomethane, which is far less soluble than anything else in the mixture and drops out as a distinctive pale yellow solid. Because the test responds to one specific structural fragment rather than a whole family of compounds, a positive result is unusually informative about a molecule's structure.",
     "source": "Clayden, Greeves & Warren, Organic Chemistry 2nd ed. — the haloform reaction; reaction data from rxn_iodoform_propanone in reactions.json"
+  },
+  {
+    "id": "exp_separate_sand_salt",
+    "title": "Separating sand and salt",
+    "level": "matric",
+    "objective": "Get pure salt back from a mixture of sand and salt, using the one property that tells them apart: salt dissolves in water and sand does not.",
+    "apparatus": ["beaker", "filter_funnel", "dish", "burner"],
+    "reagents": ["sio2_s", "nacl_s", "water_distilled"],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Put some sand into the beaker.",
+        "requiredAction": { "type": "addChemical", "containerType": "beaker", "chemicalId": "sio2_s" },
+        "hint": "Drop silica (sand) from the shelf onto the beaker and dispense a few grams.",
+        "onWrongAction": "Start with the sand in the beaker. The salt goes in with it next, to make the mixture you are going to separate."
+      },
+      {
+        "n": 2,
+        "instruction": "Add some salt to the same beaker.",
+        "requiredAction": { "type": "addChemical", "containerType": "beaker", "chemicalId": "nacl_s" },
+        "hint": "Drop solid sodium chloride onto the beaker and dispense about 2 g. Sand and salt together are just a mixture: nothing reacts.",
+        "onWrongAction": "Add the salt to the beaker that holds the sand. Mixed dry, the two keep their own properties, which is exactly what lets you separate them."
+      },
+      {
+        "n": 3,
+        "instruction": "Add about 30 mL of distilled water to the beaker.",
+        "requiredAction": { "type": "addChemical", "containerType": "beaker", "chemicalId": "water_distilled" },
+        "hint": "Pour distilled water into the beaker, about 30 mL in all. That is plenty to dissolve 2 g of salt; the sand will not dissolve however much you add.",
+        "onWrongAction": "Add distilled water to the beaker with the sand and salt. Water is what tells them apart: it dissolves the salt and leaves the sand."
+      },
+      {
+        "n": 4,
+        "instruction": "Stir until all the salt has dissolved.",
+        "requiredAction": { "type": "stir", "containerType": "beaker" },
+        "hint": "Press Stir on the beaker. Stirring helps the salt dissolve; the sand settles again as soon as you stop.",
+        "onWrongAction": "Stir the beaker so all the salt dissolves. Salt left undissolved would be filtered off with the sand and lost."
+      },
+      {
+        "n": 5,
+        "instruction": "Clamp the filter funnel above the evaporating dish, then pour the mixture into the funnel.",
+        "requiredAction": { "type": "filter", "containerType": "filter_funnel" },
+        "hint": "Select the filter funnel, press Clamp above… and choose the evaporating dish. Then pour the beaker into the funnel. The salt solution runs through the paper as the filtrate; the sand stays on the paper as the residue.",
+        "onWrongAction": "Pour the mixture through the filter funnel. Filter paper lets the dissolved salt through with the water and holds back the sand."
+      },
+      {
+        "n": 6,
+        "instruction": "Wash the sand on the paper with a little distilled water.",
+        "requiredAction": { "type": "addChemical", "containerType": "filter_funnel", "chemicalId": "water_distilled", "minAmountMl": 2, "maxAmountMl": 10 },
+        "hint": "Add a few mL of distilled water to the funnel. It runs through the sand and carries the last of the salt solution into the dish.",
+        "onWrongAction": "Wash the residue with distilled water in the funnel. Damp sand still holds some salt solution, and washing sends that salt on to the dish instead of losing it."
+      },
+      {
+        "n": 7,
+        "instruction": "Stand the evaporating dish on the burner and heat it.",
+        "requiredAction": { "type": "setHeat", "containerType": "dish" },
+        "hint": "Drag the evaporating dish onto the burner and turn the gas up. The water boils away; the salt cannot, so it stays behind.",
+        "onWrongAction": "Heat the evaporating dish with the filtrate in it. Evaporating the water is how the dissolved salt is got back as a solid."
+      },
+      {
+        "n": 8,
+        "instruction": "Write down what you see in the dish as the water boils away.",
+        "requiredAction": { "type": "recordObservation" },
+        "hint": "Watch the edge of the dish, where the liquid is thinnest, and then the bottom when it is dry. Then compare your words with the reference.",
+        "onWrongAction": "Record what you saw in the dish. Noting where the crystals first appear is part of the observation."
+      }
+    ],
+    "expectedResult": {
+      "observation": "The sand stayed on the filter paper. The clear, colourless filtrate boiled away in the dish, white crystals of salt appeared at its edge as the solution became saturated, and when the dish was dry only white salt was left."
+    },
+    "theory": "A mixture can be separated by a difference in a physical property, and no chemical change is needed. Salt is soluble in water and sand, which is mostly silica, is not, so water dissolves one and leaves the other. Filtration then parts a solid from a liquid: the paper's pores let the water and everything dissolved in it through, and hold back the solid grains. Evaporation finishes the job, because the salt cannot boil away with the water. As the water goes, the solution becomes saturated and the salt comes out as crystals, first at the edge where the liquid is thinnest.",
+    "safety": "The evaporating dish and the salt in it get very hot, and dry salt can spit when it is heated hard. Turn the heat down as the last of the water goes, and leave the dish to cool before you touch it.",
+    "source": "Separation by solubility, filtration and evaporation: Wikipedia — Silicon dioxide, Sand, Sodium chloride and Solubility table (opened 2026-12-14); reaction data from rxn_period3_nacl_water and the sand-and-salt rules in reactions.json"
+  },
+  {
+    "id": "exp_copper_sulfate_crystals",
+    "title": "Preparing copper(II) sulfate crystals",
+    "level": "matric",
+    "objective": "Make blue crystals of copper(II) sulfate from black copper(II) oxide and dilute sulfuric acid, using an excess of the oxide so no acid is left in the crystals.",
+    "apparatus": ["beaker", "filter_funnel", "dish", "burner"],
+    "reagents": ["h2so4_1m", "cuo_s"],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Put about 20 mL of dilute sulfuric acid into the beaker.",
+        "requiredAction": { "type": "addChemical", "containerType": "beaker", "chemicalId": "h2so4_1m", "minAmountMl": 15, "maxAmountMl": 30 },
+        "hint": "Drop the 1 M sulfuric acid on the beaker and pour about 20 mL.",
+        "onWrongAction": "Start with the dilute sulfuric acid in the beaker. The copper(II) oxide is added to the acid, a little at a time."
+      },
+      {
+        "n": 2,
+        "instruction": "Add copper(II) oxide until some black powder is left over that does not dissolve.",
+        "requiredAction": { "type": "addChemical", "containerType": "beaker", "chemicalId": "cuo_s" },
+        "hint": "Drop copper(II) oxide on the beaker and dispense about 2 g. 20 mL of the acid uses up about 1.6 g, so some is left: that excess is how you know all the acid has gone.",
+        "onWrongAction": "Add the black copper(II) oxide to the acid in the beaker. It dissolves to make the blue copper(II) sulfate solution you will crystallise."
+      },
+      {
+        "n": 3,
+        "instruction": "Stir the mixture.",
+        "requiredAction": { "type": "stir", "containerType": "beaker" },
+        "hint": "Press Stir. The black solid dissolves into a blue solution until the acid runs out.",
+        "onWrongAction": "Stir the beaker so all the acid meets the oxide."
+      },
+      {
+        "n": 4,
+        "instruction": "Write down what the mixture looks like now.",
+        "requiredAction": { "type": "recordObservation" },
+        "hint": "Look at the colour of the solution and at what is left at the bottom.",
+        "onWrongAction": "Record what you see before you filter: the colour of the liquid, and the solid left over."
+      },
+      {
+        "n": 5,
+        "instruction": "Clamp the filter funnel above the evaporating dish, then pour the mixture into the funnel.",
+        "requiredAction": { "type": "filter", "containerType": "filter_funnel" },
+        "hint": "Select the filter funnel, press Clamp above… and choose the evaporating dish. Then pour the beaker into the funnel. The black excess oxide stays on the paper and the blue solution runs through.",
+        "onWrongAction": "Filter the mixture to take out the excess copper(II) oxide. Left in, the black powder would end up mixed with your crystals."
+      },
+      {
+        "n": 6,
+        "instruction": "Stand the evaporating dish on the burner and heat it.",
+        "requiredAction": { "type": "setHeat", "containerType": "dish" },
+        "hint": "Drag the evaporating dish onto the burner and turn the gas up. Take it off the heat when crystals first appear at the edge, and let it cool.",
+        "onWrongAction": "Heat the dish to boil off some of the water. Do not boil it dry: heated strongly, the blue crystals lose their water and turn to white powder."
+      },
+      {
+        "n": 7,
+        "instruction": "Write down what you see as the solution concentrates and cools.",
+        "requiredAction": { "type": "recordObservation" },
+        "hint": "Look for blue crystals appearing at the edge of the dish, and more as it cools. Then compare your words with the reference.",
+        "onWrongAction": "Record the crystals you see. Their colour and where they appear are the result of the experiment."
+      }
+    ],
+    "expectedResult": {
+      "observation": "The black copper(II) oxide dissolved in the acid to give a blue solution, with the excess oxide left over as black powder. Filtering removed the black solid. As the blue filtrate was boiled down, blue crystals of copper(II) sulfate appeared at the edge of the dish, and more formed as it cooled."
+    },
+    "theory": "Copper(II) oxide is a base, and it neutralises sulfuric acid to make the salt copper(II) sulfate and water: CuO + H₂SO₄ → CuSO₄ + H₂O. Adding the oxide in excess makes sure every bit of acid is used up, and the leftover oxide is easy to remove because it is insoluble: filtering takes it out. Boiling off some of the water makes the solution more concentrated until it can hold no more, and then crystals form. More copper(II) sulfate dissolves in hot water than in cold, so cooling the concentrated solution grows more crystals. The crystals are blue because water is locked into them as water of crystallisation, CuSO₄·5H₂O; heated strongly they lose it and turn white.",
+    "safety": "Dilute sulfuric acid irritates the skin and eyes; wear eye protection. Copper(II) sulfate is harmful if swallowed and toxic to aquatic life, so it does not go down the sink. Do not boil the dish dry: hot solution spits, and the crystals decompose.",
+    "source": "Wikipedia — Copper(II) sulfate (made from copper oxides and dilute sulfuric acid; produced by crystallisation from solution) and Copper(II) oxide (opened 2026-12-14); reaction data from rxn_neutralisation_cuo_h2so4 in reactions.json"
+  },
+  {
+    "id": "exp_distil_ethanol_water",
+    "title": "Distilling an ethanol and water mixture",
+    "level": "fsc",
+    "objective": "Separate ethanol from water by distillation, and see from the still-head thermometer that the liquid with the lower boiling point comes over first.",
+    "apparatus": ["round_flask", "beaker", "water_bath"],
+    "reagents": ["c2h5oh_aq", "water_distilled"],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Put about 15 mL of ethanol into the round-bottomed flask.",
+        "requiredAction": { "type": "addChemical", "containerType": "round_flask", "chemicalId": "c2h5oh_aq", "minAmountMl": 10, "maxAmountMl": 25 },
+        "hint": "Drop ethanol on the round-bottomed flask and pour about 15 mL.",
+        "onWrongAction": "The ethanol goes into the round-bottomed flask, the one you will distil from."
+      },
+      {
+        "n": 2,
+        "instruction": "Add about 15 mL of distilled water to the same flask.",
+        "requiredAction": { "type": "addChemical", "containerType": "round_flask", "chemicalId": "water_distilled", "minAmountMl": 10, "maxAmountMl": 25 },
+        "hint": "Pour distilled water into the flask with the ethanol. They mix completely: one clear liquid, no layers.",
+        "onWrongAction": "Add the water to the ethanol in the round-bottomed flask. Because they mix, a separating funnel cannot part them, and distillation is needed."
+      },
+      {
+        "n": 3,
+        "instruction": "Fit a condenser to the flask, leading into the beaker.",
+        "requiredAction": { "type": "fitCondenser", "containerType": "round_flask" },
+        "hint": "Select the round-bottomed flask, press Condenser to… and choose the beaker. The still head holds a thermometer with its bulb level with the side arm, so it reads the vapour that is coming over.",
+        "onWrongAction": "Fit the condenser to the round-bottomed flask. The condenser cools the vapour back to a liquid, which drips into the beaker."
+      },
+      {
+        "n": 4,
+        "instruction": "Stand the flask in the water bath and set the bath to boiling.",
+        "requiredAction": { "type": "setHeat", "containerType": "round_flask" },
+        "hint": "Drag the flask into the water bath and turn its dial to Boiling. Ethanol is flammable, so it is heated in a water bath, never over a naked flame.",
+        "onWrongAction": "Heat the round-bottomed flask in the water bath. A water bath cannot get hotter than 100 °C, which is enough to boil ethanol off and is safe with a flammable liquid."
+      },
+      {
+        "n": 5,
+        "instruction": "Write down the thermometer reading while liquid drips into the beaker, and which liquid is collecting.",
+        "requiredAction": { "type": "recordObservation" },
+        "hint": "Read the thermometer in the still head while drops are falling into the beaker. Then compare your words with the reference.",
+        "onWrongAction": "Record the still-head reading and what collected in the beaker. The steady reading tells you which liquid is coming over."
+      }
+    ],
+    "expectedResult": {
+      "observation": "The mixture boiled, and the still-head thermometer held at about 78 °C, the boiling point of ethanol, while a colourless liquid dripped into the beaker. The water stayed in the flask. What collects is rich in ethanol but, in a real distillation, still carries some water."
+    },
+    "theory": "Distillation separates liquids that mix by their boiling points. The mixture is heated, the liquid with the lower boiling point boils off first, and the condenser cools its vapour back to a liquid in the receiver. The thermometer's bulb sits at the side arm, so it reads the temperature of the vapour leaving: it holds steady at the boiling point of whatever is coming over, here ethanol at 78 °C. Simple distillation does not give a pure product when the liquids mix: the vapour always carries some of the other liquid, and ethanol and water can never be distilled past about 95.6% ethanol, a mixture that boils without changing composition (an azeotrope).",
+    "safety": "Ethanol is highly flammable and its vapour can catch fire from a flame some distance away. Heat it only in a water bath or with an electric heater, never over a Bunsen burner, and keep the receiver away from any flame.",
+    "source": "Wikipedia — Distillation, Azeotrope and Ethanol (opened 2026-12-14); the caveat in src/data/separation.json and rxn_none_ethanol_water in reactions.json"
   }
 ]

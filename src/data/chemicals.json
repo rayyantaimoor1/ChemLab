@@ -158,7 +158,11 @@
     "boilingPointC": 100,
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, solubility, solution density); PubChem, National Library of Medicine — Sodium chloride",
     "flameElements": ["sodium"],
-    "category": "salt"
+    "category": "salt",
+    "crystallisesAs": "nacl_s",
+    "sources": [
+      {"ref": "Wikipedia — Sodium chloride (salt is mass-produced by evaporation of seawater or brine)", "url": "https://en.wikipedia.org/wiki/Sodium_chloride", "checked": "2026-12-14", "covers": ["crystallisesAs"]}
+    ]
   },
   {
     "id": "cuso4_0_5m",
@@ -183,7 +187,56 @@
     "boilingPointC": 100,
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, solubility); PubChem, National Library of Medicine — Copper(II) sulfate",
     "flameElements": ["copper"],
-    "category": "salt"
+    "category": "salt",
+    "crystallisesAs": "cuso4_5h2o_s",
+    "sources": [
+      {"ref": "Wikipedia — Copper(II) sulfate (the blue pentahydrate is easily produced by crystallization from solution)", "url": "https://en.wikipedia.org/wiki/Copper(II)_sulfate", "checked": "2026-12-14", "covers": ["crystallisesAs"]}
+    ]
+  },
+  {
+    "id": "cuso4_aq",
+    "name": "Copper(II) sulfate solution",
+    "formula": "CuSO4",
+    "concentration": null,
+    "state": "aqueous",
+    "colorHex": "#1F6FB2",
+    "colorName": "blue",
+    "pH": 4,
+    "molarMass": 159.61,
+    "density": 1.08,
+    "solubility": "soluble (about 20 g per 100 mL at 20 °C, anhydrous)",
+    "conductivity": "strong",
+    "hazards": [
+      "harmful_if_swallowed",
+      "irritant",
+      "environmental_hazard"
+    ],
+    "onShelf": false,
+    "levels": [
+      "matric",
+      "fsc",
+      "bs"
+    ],
+    "structure": "molecules/cuso4.svg",
+    "description": "Copper(II) sulfate dissolved in water, as a reaction leaves it - for example copper(II) oxide dissolved in sulfuric acid. Blue from the hydrated copper(II) ion. Concentrated and cooled, it grows blue crystals of the pentahydrate.",
+    "clarity": "clear",
+    "boilingPointC": 100,
+    "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, solubility); PubChem, National Library of Medicine — Copper(II) sulfate",
+    "flameElements": [
+      "copper"
+    ],
+    "category": "salt",
+    "crystallisesAs": "cuso4_5h2o_s",
+    "sources": [
+      {
+        "ref": "Wikipedia — Copper(II) sulfate (the blue pentahydrate is easily produced by crystallization from solution)",
+        "url": "https://en.wikipedia.org/wiki/Copper(II)_sulfate",
+        "checked": "2026-12-14",
+        "covers": [
+          "crystallisesAs"
+        ]
+      }
+    ]
   },
   {
     "id": "pbno3_0_1m",
@@ -375,7 +428,11 @@
     "boilingPointC": 100,
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, solubility); PubChem, National Library of Medicine — Sodium chloride",
     "flameElements": ["sodium"],
-    "category": "salt"
+    "category": "salt",
+    "crystallisesAs": "nacl_s",
+    "sources": [
+      {"ref": "Wikipedia — Sodium chloride (salt is mass-produced by evaporation of seawater or brine)", "url": "https://en.wikipedia.org/wiki/Sodium_chloride", "checked": "2026-12-14", "covers": ["crystallisesAs"]}
+    ]
   },
   {
     "id": "water",
@@ -450,7 +507,12 @@
     "boilingPointC": 100,
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, solubility); PubChem, National Library of Medicine — Potassium nitrate",
     "flameElements": ["potassium"],
-    "category": "salt"
+    "category": "salt",
+    "crystallisesAs": "kno3_s",
+    "sources": [
+      {"ref": "Wikipedia — Solubility table (grams of the solid per 100 g of water, 0–100 °C)", "url": "https://en.wikipedia.org/wiki/Solubility_table", "checked": "2026-12-14", "covers": ["crystallisesAs"]},
+      {"ref": "Wikipedia — Recrystallization (chemistry) (a solute more soluble hot crystallises as the solution cools)", "url": "https://en.wikipedia.org/wiki/Recrystallization_(chemistry)", "checked": "2026-12-14", "covers": ["crystallisesAs"]}
+    ]
   },
   {
     "id": "agcl_s",
@@ -1580,7 +1642,11 @@
     "boilingPointC": 100,
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, solubility); PubChem, National Library of Medicine — Potassium chloride",
     "flameElements": ["potassium"],
-    "category": "salt"
+    "category": "salt",
+    "crystallisesAs": "kcl_s",
+    "sources": [
+      {"ref": "Wikipedia — Potassium chloride (manufactured by crystallization from solution; purified by recrystallization)", "url": "https://en.wikipedia.org/wiki/Potassium_chloride", "checked": "2026-12-14", "covers": ["crystallisesAs"]}
+    ]
   },
   {
     "id": "kbr_aq",
@@ -1659,9 +1725,11 @@
       { "ref": "Wikipedia — Sodium chloride (appearance: colorless cubic crystals)",
         "url": "https://en.wikipedia.org/wiki/Sodium_chloride",
         "checked": "2026-11-17",
-        "covers": ["form"] }
+        "covers": ["form"] },
+      {"ref": "Wikipedia — Solubility table (grams of the solid per 100 g of water, 0–100 °C)", "url": "https://en.wikipedia.org/wiki/Solubility_table", "checked": "2026-12-14", "covers": ["solubilityCurve"]}
     ],
-    "category": "salt"
+    "category": "salt",
+    "solubilityCurve": [{"tempC": 0, "g": 35.65}, {"tempC": 10, "g": 35.72}, {"tempC": 20, "g": 35.89}, {"tempC": 30, "g": 36.09}, {"tempC": 40, "g": 36.37}, {"tempC": 50, "g": 36.69}, {"tempC": 60, "g": 37.04}, {"tempC": 70, "g": 37.46}, {"tempC": 80, "g": 37.93}, {"tempC": 90, "g": 38.47}, {"tempC": 100, "g": 38.99}]
   },
   {
     "id": "na_metal",
@@ -2206,7 +2274,11 @@
     "texture": "fine",
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, density, solubility); PubChem, National Library of Medicine — Potassium chloride",
     "flameElements": ["potassium"],
-    "category": "salt"
+    "category": "salt",
+    "solubilityCurve": [{"tempC": 0, "g": 28}, {"tempC": 10, "g": 31.2}, {"tempC": 20, "g": 34.2}, {"tempC": 30, "g": 37.2}, {"tempC": 40, "g": 40.1}, {"tempC": 50, "g": 42.6}, {"tempC": 60, "g": 45.8}, {"tempC": 80, "g": 51.3}, {"tempC": 90, "g": 53.9}, {"tempC": 100, "g": 56.3}],
+    "sources": [
+      {"ref": "Wikipedia — Solubility table (grams of the solid per 100 g of water, 0–100 °C)", "url": "https://en.wikipedia.org/wiki/Solubility_table", "checked": "2026-12-14", "covers": ["solubilityCurve"]}
+    ]
   },
   {
     "id": "nh4cl_s",
@@ -2355,7 +2427,11 @@
     "form": "crystals",
     "source": "CRC Handbook of Chemistry and Physics, 97th ed. (molar mass, density, solubility, enthalpy of solution +34.9 kJ/mol); PubChem, National Library of Medicine — Potassium nitrate",
     "flameElements": ["potassium"],
-    "category": "salt"
+    "category": "salt",
+    "solubilityCurve": [{"tempC": 0, "g": 13.3}, {"tempC": 10, "g": 20.9}, {"tempC": 20, "g": 31.6}, {"tempC": 30, "g": 45.8}, {"tempC": 40, "g": 63.9}, {"tempC": 50, "g": 85.5}, {"tempC": 60, "g": 110.0}, {"tempC": 70, "g": 138}, {"tempC": 80, "g": 169}, {"tempC": 90, "g": 202}, {"tempC": 100, "g": 246}],
+    "sources": [
+      {"ref": "Wikipedia — Solubility table (grams of the solid per 100 g of water, 0–100 °C)", "url": "https://en.wikipedia.org/wiki/Solubility_table", "checked": "2026-12-14", "covers": ["solubilityCurve"]}
+    ]
   },
   {
     "id": "cacl2_s",
@@ -2495,9 +2571,11 @@
       { "ref": "Wikipedia — Copper(II) sulfate (crystals of the pentahydrate)",
         "url": "https://en.wikipedia.org/wiki/Copper(II)_sulfate",
         "checked": "2026-11-17",
-        "covers": ["form"] }
+        "covers": ["form"] },
+      {"ref": "Wikipedia — Solubility table (grams of the solid per 100 g of water, 0–100 °C)", "url": "https://en.wikipedia.org/wiki/Solubility_table", "checked": "2026-12-14", "covers": ["solubilityCurve"]}
     ],
-    "category": "salt"
+    "category": "salt",
+    "solubilityCurve": [{"tempC": 0, "g": 23.1}, {"tempC": 10, "g": 27.5}, {"tempC": 20, "g": 32}, {"tempC": 30, "g": 37.8}, {"tempC": 40, "g": 44.6}, {"tempC": 60, "g": 61.8}, {"tempC": 80, "g": 83.8}, {"tempC": 100, "g": 114}]
   },
   {
     "id": "cocl2_s",
@@ -4916,7 +4994,7 @@
     "conductivity": "none",
     "hazards": ["harmful_if_inhaled"],
     "onShelf": true,
-    "levels": ["fsc", "bs"],
+    "levels": ["matric", "fsc", "bs"],
     "structure": "molecules/sio2.svg",
     "description": "Sand, quartz and most of ordinary clay. Its formula looks like carbon dioxide's and the two could hardly behave less alike: CO₂ is a gas of separate small molecules, while SiO₂ is one endless network in which every silicon is bonded to four oxygens and every oxygen bridges two silicons. That difference is why sand melts near 1700 °C and carbon dioxide does not melt at all. Breathing the fine dust over years causes silicosis, which is why it is wetted down on building sites.",
     "form": "powder",

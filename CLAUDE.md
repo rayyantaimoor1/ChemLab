@@ -87,6 +87,7 @@ chemlab/
 │   │   ├── amounts-notebook.js ← the notebook's words for what ran out and what was left over (2.2.4)
 │   │   ├── indicators.js     ← an indicator's colour at the vessel's pH, and the notebook's words for its change (2.2.5)
 │   │   ├── gas-transfer.js   ← where a gas goes from a vessel's mouth: air, a delivery tube, or nowhere (2.3)
+│   │   ├── separation.js     ← filtering, boiling off, crystals from a solubility curve, distilling, layers (2.4)
 │   │   ├── container.js      ← vessel state (contents, volume, temp, pH)
 │   │   ├── actions.js        ← add / pour / heat / stir / dip
 │   │   ├── tools.js          ← pH paper, thermometer, litmus, conductivity
@@ -101,6 +102,7 @@ chemlab/
 │   │   ├── ghs-hazards.json  ← GHS pictogram(s) for every hazard word; read by the validator
 │   │   ├── gas-handling.json ← the sealed-vessel pressure hazard (2.3)
 │   │   ├── gas-tests.json    ← what a lit splint, a glowing splint and damp litmus do with each gas (2.3.3)
+│   │   ├── separation.json   ← the sourced caveat that a distillate of liquids that mix is not pure (2.4)
 │   │   └── molecules/        ← .mol files + 2D structure PNGs
 │   ├── ui/                   ← DOM, rendering, effects. Replaceable.
 │   │   ├── app.js            ← wires core to the zones; holds interface state; the burner clock
@@ -453,6 +455,29 @@ Both are curated with sources, never worked out.
   never worked out from a density or a solubility. With no record, nothing is collected or read,
   and the lab says so.
 
+### Separations — `crystallisesAs`, `solubilityCurve` and `solvent` (stage 2.4)
+
+Filtering, boiling off, distilling and the separating funnel only **move** what is in a vessel;
+they never make or destroy a substance (owner approved 2026-12-14, `docs/STAGE_2_4_DESIGN.md`).
+Three curated fields say what moves:
+
+- **`crystallisesAs`** on an aqueous chemical names the solid its water leaves behind. A
+  solution without it is never boiled down, because its solute may leave with the steam
+  (hydrochloric acid does).
+- **`solubilityCurve`** on that solid: `[{ "tempC": 20, "g": 36.09 }, ...]`, in grams per 100 g of
+  water, rising from 0 to 100 °C. More dissolved than the curve allows comes out as crystals, and
+  crystals redissolve when there is room. Without a curve, crystals form only when the water has
+  gone.
+- **`solvent`** on a dissolving rule names the liquid it dissolves in. That liquid is not counted
+  in `coefficients`: all of it becomes the solution's water, and the dissolved solid is counted.
+- **Which liquid boils first** comes from `boilingPointC`. Two different liquids are distilled
+  only when a `noReaction` rule with no `layers` says they mix, and the notebook then adds the
+  sourced caveat from `separation.json`.
+- **A separating funnel** parts only `layers` whose liquids look like themselves.
+
+All of it is curated with sources (`covers` set to `crystallisesAs` or `solubilityCurve`), and
+never worked out from a formula.
+
 ### Electrolysis (variant)
 
 `conditions.requiresElectricity` gates a rule on the power supply being
@@ -730,7 +755,7 @@ owner has confirmed it. Each phase must leave the app in a working state.
 >
 > Each is a one-time capability addition. Content written after each one is
 > pure JSON again.
-| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); see §5 |
+| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); stage 2.4 (owner approved 2026-12-14) added separations that only move substances (`separation.js`); see §5 |
 | **10** | Packaging, installer polish, testing on target hardware | Installs and runs on a real 8 GB / i5 5th gen lab PC |
 
 ---

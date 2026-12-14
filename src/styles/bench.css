@@ -4902,3 +4902,79 @@ html.reduce-motion .vessel__dip--damp_litmus {
 
 .bench-plumbing .delivery-tube__bubble--1 { animation-delay: 260ms; }
 .bench-plumbing .delivery-tube__bubble--2 { animation-delay: 520ms; }
+
+/* ------------------------------------------------------------------ *
+ * Separations (stage 2.4): the condenser and its still-head thermometer,
+ * drops falling into the receiver, and crystals at a dish's rim.
+ * Transform and opacity only (CLAUDE.md section 9).
+ * ------------------------------------------------------------------ */
+.bench-plumbing .condenser__jacket {
+  fill: none;
+  stroke: rgba(191, 214, 222, 0.55);
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+
+.bench-plumbing .condenser__stub {
+  fill: none;
+  stroke: #BFD6DE;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.bench-plumbing .still-thermometer {
+  fill: #F2F5F4;
+  stroke: #8FA6AE;
+  stroke-width: 0.8;
+}
+
+.bench-plumbing .still-thermometer__bulb {
+  fill: #C23B2E;
+}
+
+.bench-plumbing .still-thermometer__reading {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #F4F1E8;
+  paint-order: stroke;
+  stroke: rgba(30, 30, 30, 0.7);
+  stroke-width: 2.5px;
+}
+
+.bench-plumbing .condenser__drop {
+  fill: rgba(220, 236, 242, 0.95);
+  stroke: #8FB0BB;
+  stroke-width: 0.6;
+  animation: fx-condenser-drop 900ms linear infinite;
+}
+
+.bench-plumbing .condenser__drop--1 { animation-delay: 450ms; }
+
+@keyframes fx-condenser-drop {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(26px); opacity: 0; }
+}
+
+.bench-plumbing .dish-crystal {
+  fill: rgba(250, 252, 252, 0.9);
+  stroke: rgba(150, 170, 178, 0.9);
+  stroke-width: 0.6;
+  animation: fx-crystal-appear 1.6s ease-out both;
+}
+
+.bench-plumbing .dish-crystal--1 { animation-delay: 200ms; }
+.bench-plumbing .dish-crystal--2 { animation-delay: 450ms; }
+.bench-plumbing .dish-crystal--3 { animation-delay: 650ms; }
+.bench-plumbing .dish-crystal--4 { animation-delay: 900ms; }
+.bench-plumbing .dish-crystal--5 { animation-delay: 1100ms; }
+
+@keyframes fx-crystal-appear {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+html.reduce-motion .bench-plumbing .condenser__drop,
+html.reduce-motion .bench-plumbing .dish-crystal {
+  animation: none;
+}

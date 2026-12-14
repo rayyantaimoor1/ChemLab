@@ -112,6 +112,9 @@ const CHEMICAL_SOURCE_COVERS = new Set([
   'indicator', 'pH',
   // Stage 2.3.3: how a gas is collected in a gas jar.
   'collection',
+  // Stage 2.4.1: what a solution leaves when its water goes, and how much
+  // of a solid dissolves at each temperature.
+  'crystallisesAs', 'solubilityCurve',
 ]);
 
 function nonEmptyString(value) {
@@ -650,6 +653,41 @@ for (const chemical of chemicals) {
 }
 
 /* ------------------------------------------------------------------ *
+ * Separation data (BUILD_PHASE_2.md stage 2.4.1, owner approved
+ * 2026-12-14, docs/STAGE_2_4_DESIGN.md).
+ *
+ * crystallisesAs - on a solution: the solid left when its water goes. It
+ *   must name a solid in chemicals.json, and carry a source.
+ * solubilityCurve - on a solid: grams of it in 100 g of water at each
+ *   temperature, rising through 0-100 °C, with a source.
+ * ------------------------------------------------------------------ */
+{
+  for (const chemical of chemicals) {
+    if ('crystallisesAs' in chemical) {
+      const solid = chemicals.find((c) => c.id === chemical.crystallisesAs);
+      if (chemical.state !== 'aqueous') problems.push(`${chemical.id}: only a solution crystallises as something`);
+      if (!solid) problems.push(`${chemical.id}: crystallisesAs "${chemical.crystallisesAs}" is not in chemicals.json`);
+      else if (solid.state !== 'solid') problems.push(`${chemical.id}: crystallisesAs "${solid.id}" is not a solid`);
+      if (!(chemical.sources || []).some((s) => (s.covers || []).includes('crystallisesAs'))) {
+        problems.push(`${chemical.id}: crystallisesAs needs a source that covers it`);
+      }
+    }
+    if ('solubilityCurve' in chemical) {
+      const curve = chemical.solubilityCurve;
+      if (chemical.state !== 'solid') problems.push(`${chemical.id}: a solubility curve belongs on the solid`);
+      const ok = Array.isArray(curve) && curve.length >= 2 && curve.every((point, k) =>
+        typeof point.tempC === 'number' && point.tempC >= 0 && point.tempC <= 100
+        && typeof point.g === 'number' && point.g > 0
+        && (k === 0 || point.tempC > curve[k - 1].tempC));
+      if (!ok) problems.push(`${chemical.id}: solubilityCurve needs at least two { tempC, g } points, temperatures rising within 0-100 °C`);
+      if (!(chemical.sources || []).some((s) => (s.covers || []).includes('solubilityCurve'))) {
+        problems.push(`${chemical.id}: solubilityCurve needs a source that covers it`);
+      }
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
  * Gas tests (stage 2.3.3): what a lit splint, a glowing splint and damp
  * litmus do with a gas, in src/data/gas-tests.json. Every entry is a known
  * gas, each result has words, and a source covers each test it gives.
@@ -676,6 +714,24 @@ for (const chemical of chemicals) {
       if (!/^https:\/\//.test(source.url ?? '')) problems.push(`gas-tests.json: "${id}" source needs a url`);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(source.checked ?? '')) problems.push(`gas-tests.json: "${id}" source needs a checked date`);
     }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * separation.json (stage 2.4): the sourced caveat the notebook gives when
+ * liquids that mix are distilled.
+ * ------------------------------------------------------------------ */
+{
+  const separation = readJson('separation.json') ?? {};
+  const caveat = separation.mixedDistillate;
+  if (!caveat || !nonEmptyString(caveat.sentence)) problems.push('separation.json: mixedDistillate needs a sentence');
+  const sources = Array.isArray(caveat?.sources) ? caveat.sources : [];
+  if (!sources.some((source) => (source.covers || []).includes('distillation'))) {
+    problems.push('separation.json: mixedDistillate needs a source that covers distillation');
+  }
+  for (const source of sources) {
+    if (!/^https:\/\//.test(source.url ?? '')) problems.push('separation.json: a source needs a url');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(source.checked ?? '')) problems.push('separation.json: a source needs a checked date');
   }
 }
 
@@ -764,6 +820,15 @@ for (const chemical of chemicals) {
   }
 
   for (const reaction of reactions) {
+    // A solvent (stage 2.4) is the liquid a solid dissolves in: it becomes
+    // the solution's water and is not counted in the equation.
+    if ('solvent' in reaction) {
+      const solvent = reaction.solvent;
+      if (!(reaction.reactants || []).includes(solvent)) problems.push(`${reaction.id}: solvent ${solvent} must be one of its reactants`);
+      else if (byId.get(solvent)?.state !== 'liquid') problems.push(`${reaction.id}: solvent ${solvent} must be a liquid`);
+      if (!reaction.coefficients) problems.push(`${reaction.id}: a solvent only means something on a rule with coefficients`);
+      if (reaction.coefficients && solvent in reaction.coefficients) problems.push(`${reaction.id}: the solvent ${solvent} is not counted, so it takes no coefficient`);
+    }
     if (!('coefficients' in reaction)) continue;
     const id = reaction.id;
     const c = reaction.coefficients;
@@ -776,6 +841,7 @@ for (const chemical of chemicals) {
       continue;
     }
     const expected = new Set([...(reaction.reactants || []), ...(reaction.products || [])]);
+    expected.delete(reaction.solvent);
     for (const key of expected) {
       if (!(key in c)) problems.push(`${id}: coefficients has no number for ${key}`);
     }
@@ -788,7 +854,7 @@ for (const chemical of chemicals) {
     const terms = equationTerms(reaction.equation);
     const unchecked = [];
     for (const [side, ids] of [['left', reaction.reactants || []], ['right', reaction.products || []]]) {
-      for (const key of ids) {
+      for (const key of ids.filter((k) => k !== reaction.solvent)) {
         const formula = byId.get(key)?.formula;
         const matches = terms && formula ? terms[side].filter((t) => t.formula === plainFormula(formula)) : [];
         if (matches.length !== 1) {

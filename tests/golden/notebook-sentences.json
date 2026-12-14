@@ -160,6 +160,13 @@
     ],
     "sentence": "CuO + 2HCl → CuCl₂ + H₂O. The mixture turned blue-green. The mixture warmed by about 8 °C."
   },
+  "rxn_neutralisation_cuo_h2so4": {
+    "outcome": "reaction",
+    "fired": [
+      "rxn_neutralisation_cuo_h2so4"
+    ],
+    "sentence": "CuO + H₂SO₄ → CuSO₄ + H₂O. The mixture turned blue. The solid dissolved: the black copper(II) oxide, leaving a blue solution of copper(II) sulfate. The mixture warmed by about 15 °C."
+  },
   "rxn_neutralisation_mgo_hcl": {
     "outcome": "reaction",
     "fired": [
@@ -2772,6 +2779,38 @@
     "notMet": "No observable change. This mixture needs to reach about 300 °C before anything happens."
   },
   "rxn_none_hcl_heated": {
+    "outcome": "no_reaction",
+    "fired": [],
+    "sentence": "No observable change."
+  },
+  "rxn_none_ethanol_water": {
+    "outcome": "no_reaction",
+    "fired": [],
+    "sentence": "No observable change."
+  },
+  "rxn_dissolution_cuso4_5h2o": {
+    "outcome": "reaction",
+    "fired": [
+      "rxn_dissolution_cuso4_5h2o"
+    ],
+    "sentence": "CuSO₄·5H₂O(s) →(water) CuSO₄(aq) + 5H₂O(l). The mixture turned blue. The solid dissolved: the blue crystals went into the water, giving a blue solution. The mixture cooled by about 1 °C."
+  },
+  "rxn_none_nacl_sio2": {
+    "outcome": "no_reaction",
+    "fired": [],
+    "sentence": "No observable change."
+  },
+  "rxn_none_nacl_aq_sio2": {
+    "outcome": "no_reaction",
+    "fired": [],
+    "sentence": "No observable change."
+  },
+  "rxn_none_nacl_aq_sio2_water": {
+    "outcome": "no_reaction",
+    "fired": [],
+    "sentence": "No observable change."
+  },
+  "rxn_none_nacl_aq_nacl_s_sio2": {
     "outcome": "no_reaction",
     "fired": [],
     "sentence": "No observable change."

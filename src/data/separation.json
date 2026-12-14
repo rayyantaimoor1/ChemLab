@@ -1,0 +1,9 @@
+{
+  "mixedDistillate": {
+    "sentence": "Simple distillation does not fully part liquids that mix: what comes over is rich in the one that boils first, but it still carries some of the other. Ethanol and water can never be distilled past about 95.6% ethanol.",
+    "sources": [
+      { "ref": "Wikipedia — Distillation (simple distillation: the distillate is not pure; its composition is that of the vapours)", "url": "https://en.wikipedia.org/wiki/Distillation", "checked": "2026-12-14", "covers": ["distillation"] },
+      { "ref": "Wikipedia — Azeotrope (ethanol and water: 95.63% ethanol by mass, boiling at 78.2 °C, cannot be distilled further)", "url": "https://en.wikipedia.org/wiki/Azeotrope", "checked": "2026-12-14", "covers": ["distillation"] }
+    ]
+  }
+}

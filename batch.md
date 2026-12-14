@@ -2156,3 +2156,72 @@ Pages opened 2026-12-14.
   curated slow pace, takes about 400 s to fill a jar. That is slow enough that a student may wait.
   A faster display pace would be a one-line change in `gas-transfer.js`, if you prefer.
 
+## 24. Separations: what dissolves, crystallises and boils (BUILD_PHASE_2.md stage 2.4.1)
+
+Pages opened 2026-12-14.
+
+### Sources
+
+- **Wikipedia, "Solubility table":** grams per 100 g of water from 0 to 100 °C. These are the
+  `solubilityCurve` numbers:
+  - sodium chloride;
+  - potassium chloride (no value at 70 °C);
+  - potassium nitrate;
+  - copper(II) sulfate pentahydrate (no values at 50, 70 and 90 °C).
+  - Gaps are left out, not filled in.
+- **Wikipedia, "Sodium chloride", "Potassium chloride", "Copper(II) sulfate":** each solution
+  leaves that solid when its water is evaporated (`crystallisesAs`).
+  - Copper(II) sulfate: the pentahydrate is a bright blue crystal that dissolves in water, and it
+    "can easily be produced by crystallization from solution". This page is also the source for
+    the new `rxn_dissolution_cuso4_5h2o`.
+- **Wikipedia, "Recrystallization", with the Solubility table:** potassium nitrate crystallises
+  out of water as it cools. These two pages are inferred together for its `crystallisesAs`;
+  neither says it in one sentence.
+- **Wikipedia, "Copper(II) oxide":** copper(II) oxide dissolves in sulfuric acid to give copper(II)
+  sulfate and water (`rxn_neutralisation_cuo_h2so4`).
+- **Wikipedia, "Silicon dioxide" and "Sand":** silica is the major constituent of sand, and it is
+  poorly soluble. This is the source for the four new sand-and-salt "nothing happens" rules.
+- **Wikipedia, "Ethanol":** miscible with water (`rxn_none_ethanol_water`).
+- **Wikipedia, "Distillation" and "Azeotrope":** a simple distillate is not pure, and ethanol and
+  water cannot be distilled past 95.6% ethanol. These are the sources for the notebook's caveat in
+  `src/data/separation.json`.
+
+### For the owner to check
+
+- **Two temperature changes are worked out, not read from a page:**
+  - `rxn_neutralisation_cuo_h2so4`, +15 °C: from standard enthalpies, about −64 kJ/mol, on the
+    basis of 1 M acid with the oxide in excess.
+  - `rxn_dissolution_cuso4_5h2o`, −1 °C: dissolving the blue crystals takes in about 6–12 kJ/mol,
+    for 10 g in 100 mL.
+  - The Copper(II) sulfate page says only that "it exothermically dissolves", which is true of
+    the anhydrous white powder, not the blue crystals. So the page was not used for the number.
+- **Display choices, not measurements:**
+  - filter paper holds 0.5 mL of filtrate;
+  - a residue counts as clean below 1 µmol of anything dissolved. Two 10 mL washes clean the lead
+    iodide.
+  - boiling takes off 0.05, 0.1 or 0.2 mL a second by burner setting.
+  - No page that would open gives any of these.
+- **Simplifications:**
+  - 1 mL of a solution's water is taken as 1 g when reading the curve;
+  - the water locked into copper sulfate crystals is not taken out of the solution;
+  - the small shrink in volume when ethanol meets water is ignored.
+- **Not available yet:**
+  - running off two layers that a solute has moved between, such as bromine from water into
+    benzene. The lab cannot yet say where the bromine goes. The notebook says so.
+  - boiling down a solution without `crystallisesAs`, such as hydrochloric acid or ammonia
+    solution. The solute may leave with the steam.
+  - diluting a shelf solution with water, such as 1 M salt solution, is still "not available
+    yet", as before this stage. Solids dissolved by the counted rules (salt, potassium nitrate, the
+    blue crystals) dilute fine.
+  - lead iodide in plain water. Hot water dissolves some of it (the "golden rain"), so no
+    "nothing happens" rule was written.
+
+### Stage 2.4.4: the guided experiments
+
+- **Sand (`sio2_s`) is now on the Matric shelf too.** The sand-and-salt separation is a Class 9
+  practical. This is a shelf level, not a chemistry claim.
+- **The ethanol distillation is heated in a water bath, not over a burner.** Ethanol is
+  flammable. A boiling water bath holds the flask at 99 °C, so the water stays behind, as it would
+  in the bath.
+- **Experiment sources** are the web pages listed above. Each experiment's `source` names them and
+  the rules it uses.

@@ -34,7 +34,7 @@
  * ensureEquipmentRefs) and every later render only updates what changed.
  */
 
-import { engine } from '../core/engine.js';
+import { engine, ROOM_TEMPERATURE_C } from '../core/engine.js';
 import {
   crossfadeColor,
   riseLiquidLevel,
@@ -80,7 +80,14 @@ import { paceFor, bubbleSourceFor } from './gas-bubbles.js';
 // Coloured gases above the liquid, and where smoke forms (BUILD_UI.md UI.5.3).
 import { gasNoteText, fumesNoteText, smokeFormsInside, GAS_TINT } from './gas-look.js';
 // The retort stand's clamp and base (BUILD_UI.md UI.6.1).
-import { STAND } from './stand.js';
+import { STAND, OVER_A_VESSEL } from './stand.js';
+
+// What takes no stopper, tube or condenser (stage 2.3.3 and 2.4).
+const NO_MOUTH_FITTINGS = new Set(['burette', 'dish', 'filter_funnel', 'separating_funnel']);
+
+// The solids a solution leaves as crystals (curated crystallisesAs, 2.4):
+// drawn at the rim of an evaporating dish when they form there.
+const CRYSTAL_SOLIDS = new Set(engine.getAllChemicals().map((c) => c.crystallisesAs).filter(Boolean));
 // The shape of each vessel, its printed scale, and how high a volume of
 // liquid comes inside it (BUILD_UI.md UI.2) - all in glassware.js.
 import { glassGeometry, frontSvg, backSvg, liquidFraction, liquidPathPx } from './glassware.js';
@@ -512,8 +519,8 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     const pourTarget = pourTargetAt(event, finished.id);
     const standTarget = pourTarget ? null : hitEquipment(event);
 
-    // A burette dropped over a vessel is clamped above it, not poured.
-    if (pourTarget && finished.type === 'burette') {
+    // A burette or funnel dropped over a vessel is clamped above it, not poured.
+    if (pourTarget && OVER_A_VESSEL.has(finished.type)) {
       dispatch.clampOver(finished.id, pourTarget);
       playSound('clink');
       return;
@@ -1362,8 +1369,14 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     if (onFloor && geometry) {
       const surface = geometry.surfaceY(container.volumeMl);
       const liquidHeight = surface === null ? 0 : geometry.floorY - surface;
-      const floorWidth = 2 * geometry.innerHalfAt(geometry.floorY - 4) - 2;
-      const box = settledBox(solid, floorWidth, liquidHeight);
+      // On filter paper the residue lines the bottom of the cone, so it is
+      // drawn as deep as the lower part of the paper (stage 2.4).
+      const onPaper = container.type === 'filter_funnel';
+      const floorWidth = onPaper
+        ? 2 * geometry.innerHalfAt(geometry.floorY - 22)
+        : 2 * geometry.innerHalfAt(geometry.floorY - 4) - 2;
+      const settled = settledBox(solid, floorWidth, liquidHeight);
+      const box = onPaper ? { w: settled.w, h: 22 } : settled;
       const key = `${solid.id || solid.description}:${solid.kind}:${textureOf(solid)}:${box.w}x${box.h}:${solid.colorHex}`;
       if (refs.sediment.dataset.key !== key) {
         refs.sediment.innerHTML = settledSvg(solid, box);
@@ -1853,8 +1866,8 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     const state = getState();
     const source = state.containers.find((c) => c.id === fromId);
     if (!source) return;
-    // A burette over a vessel is clamped above it, not poured.
-    if (source.type === 'burette') {
+    // A burette or funnel over a vessel is clamped above it, not poured.
+    if (OVER_A_VESSEL.has(source.type)) {
       dispatch.clampOver(fromId, toId);
       playSound('clink');
       focusVessel(fromId);
@@ -1883,8 +1896,21 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       controlButton('Cancel', cancelChoice, { key: 'cancel', title: 'Cancel (Esc)' });
       return;
     }
+    if (stripChoice.kind === 'condenser') {
+      controlSub.textContent = `Lead the condenser from the ${vessel.name.toLowerCase()} into which receiver?`;
+      for (const target of state.containers.filter((c) => c.id !== vessel.id && !NO_MOUTH_FITTINGS.has(c.type) && c.type !== 'gas_jar')) {
+        controlButton(`${target.name} · ${target.id}`, () => {
+          stripChoice = null;
+          dispatch.fitCondenser(vessel.id, target.id);
+          playSound('clink');
+          focusVessel(vessel.id);
+        }, { key: `condenser-${target.id}` });
+      }
+      controlButton('Cancel', cancelChoice, { key: 'cancel', title: 'Cancel (Esc)' });
+      return;
+    }
     if (stripChoice.kind === 'pour') {
-      controlSub.textContent = vessel.type === 'burette'
+      controlSub.textContent = OVER_A_VESSEL.has(vessel.type)
         ? 'Clamp it above which vessel?'
         : `Pour the ${vessel.name.toLowerCase()} into which vessel?`;
       for (const target of state.containers.filter((c) => c.id !== vessel.id)) {
@@ -1999,8 +2025,14 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       }
       return;
     }
-    if (vessel.type === 'burette' || vessel.type === 'dish') return;
+    if (NO_MOUTH_FITTINGS.has(vessel.type)) return;
     const others = state.containers.filter((c) => c.id !== vessel.id && c.type !== 'burette');
+    if (vessel.condenserTo) {
+      controlButton('Take the condenser off', () => dispatch.fitStopper(vessel.id, false), {
+        key: 'condenser', title: 'Take the still head and condenser off',
+      });
+      return;
+    }
     if (vessel.tubeTo) {
       controlButton('Take the tube out', () => dispatch.fitStopper(vessel.id, false), {
         key: 'tube', title: 'Take out the stopper and delivery tube',
@@ -2018,6 +2050,50 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
         ? 'There is no other vessel on the bench'
         : 'Fit a stopper and delivery tube leading into another vessel',
     });
+    // A still head with a thermometer, and a condenser down into a
+    // receiver: what boils off is collected (stage 2.4).
+    controlButton('Condenser to…', () => chooseIn('condenser', vessel.id), {
+      key: 'condenser',
+      disabled: others.length === 0,
+      title: others.length === 0
+        ? 'There is no other vessel on the bench'
+        : 'Fit a still head, thermometer and condenser leading into a receiver, to distil',
+    });
+  }
+
+  /**
+   * A filter funnel and a separating funnel deliver into the vessel they
+   * are clamped above (stage 2.4). Pouring into the filter funnel filters
+   * at once; these buttons let what is in it run through again (washing),
+   * and open a separating funnel's tap.
+   */
+  function funnelControls(vessel, state) {
+    const below = vessel.clampedOver ? state.containers.find((c) => c.id === vessel.clampedOver) : null;
+    const notOver = 'Clamp it above a vessel first: Clamp above…';
+    if (vessel.type === 'filter_funnel') {
+      controlButton('Let it run through', () => dispatch.filter(vessel.id, below.id), {
+        key: 'run-through',
+        disabled: !below || !(vessel.volumeMl > 0),
+        className: below && vessel.volumeMl > 0 ? 'bench-control--accent' : '',
+        title: !below ? notOver : 'Let the liquid in the funnel run through the paper into the vessel below',
+      });
+      return;
+    }
+    if (vessel.type !== 'separating_funnel') return;
+    const lower = vessel.layers?.[0] ?? null;
+    controlButton(lower ? 'Run off the lower layer' : 'Run off the lower layer', () => dispatch.runOff(vessel.id, below.id, lower.ml), {
+      key: 'run-lower',
+      disabled: !below || !lower || !(vessel.layers?.length > 1),
+      className: 'bench-control--accent',
+      title: !below ? notOver : !lower ? 'It holds one layer: nothing to separate' : 'Open the tap until the boundary reaches it, then close it',
+    });
+    for (const ml of [1, 5]) {
+      controlButton(`Tap: ${ml} mL`, () => dispatch.runOff(vessel.id, below.id, ml), {
+        key: `run-${ml}`,
+        disabled: !below || !(vessel.volumeMl > 0),
+        title: !below ? notOver : `Let ${ml} mL out of the tap`,
+      });
+    }
   }
 
   /* ------------------------------------------------------------------ *
@@ -2041,6 +2117,46 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     return { x: left + geometry.cx, top, bottom: top + geometry.h, floor: top + geometry.floorY, w: geometry.w };
   }
 
+  /**
+   * A still head with its thermometer, and a condenser sloping down into
+   * the receiver (stage 2.4). The thermometer's bulb sits level with the
+   * side arm, so it reads the vapour coming over: the boiling point of
+   * what is distilling while it boils, the room before.
+   */
+  function condenserSvg(source, from, into) {
+    const headTop = from.top - 26;
+    const arm = headTop + 6;
+    const dir = into.x < from.x ? -1 : 1;
+    const start = { x: from.x + dir * 6, y: arm };
+    const end = { x: into.x, y: Math.min(into.top - 4, Math.max(arm + 18, into.top - 4)) };
+    const parts = [];
+    const head = `M${from.x} ${from.top} V${headTop}`;
+    const tube = `M${start.x} ${start.y} L${end.x} ${end.y} V${into.top + 14}`;
+    for (const d of [head, tube]) {
+      parts.push(`<path class="delivery-tube__glass" d="${d}"/>`, `<path class="delivery-tube__bore" d="${d}"/>`);
+    }
+    // The water jacket round the middle of the sloping tube, with its
+    // inlet (low) and outlet (high) stubs.
+    const at = (t) => ({ x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t });
+    const a = at(0.2);
+    const b = at(0.85);
+    parts.push(`<path class="condenser__jacket" d="M${a.x} ${a.y} L${b.x} ${b.y}"/>`);
+    parts.push(`<path class="condenser__stub" d="M${b.x - dir * 4} ${b.y} v7"/>`, `<path class="condenser__stub" d="M${a.x + dir * 4} ${a.y} v-7"/>`);
+    // The thermometer, bulb at the side arm.
+    const reading = source.boiling ? Math.round(source.temperatureC) : Math.round(Math.min(source.temperatureC, ROOM_TEMPERATURE_C));
+    parts.push(`<rect class="still-thermometer" x="${from.x - 2}" y="${headTop - 30}" width="4" height="${arm - headTop + 30}" rx="2"/>`,
+      `<circle class="still-thermometer__bulb" cx="${from.x}" cy="${arm}" r="3"/>`,
+      `<text class="still-thermometer__reading" x="${from.x - dir * 8}" y="${headTop - 22}" text-anchor="${dir > 0 ? 'end' : 'start'}">${reading} °C</text>`);
+    if (source.boiling) {
+      for (let k = 0; k < 2; k += 1) {
+        parts.push(`<circle class="condenser__drop condenser__drop--${k}" cx="${into.x}" cy="${into.top + 14}" r="2.2"/>`);
+      }
+    }
+    return parts.join('');
+  }
+
+  let lastPlumbing = null;
+
   function renderPlumbing(state) {
     const parts = [];
     plumbing.setAttribute('width', String(canvas.clientWidth));
@@ -2056,9 +2172,30 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
         `<rect class="trough__glass" x="${m.x - w / 2}" y="${m.bottom - 34}" width="${w}" height="34" rx="3"/>`);
     }
 
+    // Crystals at the rim of an evaporating dish (stage 2.4): they form
+    // first where the liquid is thinnest, at its edge.
+    for (const dish of state.containers) {
+      if (dish.type !== 'dish' || !dish.contents.some((c) => CRYSTAL_SOLIDS.has(c.chemicalId))) continue;
+      const m = mouthPoint(dish);
+      if (!m) continue;
+      const y = m.top + 6;
+      for (let k = 0; k < 6; k += 1) {
+        const side = k % 2 === 0 ? -1 : 1;
+        const x = m.x + side * (m.w / 2 - 7 - Math.floor(k / 2) * 5);
+        const yy = y + Math.floor(k / 2) * 3;
+        parts.push(`<path class="dish-crystal dish-crystal--${k}" d="M${x} ${yy - 3} l2.6 3 l-2.6 3 l-2.6 -3 z"/>`);
+      }
+    }
+
     for (const source of state.containers) {
       const from = mouthPoint(source);
       if (!from) continue;
+      const receiver = source.condenserTo ? byId.get(source.condenserTo) : null;
+      const into = receiver ? mouthPoint(receiver) : null;
+      if (into) {
+        parts.push(condenserSvg(source, from, into));
+        continue;
+      }
       if (source.stoppered) {
         parts.push(`<path class="stopper" d="M${from.x - 7} ${from.top - 7} h14 l-2 13 h-10 z"/>`);
       }
@@ -2085,7 +2222,13 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
         }
       }
     }
-    plumbing.innerHTML = parts.join('');
+    // Only when something changed: boiling redraws the bench every tick,
+    // and rebuilding the overlay would restart every drop and crystal.
+    const html = parts.join('');
+    if (html !== lastPlumbing) {
+      plumbing.innerHTML = html;
+      lastPlumbing = html;
+    }
   }
 
   function renderControlStrip(state) {
@@ -2180,6 +2323,7 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       });
 
       mouthControls(vessel, state);
+      funnelControls(vessel, state);
 
       controlButton(vessel.electrified ? 'Current on' : 'Current off', () => {
         withEffects(vessel.id, () => dispatch.setPower(vessel.id, !vessel.electrified));
@@ -2187,14 +2331,14 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
 
       // Pouring and placing without dragging (UI.10.3).
       const others = state.containers.filter((c) => c.id !== vessel.id);
-      const isBurette = vessel.type === 'burette';
+      const isBurette = OVER_A_VESSEL.has(vessel.type);
       const noFurniture = state.equipment.length === 0 && !vessel.standOn;
       controlButton(isBurette ? 'Clamp above…' : 'Pour into…', () => chooseIn('pour', vessel.id), {
         key: 'pour-into',
         disabled: others.length === 0 || (!isBurette && !(vessel.volumeMl > 0)),
         title: others.length === 0
           ? 'There is no other vessel on the bench'
-          : isBurette ? 'Clamp the burette above another vessel' : 'Pour some of it into another vessel',
+          : isBurette ? `Clamp the ${vessel.name.toLowerCase()} above another vessel` : 'Pour some of it into another vessel',
       });
       controlButton('Put on…', () => chooseIn('place', vessel.id), {
         key: 'put-on',

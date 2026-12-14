@@ -452,8 +452,11 @@ test('every step is numbered in order and carries an instruction, hint and wrong
 
 test('every id the real experiments name actually resolves', () => {
   const toolIds = new Set(Object.values(TOOL));
-  const knownActions = new Set(['addChemical', 'pour', 'setHeat', 'stir', 'dipTool', 'recordObservation', 'enterResult']);
-  const knownTypes = new Set(['beaker', 'test_tube', 'conical_flask', 'flask', 'burette']);
+  const knownActions = new Set(['addChemical', 'pour', 'setHeat', 'stir', 'dipTool', 'recordObservation', 'enterResult',
+    // Separations (stage 2.4).
+    'filter', 'fitCondenser', 'runOff']);
+  const knownTypes = new Set(['beaker', 'test_tube', 'conical_flask', 'flask', 'burette',
+    'dish', 'filter_funnel', 'separating_funnel', 'round_flask']);
 
   for (const experiment of experimentData) {
     for (const reagentId of experiment.reagents) {

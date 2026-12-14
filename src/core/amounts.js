@@ -107,7 +107,11 @@ export function molesFollowAmount(chemical) {
 export function reactionAmounts(reaction, molesOf) {
   const coefficients = reaction?.coefficients;
   if (!coefficients || typeof coefficients !== 'object') return null;
-  const reactants = Array.isArray(reaction.reactants) ? reaction.reactants : [];
+  // A curated solvent (stage 2.4) is not counted in the equation: water
+  // dissolving salt is not a reactant mole for mole. All of it becomes the
+  // solution's water - used up here, its volume carried into the product.
+  const solvent = typeof reaction.solvent === 'string' ? reaction.solvent : null;
+  const reactants = (Array.isArray(reaction.reactants) ? reaction.reactants : []).filter((id) => id !== solvent);
   if (reactants.length === 0 || !reactants.every((id) => isNumber(coefficients[id]) && coefficients[id] > 0)) {
     return null;
   }
@@ -127,6 +131,7 @@ export function reactionAmounts(reaction, molesOf) {
 
   const consumed = {};
   for (const { id, nu } of known) consumed[id] = nu * extent;
+  if (solvent && isNumber(molesOf(solvent))) consumed[solvent] = molesOf(solvent);
 
   const made = {};
   for (const id of Array.isArray(reaction.products) ? reaction.products : []) {

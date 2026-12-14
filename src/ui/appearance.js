@@ -340,10 +340,14 @@ function colourFor(allSpecies, memory, engine, snapshot) {
     if (chemical) return { colorHex: chemical.colorHex, colorName: chemical.colorName };
   }
 
-  // 3. A mixture the data says does nothing, all of one colour.
-  const chemicals = species.map((id) => engine.getChemical(id));
+  // 3. A mixture the data says does nothing, its liquids all of one
+  //    colour. A solid or gas in it is drawn on its own, so colourless
+  //    water over yellow lead iodide is colourless water (stage 2.4).
+  const all = species.map((id) => engine.getChemical(id));
+  const liquids = all.filter((c) => c && (c.state === 'liquid' || c.state === 'aqueous'));
+  const chemicals = liquids.length > 0 && all.every(Boolean) ? liquids : all;
   const names = new Set(chemicals.map((c) => c?.colorName));
-  if (chemicals.every(Boolean) && names.size === 1) {
+  if (all.every(Boolean) && names.size === 1) {
     const answer = engine.resolve(species, {
       log: false,
       tempC: snapshot.temperatureC,

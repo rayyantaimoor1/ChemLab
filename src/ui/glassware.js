@@ -34,6 +34,9 @@
  *     https://www.dwk.com/pyrex-buretteclass-as-with-ptfe-key-50ml-329516as
  *   Evaporating dish, DIN 12903, with spout — 75 mL: 80 mm across, 34 mm tall.
  *     https://www.bartelt.at/en/produkt/evaporating-basins-porcelain-with-spout-round-bottom-medium-form/
+ *   Filter funnel, 60° cone, 75 mm across with a stem of about the same
+ *   length, and a 100 mL pear-shaped separating funnel with its tap (stage
+ *   2.4): the usual school sizes, drawn at the same scale as the rest.
  *
  * THE SCALE, AND WHERE IT IS BROKEN ON PURPOSE
  * Everything is drawn at 1.1 px per mm, so a beaker, a flask and a test tube
@@ -223,6 +226,55 @@ const DISH = (() => {
 // A gas jar (stage 2.3.3): a plain glass cylinder about 50 mm across and
 // 150 mm tall with a ground flange at the top, for collecting a gas. It
 // carries no scale - it collects, it does not measure.
+/** A 60° cone, open at the tip into a stem (a filter funnel). */
+function cone(topW, coneH) {
+  return (y, d) => {
+    if (y > coneH - d) return null;
+    return Math.max(1.5, (topW / 2) * (1 - y / coneH)) - d * 1.15;
+  };
+}
+
+/** A pear: a short neck, a round shoulder, tapering to the tap. */
+function pear(bulbW, neckW, neckH, tubeBottom) {
+  return (y, d) => {
+    if (y > tubeBottom - d) return null;
+    const R = bulbW / 2;
+    const centreY = neckH + R * 0.8;
+    if (y <= neckH) return neckW / 2 - d;
+    if (y <= centreY) {
+      const dy = centreY - y;
+      return Math.max(neckW / 2, Math.sqrt(Math.max(0, R * R - dy * dy))) - d;
+    }
+    const t = (y - centreY) / (tubeBottom - centreY);
+    return Math.max(2, R + (3 - R) * t) - d;
+  };
+}
+
+// A filter funnel with its paper (stage 2.4). The liquid sits in the
+// cone; the stem below is drawn on its own, as a burette's tip is.
+const FILTER_FUNNEL = (() => {
+  const w = mm(75);
+  const coneH = Math.round(w * 0.82);
+  const h = coneH + mm(55);
+  return {
+    w, h, wall: 1.8, half: cone(w, coneH), bodyW: w, coneH,
+    fullY: Math.round(coneH * 0.14), spout: false, rim: 'plain', scale: null,
+    stem: { top: coneH - 3, w: 7 }, paper: true,
+  };
+})();
+
+// A 100 mL separating funnel (stage 2.4): the tap at the foot lets the
+// lower layer out first.
+const SEPARATING_FUNNEL = (() => {
+  const w = mm(66);
+  const tubeBottom = 150;
+  return {
+    w, h: 196, wall: 2, half: pear(w, mm(18), 12, tubeBottom), bodyW: w, tubeBottom,
+    fullY: 22, spout: false, rim: 'bead', scale: null,
+    tap: { y: 164, keyW: 30, neckHalf: 3 },
+  };
+})();
+
 const GAS_JAR = (() => {
   const w = mm(50);
   const h = mm(150);
@@ -243,6 +295,16 @@ export const GLASSWARE = {
   burette: BURETTE,
   dish: DISH,
   gas_jar: GAS_JAR,
+  filter_funnel: FILTER_FUNNEL,
+  separating_funnel: SEPARATING_FUNNEL,
+  // 250 mL round-bottomed flask: bulb about 85 mm, neck 26 mm - the flask
+  // a distillation is done in (stage 2.4).
+  round_flask: (() => {
+    const w = mm(85);
+    const h = mm(140);
+    const neckH = mm(42);
+    return { w, h, wall: 2, half: spherical(w, h, mm(26), neckH), bodyW: w, fullY: neckH + 8, rim: 'bead', scale: null };
+  })(),
 };
 
 /**
@@ -251,13 +313,6 @@ export const GLASSWARE = {
  * tray yet: each becomes usable in the stage that gives it something to do.
  */
 export const LATER_GLASSWARE = {
-  // 250 mL round-bottomed flask: bulb about 85 mm, neck 26 mm.
-  round_flask: (() => {
-    const w = mm(85);
-    const h = mm(140);
-    const neckH = mm(42);
-    return { w, h, wall: 2, half: spherical(w, h, mm(26), neckH), bodyW: w, fullY: neckH + 8, rim: 'bead', scale: null };
-  })(),
   // Watch glass, 80 mm: a shallow dish of glass laid over a beaker.
   watch_glass: (() => {
     const w = mm(80);
@@ -528,10 +583,25 @@ export function frontSvg(type, capacityMl) {
   if (spec.tap) {
     const tubeBottom = spec.tubeBottom;
     const ty = spec.tap.y;
-    parts.push(`<path d="M${fmt(cx - bodyHalf)} ${tubeBottom - 4} L${fmt(cx - 3)} ${ty - 3} L${fmt(cx + 3)} ${ty - 3} L${fmt(cx + bodyHalf)} ${tubeBottom - 4} Z" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="0.8"/>`);
+    const neckHalf = spec.tap.neckHalf ?? bodyHalf;
+    parts.push(`<path d="M${fmt(cx - neckHalf)} ${tubeBottom - 4} L${fmt(cx - 3)} ${ty - 3} L${fmt(cx + 3)} ${ty - 3} L${fmt(cx + neckHalf)} ${tubeBottom - 4} Z" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="0.8"/>`);
     parts.push(`<rect x="${fmt(cx - 4)}" y="${ty - 4}" width="8" height="10" rx="1.5" fill="rgba(201, 214, 218, 0.6)" stroke="${GLASS_EDGE}" stroke-width="0.8"/>`);
     parts.push(`<rect x="${fmt(cx - spec.tap.keyW / 2)}" y="${ty - 1}" width="${spec.tap.keyW}" height="4" rx="2" fill="#E9E5DA" stroke="rgba(0, 0, 0, 0.35)" stroke-width="0.6"/>`);
     parts.push(`<path d="M${fmt(cx - 2)} ${ty + 6} L${fmt(cx - 0.8)} ${h} L${fmt(cx + 0.8)} ${h} L${fmt(cx + 2)} ${ty + 6} Z" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="0.6"/>`);
+  }
+
+  // A filter funnel's stem, and the paper folded into its cone: a pale
+  // cone just inside the glass, with the fold's seam down one side.
+  if (spec.stem) {
+    const sw = spec.stem.w;
+    parts.push(`<path d="M${fmt(cx - sw / 2)} ${spec.stem.top} L${fmt(cx - 1.6)} ${h} L${fmt(cx + 1.6)} ${h} L${fmt(cx + sw / 2)} ${spec.stem.top} Z" fill="${GLASS}" stroke="${GLASS_EDGE}" stroke-width="0.7"/>`);
+  }
+  if (spec.paper) {
+    const pTop = 5;
+    const pBottom = spec.coneH - 6;
+    const at = (y) => spec.half(y, spec.wall + 1.2) ?? 1;
+    parts.push(`<path class="glassware__paper" d="M${fmt(cx - at(pTop))} ${pTop} L${fmt(cx)} ${pBottom} L${fmt(cx + at(pTop))} ${pTop}" fill="rgba(250, 250, 244, 0.14)" stroke="rgba(250, 250, 244, 0.55)" stroke-width="0.9"/>`);
+    parts.push(`<path d="M${fmt(cx - at(pTop) * 0.35)} ${pTop} L${fmt(cx)} ${pBottom}" stroke="rgba(250, 250, 244, 0.4)" stroke-width="0.7"/>`);
   }
 
   // The printed scale: white enamel lines with the figures beside the long

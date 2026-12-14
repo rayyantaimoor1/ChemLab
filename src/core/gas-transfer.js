@@ -51,6 +51,10 @@ export function portionMol(rate, seconds) {
 
 /** open, tube or sealed, from a container (or a snapshot of one). */
 export function mouthOf(vessel) {
+  // A condenser (stage 2.4) is open at its far end: a gas goes through it
+  // and out of the receiver into the air.
+  const condenserTo = typeof vessel.getCondenserTo === 'function' ? vessel.getCondenserTo() : vessel.condenserTo;
+  if (condenserTo) return MOUTH.OPEN;
   const tubeTo = typeof vessel.getTubeTo === 'function' ? vessel.getTubeTo() : vessel.tubeTo;
   if (tubeTo) return MOUTH.TUBE;
   const stoppered = typeof vessel.isStoppered === 'function' ? vessel.isStoppered() : vessel.stoppered;

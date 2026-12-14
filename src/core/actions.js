@@ -39,11 +39,23 @@
  *   fitDeliveryTube(fromId, toId)      // a stopper with a tube into another vessel
  *   passGas(containerId, seconds)      // the app's clock: let a portion of gas go
  *   setCollection(jarId, method)       // a gas jar over water, upwards or downwards
+ *
+ * Stage 2.4 adds the separations (owner approved 2026-12-14,
+ * docs/STAGE_2_4_DESIGN.md). Each only moves what is already there:
+ *
+ *   filter(fromId, intoId, { through }) // through filter paper: filtrate below, residue on the paper
+ *   boil(containerId, seconds)          // the app's clock: an open vessel at its boiling point
+ *   fitCondenser(fromId, toId)          // what boils off is collected in the receiver
+ *   runOff(funnelId, intoId, ml)        // a separating funnel's tap: the lower layer first
  */
 
 import { engine as defaultEngine, OUTCOME } from './engine.js';
 import { indicatorReading, describeIndicatorChange } from './indicators.js';
 import { MOUTH, SEALED_VESSEL_HAZARD, portionMol, mouthOf, gasWords } from './gas-transfer.js';
+import {
+  BOIL_ML_PER_S, DAMP_ML, CLEAN_MOL, MIXED_DISTILLATE, DISTILLED_WATER_ID,
+  whatBoils, boilOffPlan, crystalPlan, layersIn,
+} from './separation.js';
 
 // engine.js's sentence for a reaction with nothing to see (describeEffects).
 const NO_VISIBLE_CHANGE = 'There was no visible change, but a reaction did take place.';
@@ -92,7 +104,7 @@ export function createActions({
    */
   function checkForReaction(container, indicatorBefore = null, bubbledIn = []) {
     const speciesIds = container.getSpeciesIds();
-    const result = engine.react(speciesIds, {
+    let result = engine.react(speciesIds, {
       // Gases arriving down a delivery tube just now (stage 2.3), for rules
       // that are about a gas bubbled through a liquid.
       bubbledIn,
@@ -118,6 +130,16 @@ export function createActions({
     // strong excess (stage 2.2, decision 2).
     if (result.steps.length === 0 && result.finalStep?.settled && typeof container.recheckExcessPH === 'function') {
       container.recheckExcessPH();
+    }
+
+    // More dissolved than the water can hold at this temperature comes out
+    // as crystals; crystals in a solution that can hold more dissolve
+    // (stage 2.4, curated solubility). Said after what reacted.
+    const crystals = settleCrystals(container);
+    if (crystals) {
+      result = result.outcome === OUTCOME.NO_REACTION
+        ? { ...result, message: crystals, crystals }
+        : { ...result, message: `${result.message} ${crystals}`, crystals };
     }
 
     // An indicator in the vessel shows the new pH as a colour (stage 2.2.5,
@@ -314,16 +336,18 @@ export function createActions({
     // whole point of raising it, so the contents have to be rechecked.
     const engineResult = checkForReaction(container, indicatorBefore);
 
-    const reacted = engineResult.outcome === OUTCOME.REACTION;
-    const sentence = `${container.name} reached ${Math.round(tempC)} °C. ${engineResult.message}`;
+    // A solution cooling past what it can hold grows crystals; warmed, they
+    // dissolve again (stage 2.4) - news worth a line, like a reaction.
+    const reacted = engineResult.outcome === OUTCOME.REACTION || Boolean(engineResult.crystals);
+    const sentence = reacted ? `${container.name} reached ${Math.round(tempC)} °C. ${engineResult.message}` : null;
 
     return {
       action: 'warmTo',
       containerId,
       tempC,
       engineResult,
-      notebookText: reacted ? sentence : null,
-      notebookEntry: reacted ? emitNotebookEntry('warmTo', containerId, sentence) : null,
+      notebookText: sentence,
+      notebookEntry: sentence ? emitNotebookEntry('warmTo', containerId, sentence) : null,
     };
   }
 
@@ -601,7 +625,246 @@ export function createActions({
     };
   }
 
-  return { addChemical, pour, setHeat, setPower, warmTo, stir, dipTool, fitStopper, fitDeliveryTube, passGas, setCollection };
+  /* ------------------------------------------------------------------ *
+   * Separations (stage 2.4, owner approved 2026-12-14,
+   * docs/STAGE_2_4_DESIGN.md). Each only MOVES what is already in a
+   * vessel - by curated state, boiling point, solubility and layers, all
+   * worked out in separation.js - and never runs a reaction where it
+   * moves things from. What arrives in another vessel is checked there,
+   * as a pour is.
+   * ------------------------------------------------------------------ */
+
+  const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1);
+  const nameInSentence = (id) => lower(chemicalName(id));
+  const listWords = (words) => (words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
+
+  // What the notebook has already been told, so a tick of the clock only
+  // speaks when something new happens.
+  const crystalsSaid = new Set();
+  const boilingSaid = new Set();
+  const unknownBoilSaid = new Set();
+
+  /**
+   * Settles crystals in a vessel at its temperature: what the solution can
+   * no longer hold comes out, and crystals dissolve again when it can.
+   * @returns {string|null} the sentence for the notebook, when something new showed
+   */
+  function settleCrystals(container) {
+    if (typeof container.crystallise !== 'function') return null;
+    const plan = crystalPlan(container.getContents(), engine.getChemical, container.getTemperatureC());
+    const news = [];
+    for (const { solutionId, solidId, mol } of plan) {
+      container.crystallise(solutionId, solidId, mol);
+      const key = `${container.id}|${solidId}`;
+      // "sodium chloride (solid)" is "sodium chloride" here, and "copper(II)
+      // sulfate crystals" are already crystals.
+      const solid = nameInSentence(solidId).replace(/\s*\(solid\)$/, '');
+      const crystals = /crystals?$/.test(solid) ? solid : `crystals of ${solid}`;
+      if (mol > 0 && !crystalsSaid.has(key)) {
+        crystalsSaid.add(key);
+        news.push(`Not all of the ${nameInSentence(solutionId)} can stay dissolved at ${Math.round(container.getTemperatureC())} °C: ${crystals} formed.`);
+      } else if (mol < 0 && !container.has(solidId)) {
+        news.push(crystalsSaid.has(key)
+          ? `The ${crystals} dissolved again.`
+          : `The ${solid} dissolved in the ${nameInSentence(solutionId)}.`);
+        crystalsSaid.delete(key);
+      }
+    }
+    return news.length > 0 ? news.join(' ') : null;
+  }
+
+  /** fitCondenser(fromId, toId): a condenser from a flask's mouth into a receiver. */
+  function fitCondenser(fromId, toId) {
+    const from = findContainer(fromId, 'fitCondenser');
+    const to = findContainer(toId, 'fitCondenser');
+    from.setMouth({ condenser: toId });
+    forgetMouth(fromId);
+    boilingSaid.delete(fromId);
+    const sentence = `A condenser was fitted to the ${from.name}, leading into the ${to.name}.`;
+    return { action: 'fitCondenser', fromId, toId, notebookText: sentence, notebookEntry: emitNotebookEntry('fitCondenser', fromId, sentence) };
+  }
+
+  /**
+   * boil(containerId, seconds): the app's clock, for a vessel at its
+   * boiling point. A portion of what boils leaves - into the air, or down
+   * a condenser into the receiver - and what was dissolved stays behind,
+   * coming out as crystals as the water goes.
+   *
+   * Returns notebookText null when nothing new happened.
+   */
+  function boil(containerId, seconds) {
+    const vessel = findContainer(containerId, 'boil');
+    const quiet = { action: 'boil', containerId, boiledMl: 0, boils: null, notebookText: null, notebookEntry: null };
+    const level = Math.max(0, Math.min(3, vessel.getHeatLevel()));
+    const condenserTo = typeof vessel.getCondenserTo === 'function' ? vessel.getCondenserTo() : null;
+    // A stopper with no way out keeps its vapour in (the pressure is
+    // stage 2.3's warning, for a gas); nothing boils away.
+    if (level <= 0 || (vessel.isStoppered() && !condenserTo)) return quiet;
+
+    const contents = vessel.getContents();
+    const plan = whatBoils(contents, engine.getChemical, engine.getAllReactions());
+    if (plan.unknown) {
+      if (vessel.getTemperatureC() < 99 || unknownBoilSaid.has(containerId)) return quiet;
+      unknownBoilSaid.add(containerId);
+      const why = plan.reason === 'amount'
+        ? `how much is dissolved in the ${nameInSentence(plan.unknown)} is not known`
+        : plan.reason === 'mixture'
+          ? `what these liquids do as they boil together is not available in this version of the lab yet`
+          : `what boils off the ${nameInSentence(plan.unknown)}, and what it leaves behind, is not available in this version of the lab yet`;
+      const sentence = `The ${vessel.name} is boiling, but ${why}, so its level is kept as it is.`;
+      return { ...quiet, notebookText: sentence, notebookEntry: emitNotebookEntry('boil', containerId, sentence) };
+    }
+    if (!plan.boils || vessel.getTemperatureC() < plan.boilingPointC - 0.5) return quiet;
+
+    const receiver = condenserTo ? getContainer(condenserTo) : null;
+    let boiled = 0;
+    for (const { id, ml } of boilOffPlan(contents, engine.getChemical, plan.boils, BOIL_ML_PER_S[level] * seconds)) {
+      boiled += vessel.boilOff(id, ml);
+    }
+    boiled = Math.round(boiled * 1e6) / 1e6;
+    if (boiled <= 0) return quiet;
+
+    const news = [];
+    const liquid = plan.ofWater ? 'water' : nameInSentence(plan.boils);
+    let engineResult = null;
+    if (receiver) {
+      receiver.add(plan.boils, boiled);
+      engineResult = checkForReaction(receiver);
+    }
+    const sayKey = `${containerId}|${plan.boils}|${receiver ? receiver.id : 'air'}`;
+    if (!boilingSaid.has(sayKey)) {
+      boilingSaid.add(sayKey);
+      if (receiver) {
+        news.push(`The ${vessel.name} is distilling: ${liquid} boils off at ${Math.round(plan.boilingPointC)} °C, condenses, and drips into the ${receiver.name}.`);
+        if (plan.mixed) news.push(MIXED_DISTILLATE.sentence);
+      } else {
+        news.push(`The ${liquid} is boiling away from the ${vessel.name}.`);
+      }
+    }
+
+    const crystals = settleCrystals(vessel);
+    if (crystals) news.push(crystals);
+
+    // Boiled dry: say what is left, once.
+    if (vessel.getVolumeMl() <= 1e-6) {
+      const left = vessel.getContents().map((item) => nameInSentence(item.id));
+      news.push(left.length > 0
+        ? `The ${vessel.name} has boiled dry. Left in it: ${listWords(left)}.`
+        : `The ${vessel.name} has boiled dry, and nothing is left in it.`);
+    } else if (plan.mixed && !vessel.has(plan.boils)) {
+      news.push(`All the ${liquid} has boiled off the ${vessel.name}; what is left boils at a higher temperature.`);
+    }
+
+    if (news.length === 0) return { ...quiet, boiledMl: boiled, boils: plan.boils, engineResult };
+    const sentence = news.join(' ');
+    return {
+      ...quiet, boiledMl: boiled, boils: plan.boils, engineResult,
+      reactedIn: receiver ? receiver.id : undefined,
+      notebookText: sentence,
+      notebookEntry: emitNotebookEntry('boil', containerId, sentence),
+    };
+  }
+
+  /**
+   * filter(fromId, intoId, { through }): a mixture is swirled and poured
+   * through filter paper. The liquid runs into the vessel below as the
+   * filtrate; every solid stays on the paper as the residue, damp with a
+   * little of the filtrate until it is washed.
+   *
+   * `through` names the funnel (a vessel of its own, which keeps the
+   * residue). Without it, `fromId` IS the funnel - washing is water added
+   * to the funnel and filtered again.
+   */
+  function filter(fromId, intoId, { through = null } = {}) {
+    const from = findContainer(fromId, 'filter');
+    const into = findContainer(intoId, 'filter');
+    const funnelId = through ?? fromId;
+    const funnel = through ? findContainer(through, 'filter') : from;
+    if (funnel === into) throw new Error('filter() cannot run a funnel into itself');
+    if (through && from !== funnel) from.tipAllInto(funnel);
+    const solids = funnel.getContents().filter((item) => engine.getChemical(item.id)?.state === 'solid');
+    const keep = solids.length > 0 ? Math.min(DAMP_ML, funnel.getVolumeMl()) : 0;
+    const indicatorBefore = readIndicator(into);
+    const passed = funnel.drainLiquids(into, keep);
+    const engineResult = passed > 0 ? checkForReaction(into, indicatorBefore) : null;
+
+    let sentence;
+    if (passed <= 0) {
+      sentence = `Nothing ran through the filter paper in the ${funnel.name}: there is no liquid in it.`;
+    } else {
+      const what = through && from !== funnel
+        ? `The mixture in the ${from.name} was poured through filter paper in the ${funnel.name}`
+        : `The liquid in the ${funnel.name} ran through the filter paper`;
+      sentence = `${what} into the ${into.name}: ${Math.round(passed * 100) / 100} mL of filtrate ran through.`;
+      if (solids.length === 0) {
+        sentence += ' There was no solid in it, so nothing was left on the paper.';
+      } else {
+        const residue = listWords(solids.map((item) => nameInSentence(item.id)));
+        const dissolved = funnel.getContents().filter((item) => engine.getChemical(item.id)?.state === 'aqueous'
+          && !(typeof item.mol === 'number' && item.mol < CLEAN_MOL));
+        sentence += dissolved.length > 0
+          ? ` Left on the filter paper: ${residue}, still damp with the filtrate (it holds ${listWords(dissolved.map((item) => nameInSentence(item.id)))}). Washing it with distilled water takes that away.`
+          : ` Left on the filter paper: ${residue}, washed clean - only water is left on it.`;
+      }
+      if (engineResult && engineResult.outcome === OUTCOME.REACTION) sentence += ` In the ${into.name}: ${engineResult.message}`;
+    }
+    return {
+      action: 'filter', fromId, funnelId, intoId, containerId: funnelId, filtrateMl: passed,
+      engineResult, reactedIn: engineResult ? intoId : undefined,
+      notebookText: sentence, notebookEntry: emitNotebookEntry('filter', funnelId, sentence),
+    };
+  }
+
+  /**
+   * runOff(funnelId, intoId, ml): opens a separating funnel's tap and lets
+   * `ml` out of the bottom - the denser layer first, by curated `layers`
+   * and `density`. Running off too much takes some of the layer above.
+   */
+  function runOff(funnelId, intoId, ml) {
+    const funnel = findContainer(funnelId, 'runOff');
+    const into = findContainer(intoId, 'runOff');
+    if (typeof ml !== 'number' || !(ml > 0)) throw new RangeError(`runOff() needs a positive number of mL, got ${ml}`);
+    const { layers, unknown } = layersIn(funnel.getSpeciesIds(), engine.getChemical, engine.getAllReactions());
+    let sentence;
+    const moved = [];
+    if (!layers) {
+      sentence = unknown
+        ? `Running off these layers is not available in this version of the lab yet: something has moved from one layer into the other, and the lab cannot yet say where it goes.`
+        : `The liquid in the ${funnel.name} is all one layer, so there is nothing for a separating funnel to part. Pour it instead.`;
+    } else {
+      let left = ml;
+      for (const id of layers) {
+        if (left <= 0) break;
+        const item = funnel.getContents().find((c) => c.id === id);
+        if (!item || !(item.amount > 0)) continue;
+        const take = Math.min(left, item.amount);
+        const molShare = typeof item.mol === 'number' ? (item.mol * take) / item.amount : undefined;
+        into.add(id, take, 'mL', molShare);
+        funnel.remove(id, take);
+        moved.push({ id, ml: Math.round(take * 1000) / 1000 });
+        left -= take;
+      }
+      const words = moved.map((m, k) => (k === 0
+        ? `${m.ml} mL of the lower layer (${nameInSentence(m.id)})`
+        : `then ${m.ml} mL of the ${nameInSentence(m.id)} above it - the boundary had gone through the tap`));
+      sentence = moved.length > 0
+        ? `${words.join(', ')} ran out of the ${funnel.name} into the ${into.name}.`.replace(/^./, (c) => c.toUpperCase())
+        : `Nothing ran out of the ${funnel.name}: it is empty.`;
+    }
+    const engineResult = moved.length > 0 ? checkForReaction(into) : null;
+    if (engineResult && engineResult.outcome === OUTCOME.REACTION) sentence += ` In the ${into.name}: ${engineResult.message}`;
+    return {
+      action: 'runOff', funnelId, intoId, containerId: funnelId, moved, engineResult,
+      reactedIn: engineResult ? intoId : undefined,
+      notebookText: sentence, notebookEntry: emitNotebookEntry('runOff', funnelId, sentence),
+    };
+  }
+
+  return {
+    addChemical, pour, setHeat, setPower, warmTo, stir, dipTool,
+    fitStopper, fitDeliveryTube, passGas, setCollection,
+    fitCondenser, boil, filter, runOff,
+  };
 }
 
 export default createActions;

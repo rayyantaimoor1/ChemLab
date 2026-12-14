@@ -456,9 +456,28 @@ core Matric and FSc practicals.
 > **Decision needed:** approve a "separate" action family in the engine. It moves species between
 > vessels by *physical state and curated boiling point* — it never creates or destroys a substance.
 
+> **Approved (2026-12-14)**, as `docs/STAGE_2_4_DESIGN.md`:
+> - a separation family that only moves substances, with a damp filter residue that washing
+>   cleans;
+> - any open vessel at its boiling point loses water by the clock;
+> - proper crystallisation, from curated solubility numbers;
+> - in distillation the lower boiler comes over, with a sourced caveat that it is not pure.
+
 **2.4.1 — Opus — Curated physical data**
 > Add boiling point and "soluble in water: yes/no/slightly" to chemicals that need them, with
 > sources. List the ones you can't source with confidence instead of guessing.
+
+> **Done (2026-12-14).** The approved design replaced "soluble: yes/no/slightly" with numbers
+> the engine can use. Each is curated with a web source, and `batch.md` §24 has the record:
+> - `crystallisesAs` on the solutions that leave a solid: salt, potassium chloride, potassium
+>   nitrate and copper(II) sulfate;
+> - `solubilityCurve` (grams per 100 g of water, 0–100 °C) on their solids;
+> - a curated `solvent` on the dissolving rules, so a dissolved solid is counted and diluting it
+>   is known;
+> - copper oxide in sulfuric acid, the blue crystals dissolving, sand doing nothing in salt
+>   water, and ethanol mixing with water.
+>
+> Boiling points were already curated in UI.4.
 
 **2.4.2 — Opus — Engine**
 > Implement filtration (precipitate stays as residue, solution passes as filtrate), evaporation
@@ -466,14 +485,51 @@ core Matric and FSc practicals.
 > lower-boiling liquid moves to the receiver), and a separating funnel (two immiscible layers
 > taken off one at a time). Tests for each.
 
+> **Done (2026-12-14).** The engine part is `src/core/separation.js`, with four actions in
+> `actions.js`:
+> - `filter`: a damp residue, which washing cleans;
+> - `boil`, on the clock: water leaves, crystals settle from the curve, and the vessel is
+>   left dry;
+> - `fitCondenser`: what boils off is collected in the receiver, the lower boiler first, with the
+>   sourced caveat;
+> - `runOff`: the denser layer first.
+>
+> `tests/separation.test.js` has 19 tests, including the stage's check.
+
 **2.4.3 — Sonnet — Apparatus**
 > Draw and wire: funnel + filter paper, separating funnel, condenser with a receiving flask, and a
 > thermometer in the still head. Animations: drops in the receiver, crystals forming at the rim of
 > the evaporating dish.
 
+> **Done (2026-12-14).** On the apparatus tray:
+> - **Filter funnel with paper** (60 mL) and **separating funnel** (100 mL, with a tap). Both are
+>   clamped above a vessel, as a burette is. Pouring into the clamped filter funnel filters at
+>   once, and water added to it washes the residue. The residue is drawn in the paper cone in its
+>   reaction's look.
+> - **Round-bottomed flask** (250 mL). "Condenser to…" fits a still head and condenser into a
+>   receiver. The still-head thermometer reads the boiling point of what is coming over, and
+>   drops fall into the receiver while it distils.
+> - **The clock** boils any open heated vessel at its boiling point.
+> - **Crystals** appear at an evaporating dish's rim as they form.
+> - **The separating funnel** offers "Run off the lower layer" and 1 or 5 mL from its tap.
+>
+> Checked in the real app: lead iodide filtered and washed clean, salt water distilled, a dish
+> boiled dry to crystals, and two layers run off.
+
 **2.4.4 — Opus — Guided experiments**
 > Add guided experiments for: separating sand and salt, preparing copper sulfate crystals, and
 > distilling an ethanol–water mixture.
+
+> **Done (2026-12-14).** Three experiments, all checked in `tests/guided-separation.test.js` by
+> doing every step against the real engine:
+> - `exp_separate_sand_salt` (Matric): the sand stays on the paper, and the salt comes back.
+> - `exp_copper_sulfate_crystals` (Matric): the excess oxide is filtered off, and blue crystals
+>   grow. Overheating the dry crystals turns them white, as the curated dehydration at 200 °C
+>   says.
+> - `exp_distil_ethanol_water` (FSc): ethanol comes over at 78 °C in a water bath, and the water
+>   stays behind.
+>
+> Guided mode judges three new actions: `filter`, `fitCondenser` and `runOff`.
 
 ✅ **Check:** a student can make lead iodide, filter it, wash it and see a clean yellow residue.
 
@@ -691,7 +747,7 @@ Fill this in as each decision is made, then copy it into `CLAUDE.md` §8.
 | 2.2 | Add amounts (moles) to the engine | | |
 | 2.2 | How pH after partial neutralisation is found | | |
 | 2.3 | Gases can leave a vessel and travel | | |
-| 2.4 | "Separate" action family | | |
+| 2.4 | "Separate" action family | Yes (owner) | 2026-12-14 |
 | 2.5 | Seeded variation in instrument readings | | |
 | 2.6 | Technique hazards | | |
 | 2.7 | Sound in the app: yes, synthesised with Web Audio rather than bundled files, off by default (decided with BUILD_UI.md UI.9) | Yes (owner) | 2026-11-21 |

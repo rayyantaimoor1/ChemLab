@@ -74,6 +74,23 @@
       { "from": "cu", "to": "s", "type": "ionic" }
     ]
   },
+  "cuso4_aq": {
+    "atoms": [
+      { "id": "cu", "element": "Cu", "x": -1.6, "y": 0, "z": 0 },
+      { "id": "s", "element": "S", "x": 0.4, "y": 0, "z": 0 },
+      { "id": "o1", "element": "O", "x": 0.4, "y": 1, "z": 0.6 },
+      { "id": "o2", "element": "O", "x": 0.4, "y": -1, "z": 0.6 },
+      { "id": "o3", "element": "O", "x": 1.2, "y": 0.2, "z": -0.9 },
+      { "id": "o4", "element": "O", "x": -0.4, "y": -0.2, "z": -0.9 }
+    ],
+    "bonds": [
+      { "from": "s", "to": "o1", "type": "covalent" },
+      { "from": "s", "to": "o2", "type": "covalent" },
+      { "from": "s", "to": "o3", "type": "covalent" },
+      { "from": "s", "to": "o4", "type": "covalent" },
+      { "from": "cu", "to": "s", "type": "ionic" }
+    ]
+  },
   "pbno3_0_1m": {
     "atoms": [
       { "id": "pb", "element": "Pb", "x": 0, "y": 0, "z": 0 },

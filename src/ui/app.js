@@ -42,7 +42,8 @@ import { appearanceFor, rememberReaction } from './appearance.js';
 import { GLASSWARE } from './glassware.js';
 import { heatLookFor, waterBathTarget } from './heat-look.js';
 import { electrodeStreams } from './gas-bubbles.js';
-import { STAND, CLAMPED_TYPES, basePosition, clampPosition } from './stand.js';
+import { STAND, CLAMPED_TYPES, OVER_A_VESSEL, basePosition, clampPosition } from './stand.js';
+import { layersIn } from '../core/separation.js';
 import { mountMolecularView } from './molecular.js';
 import { mountMolecular3DView } from './molecular3d.js';
 import { mountGuidedBar, mountGuidedStepCard, mountGuidedSummary } from './guided.js';
@@ -98,6 +99,13 @@ const VESSEL_TYPES = {
   // A gas jar collects gas from a delivery tube, set up over water, upside
   // down or upright (stage 2.3.3). About 250 mL, the usual school size.
   gas_jar: vesselType('gas_jar', 'Gas jar', 'Gas jar', 250),
+  // Separations (stage 2.4): a filter funnel lined with filter paper, a
+  // separating funnel with its tap, and the round-bottomed flask a
+  // distillation is done in. Both funnels are clamped above a vessel,
+  // exactly as a burette is, and deliver into it.
+  filter_funnel: vesselType('filter_funnel', 'Filter funnel + paper', 'Filter funnel', 60),
+  separating_funnel: vesselType('separating_funnel', 'Separating funnel 100 mL', 'Separating funnel', 100),
+  round_flask: vesselType('round_flask', 'Round-bottomed flask 250 mL', 'Round-bottomed flask', 250),
 };
 
 // topY is how far below the furniture's own top edge a vessel's BASE sits
@@ -172,6 +180,37 @@ const sootyContainers = new Set();
 
 /** Vessels with a thermometer left standing in them (UI.4.3). */
 const thermometerIn = new Set();
+
+/** Vessels that boiled something off on the clock's last tick (stage 2.4). */
+const boilingNow = new Set();
+
+/** Millilitres boiled off each vessel since the bench was last redrawn for it. */
+const boiledSinceDraw = new Map();
+const BOIL_REDRAW_ML = 1;
+
+/** A separating funnel's layers, lowest first, or null when it holds one layer. */
+function layersFor(snapshot) {
+  const { layers } = layersIn(snapshot.speciesIds, engine.getChemical, engine.getAllReactions());
+  if (!layers) return null;
+  return layers
+    .map((id) => ({ chemicalId: id, ml: snapshot.contents.find((c) => c.id === id)?.amount ?? 0 }))
+    .filter((layer) => layer.ml > 0);
+}
+
+/**
+ * Liquid poured into a filter funnel clamped above a vessel runs straight
+ * through the paper (stage 2.4): the mixture is swirled and poured, solid
+ * and all, and the filtrate collects below. Water added to the funnel
+ * washes the residue the same way.
+ */
+function filterInto(funnelId) {
+  const funnel = containersById.get(funnelId);
+  const below = clampedOverByContainer.get(funnelId);
+  if (!funnel || funnel.type !== 'filter_funnel' || !below || funnel.getVolumeMl() <= 0) return null;
+  // Not judged by guided mode: the student added the water; it running
+  // through is the paper's doing, not a second action of theirs.
+  return filterByItself(funnelId, below);
+}
 
 /** "a beaker", "an evaporating dish", "an ice bath" - capitalised to start a sentence. */
 function withArticle(noun, capital = false) {
@@ -542,8 +581,8 @@ function standOnStand(container, item) {
   const under = [...standRoleByContainer].find(([id, r]) => r === 'base' && standOnByContainer.get(id) === item.id);
   const over = [...standRoleByContainer].find(([id, r]) => r === 'clamp' && standOnByContainer.get(id) === item.id);
   const text = role === 'clamp'
-    ? `The ${name} was clamped in the retort stand${under && container.type === 'burette' ? `, over the ${containersById.get(under[0]).name.toLowerCase()}` : ''}.`
-    : `The ${name} was stood on the base of the retort stand${item.tile ? ', on the white tile' : ''}${over && containersById.get(over[0]).type === 'burette' ? ', under the burette' : ''}.`;
+    ? `The ${name} was clamped in the retort stand${under && OVER_A_VESSEL.has(container.type) ? `, over the ${containersById.get(under[0]).name.toLowerCase()}` : ''}.`
+    : `The ${name} was stood on the base of the retort stand${item.tile ? ', on the white tile' : ''}${over && OVER_A_VESSEL.has(containersById.get(over[0]).type) ? `, under the ${containersById.get(over[0]).name.toLowerCase()}` : ''}.`;
   notebook.logAction({ text, containerId: container.id, action: 'standOn' });
   notify();
 }
@@ -570,7 +609,7 @@ function layoutStand(item) {
     const y = Math.max(4, item.y + at.y);
     positionByContainer.set(heldId, { x: item.x + at.x, y });
     item.gripY = at.gripY + (y - (item.y + at.y));
-    if (dims(heldId).type === 'burette' && baseId) clampedOverByContainer.set(heldId, baseId);
+    if (OVER_A_VESSEL.has(dims(heldId).type) && baseId) clampedOverByContainer.set(heldId, baseId);
     else clampedOverByContainer.delete(heldId);
   }
 }
@@ -665,7 +704,7 @@ function clampOver(buretteId, targetId) {
   selectedVesselId = buretteId;
   selectedEquipmentId = null;
   notebook.logAction({
-    text: `The burette was clamped above the ${target.name.toLowerCase()}.`,
+    text: `The ${burette.name.toLowerCase()} was clamped above the ${target.name.toLowerCase()}.`,
     containerId: buretteId,
     action: 'clampOver',
   });
@@ -789,7 +828,7 @@ function removeVessel(containerId) {
   // A delivery tube that led into it comes out with it, leaving the other
   // vessel's mouth open (stage 2.3.3).
   for (const other of containers) {
-    if (other.getTubeTo() === containerId) actions.fitStopper(other.id, false);
+    if (other.getTubeTo() === containerId || other.getCondenserTo() === containerId) actions.fitStopper(other.id, false);
   }
   notify();
 }
@@ -1164,7 +1203,9 @@ function notify() {
 // experiments.json / experiments.js). Only these are ever handed to the
 // runner - things like selectTool or viewProperties are interface state
 // with nothing for a step to validate.
-const GUIDED_ACTION_NAMES = new Set(['addChemical', 'pour', 'setHeat', 'setPower', 'stir', 'dipTool', 'recordObservation', 'enterResult']);
+const GUIDED_ACTION_NAMES = new Set(['addChemical', 'pour', 'setHeat', 'setPower', 'stir', 'dipTool', 'recordObservation', 'enterResult',
+  // Separations (stage 2.4).
+  'filter', 'fitCondenser', 'runOff']);
 
 /**
  * Rebuilds the { action, ... } shape experiments.js expects, straight from
@@ -1190,6 +1231,15 @@ function guidedPayload(actionName, args) {
       return { action: 'recordObservation', text: args[0] };
     case 'enterResult':
       return { action: 'enterResult', value: args[0] };
+    // The vessel a separation is about: the filter funnel (the one a
+    // mixture was poured through, or the funnel itself when washing), the
+    // flask the condenser is on, the separating funnel.
+    case 'filter':
+      return { action: 'filter', containerId: args[2]?.through ?? args[0], fromId: args[0], toId: args[1] };
+    case 'fitCondenser':
+      return { action: 'fitCondenser', containerId: args[0], toId: args[1] };
+    case 'runOff':
+      return { action: 'runOff', containerId: args[0], toId: args[1], amountMl: args[2] };
     default:
       return null;
   }
@@ -1206,7 +1256,7 @@ const STUDENT_NOTEBOOK_WRITES = new Set(['recordObservation', 'revealReference',
 // it. Heating an unknown mixture asks the engine about it again on every
 // burner tick; logging those would bury one real attempt under a hundred
 // repeats of it.
-const COMBINING_ACTIONS = new Set(['addChemical', 'pour', 'passGas']);
+const COMBINING_ACTIONS = new Set(['addChemical', 'pour', 'passGas', 'filter', 'runOff']);
 
 /**
  * Wraps a dispatch function so every call updates the hazard and molecular
@@ -1232,7 +1282,9 @@ function wrap(fn, actionName = null, traceName = actionName) {
     if (STUDENT_NOTEBOOK_WRITES.has(traceName)) markNotebookChanged();
     if (
       result
-      && COMBINING_ACTIONS.has(actionName)
+      // By trace name too: water running through a clamped filter funnel
+      // by itself is not a guided step, but what it mixes below still is.
+      && COMBINING_ACTIONS.has(actionName ?? traceName)
       && result.engineResult?.outcome === OUTCOME.UNKNOWN
     ) {
       logUnknownCombination(result.engineResult.species);
@@ -1287,6 +1339,18 @@ function wrap(fn, actionName = null, traceName = actionName) {
     // when the notebook does - the gas starting, a new result where it
     // arrives, the gas running out (stage 2.3.3).
     if (traceName === 'passGas' && result && !result.notebookText && !result.hazard) return result;
+    // Boiling redraws the bench only when the level has visibly fallen -
+    // about 1 mL - or the notebook has something new. A tick takes off a
+    // tenth of a millilitre, which no one can see, and redrawing for it
+    // every 400 ms costs frames and throws away keyboard focus targets.
+    if (traceName === 'boil' && result && !result.notebookText) {
+      const since = (boiledSinceDraw.get(result.containerId) || 0) + (result.boiledMl || 0);
+      if (since < BOIL_REDRAW_ML) {
+        boiledSinceDraw.set(result.containerId, since);
+        return result;
+      }
+    }
+    if (traceName === 'boil' && result) boiledSinceDraw.delete(result.containerId);
     recordTrace(traceName, args);
     notify();
     return result;
@@ -1301,6 +1365,19 @@ function wrap(fn, actionName = null, traceName = actionName) {
  * lastAnimatedReactionByContainer above.
  * ------------------------------------------------------------------ */
 const vesselLookByContainer = new Map();
+
+/** Solids moved into another vessel keep the look their reaction gave them. */
+function carrySolidLook(look, toId) {
+  const to = containersById.get(toId);
+  if (!look?.solids?.length || !to) return;
+  const here = new Set(to.getSpeciesIds());
+  const moved = look.solids.filter((s) => (s.id ? here.has(s.id) : s.whileAllPresent.every((id) => here.has(id))));
+  if (moved.length === 0) return;
+  const existing = vesselLookByContainer.get(toId);
+  const kept = (existing?.solids || []).filter((s) => !moved.some((m) => m.id && m.id === s.id));
+  vesselLookByContainer.set(toId, { speciesKey: existing?.speciesKey ?? null, colour: existing?.colour ?? null, solids: [...kept, ...moved] });
+  notify();
+}
 
 function rememberVesselLook(result) {
   const engineResult = result?.engineResult;
@@ -1471,6 +1548,13 @@ function getState() {
         // vessel, and for a gas jar how it is set up to collect.
         stoppered: snapshot.stoppered,
         tubeTo: snapshot.tubeTo && containersById.has(snapshot.tubeTo) ? snapshot.tubeTo : null,
+        // A condenser into a receiver (stage 2.4), and whether liquid is
+        // boiling off and coming over right now - drawn as drops falling.
+        condenserTo: snapshot.condenserTo && containersById.has(snapshot.condenserTo) ? snapshot.condenserTo : null,
+        boiling: boilingNow.has(snapshot.id),
+        // A separating funnel's layers, lowest first, from curated data -
+        // so the strip can offer to run off exactly the lower layer.
+        layers: container.type === 'separating_funnel' ? layersFor(snapshot) : null,
         collection: snapshot.collection ?? null,
         // Gas from a reaction still leaving by the mouth: drawn as bubbles
         // in the tube and the vessel it leads to.
@@ -1622,9 +1706,30 @@ function resetBenchState() {
  * recordObservation(text) could not carry it).
  * ------------------------------------------------------------------ */
 
+const addChemicalWrapped = wrap(actions.addChemical, 'addChemical');
+const filterByItself = wrap(actions.filter, null, 'filter');
+const pourWrapped = wrap(actions.pour, 'pour');
+
 const dispatch = {
-  addChemical: wrap(actions.addChemical, 'addChemical'),
-  pour: wrap(actions.pour, 'pour'),
+  // Into a filter funnel clamped above a vessel, liquid runs straight
+  // through the paper (stage 2.4): a pour carries the solid with it.
+  addChemical: (containerId, ...rest) => {
+    const result = addChemicalWrapped(containerId, ...rest);
+    filterInto(containerId);
+    return result;
+  },
+  pour: (fromId, toId, ...rest) => {
+    const funnel = containersById.get(toId);
+    const below = clampedOverByContainer.get(toId);
+    if (funnel?.type === 'filter_funnel' && below && below !== fromId) {
+      // The solid on the paper is the same solid: it keeps its look.
+      const look = vesselLookByContainer.get(fromId);
+      const result = dispatch.filter(fromId, below, { through: toId });
+      carrySolidLook(look, toId);
+      return result;
+    }
+    return pourWrapped(fromId, toId, ...rest);
+  },
   setHeat: wrap(actions.setHeat, 'setHeat'),
   // Electrolysis, added with the requiresElectricity condition in engine.js.
   // Not one of UI.md section 1's original names - that list predates
@@ -1645,6 +1750,13 @@ const dispatch = {
   // on the move leaves by the mouth. Through wrap so a gas meeting a liquid
   // no rule covers is logged, and a reaction it causes is remembered.
   passGas: wrap(actions.passGas, 'passGas', 'passGas'),
+  // Separations (stage 2.4). Filtering and running off bring liquids into
+  // another vessel, so a mixture no rule covers there is logged. boil is
+  // the clock's, never a control's.
+  filter: wrap(actions.filter, 'filter', 'filter'),
+  runOff: wrap(actions.runOff, 'runOff', 'runOff'),
+  fitCondenser: wrap(actions.fitCondenser, 'fitCondenser', 'fitCondenser'),
+  boil: wrap(actions.boil, null, 'boil'),
   recordObservation: wrap(notebook.recordObservation, 'recordObservation'),
   // The student's calculated answer for a guided step that asks for one
   // (stage 2.2.5). Nothing happens on the bench: the runner compares it
@@ -2076,6 +2188,25 @@ function burnerTick() {
     if (container.getFreeGases().length > 0 && container.getTubeTo()) stillBusy = true;
   }
 
+  // Boiling (stage 2.4): an open vessel at its boiling point on a lit
+  // burner or a boiling water bath loses liquid each tick - into the air,
+  // or down a condenser into the receiver. The engine decides what boils.
+  const wasBoiling = [...boilingNow].sort().join();
+  const boiledNow = new Set();
+  for (const container of [...containers]) {
+    if (container.getHeatLevel() <= 0 || container.getVolumeMl() <= 0) continue;
+    const result = dispatch.boil(container.id, BURNER_TICK_MS / 1000);
+    if (result?.boiledMl > 0) {
+      boiledNow.add(container.id);
+      stillBusy = true;
+    }
+  }
+  boilingNow.clear();
+  for (const id of boiledNow) boilingNow.add(id);
+  // The drops and the still-head reading follow which vessels are boiling;
+  // a redraw during the tick may have come before this was known.
+  if ([...boilingNow].sort().join() !== wasBoiling) notify();
+
   // Nothing left to warm or cool: stop the clock rather than leave a timer
   // running behind an idle bench (CLAUDE.md section 9's performance budget).
   if (!stillBusy) {
@@ -2105,6 +2236,8 @@ subscribe(() => {
       || Math.abs(container.getTemperatureC() - ROOM_TEMPERATURE_C) >= 0.5
       // A reaction gave off a gas that still has to leave by the mouth.
       || container.getFreeGases().length > 0
+      // Heated with liquid in it: it may be at its boiling point (2.4).
+      || (container.getHeatLevel() > 0 && container.getVolumeMl() > 0)
   );
   if (needsClock) ensureBurnerTicking();
 });

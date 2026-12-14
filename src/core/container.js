@@ -126,6 +126,9 @@ export function createContainer({
   // This file only records it; actions.js decides where a gas goes.
   let stoppered = false;
   let tubeTo = null;
+  // A condenser from this vessel's mouth into a receiver (stage 2.4): what
+  // boils off is cooled back to a liquid there instead of going into the air.
+  let condenserTo = null;
   // Gases on the move: given off by a reaction here, or bubbled in through
   // a delivery tube, and free to leave by the mouth. A gas the student put
   // in on purpose - oxygen from the shelf, say - is not on the move and
@@ -311,6 +314,7 @@ export function createContainer({
         pHSource,
         stoppered,
         tubeTo,
+        condenserTo,
         collection,
         freeGases: [...freeGases.keys()].filter((gasId) => contents.has(gasId)).sort(),
       });
@@ -338,17 +342,118 @@ export function createContainer({
     /** The id of the vessel a delivery tube from this mouth leads to, or null. */
     getTubeTo: () => tubeTo,
 
+    /** The id of the receiver a condenser from this mouth leads to, or null. */
+    getCondenserTo: () => condenserTo,
+
     /**
      * Sets the mouth: open, stoppered, or stoppered with a delivery tube
      * leading to another vessel. A tube needs a stopper to hold it.
      */
-    setMouth({ stopper = false, tube = null } = {}) {
-      if (tube !== null && (typeof tube !== 'string' || tube.length === 0)) {
-        throw new TypeError('setMouth() needs the id of the vessel the tube leads to');
+    setMouth({ stopper = false, tube = null, condenser = null } = {}) {
+      for (const [what, to] of [['tube', tube], ['condenser', condenser]]) {
+        if (to !== null && (typeof to !== 'string' || to.length === 0)) {
+          throw new TypeError(`setMouth() needs the id of the vessel the ${what} leads to`);
+        }
+        if (to === id) throw new Error(`a ${what} cannot lead back into the same vessel`);
       }
-      if (tube === id) throw new Error('a delivery tube cannot lead back into the same vessel');
+      if (tube !== null && condenser !== null) throw new Error('a mouth takes a delivery tube or a condenser, not both');
       tubeTo = tube;
+      condenserTo = condenser;
       stoppered = Boolean(stopper) || tube !== null;
+    },
+
+    /* ---------------------------------------------------------------- *
+     * Separations (stage 2.4): each only moves or changes the form of
+     * what is already here. separation.js and actions.js decide what to
+     * move; these just do it, keeping every mole.
+     * ---------------------------------------------------------------- */
+
+    /**
+     * Boils some millilitres of a liquid away. A pure liquid loses that
+     * volume and the moles in it; a solution loses WATER - its millilitres
+     * fall and its dissolved moles stay, so it gets more concentrated.
+     * @returns {number} the millilitres that left
+     */
+    boilOff(speciesId, ml) {
+      const entry = contents.get(speciesId);
+      if (!entry || entry.unit !== UNIT.ML || typeof entry.amount !== 'number' || !(ml > 0)) return 0;
+      const leaving = Math.min(ml, entry.amount);
+      const left = Math.round((entry.amount - leaving) * 1e6) / 1e6;
+      const chemical = lookup(speciesId);
+      if (molesFollowAmount(chemical) || chemical?.state !== 'aqueous') {
+        if (left <= 1e-6) contents.delete(speciesId);
+        else entry.amount = left;
+      } else {
+        // Never delete a solution here: what was dissolved in it is still
+        // there, and settling it as crystals is the caller's job.
+        entry.amount = left;
+      }
+      return leaving;
+    },
+
+    /**
+     * Some of a dissolved substance comes out of solution as its solid
+     * (crystals), or - mol negative - the solid dissolves back into it.
+     * The solution keeps its millilitres of water. A solution with nothing
+     * left dissolved in it is just its water again.
+     */
+    crystallise(solutionId, solidId, mol) {
+      const solution = contents.get(solutionId);
+      if (!solution || typeof solution.mol !== 'number' || mol === 0) return;
+      const solid = lookup(solidId);
+      const gramsPerMol = solid?.molarMass;
+      if (typeof gramsPerMol !== 'number') throw new Error(`crystallise(): ${solidId} has no molar mass`);
+      const held = solid && contents.get(solidId);
+      const solidMol = held ? molOf(solidId) : 0;
+      const moving = mol > 0 ? Math.min(mol, solution.mol) : -Math.min(-mol, solidMol ?? 0);
+      if (moving === 0) return;
+      solution.mol -= moving;
+      const grams = Math.round((solidMol + moving) * gramsPerMol * 1e6) / 1e6;
+      if (grams <= 1e-6) contents.delete(solidId);
+      else contents.set(solidId, { amount: grams, unit: UNIT.GRAM, mol: null });
+      if (solution.mol < GONE_MOL) {
+        contents.delete(solutionId);
+        if (solution.amount > 1e-6 && lookup('water')) {
+          const water = contents.get('water');
+          const amount = (water && typeof water.amount === 'number' ? water.amount : 0) + solution.amount;
+          contents.set('water', { amount: Math.round(amount * 1e6) / 1e6, unit: UNIT.ML, mol: null });
+        }
+      }
+      recalculatePH();
+    },
+
+    /**
+     * Filtration: every liquid and solution goes through into `target`,
+     * except `keepMl`, which stays soaked in the paper with what is left
+     * on it - each liquid keeping its share, as a real damp filter cake
+     * does. Solids never move.
+     * @returns {number} the millilitres that went through
+     */
+    /**
+     * Tips the whole mixture into `target`, solid and all, the way a
+     * suspension is swirled and poured onto filter paper. (An ordinary
+     * pour leaves a settled solid behind; see pourInto.) Gases above the
+     * liquid stay. Every mole travels with its substance.
+     */
+    tipAllInto(target) {
+      if (!target || typeof target.add !== 'function' || target === api) throw new TypeError('tipAllInto() needs another container');
+      for (const { id: speciesId, amount, unit, mol } of api.getContents()) {
+        if (isGas(speciesId) || typeof amount !== 'number') continue;
+        const chemical = lookup(speciesId);
+        target.add(speciesId, amount, unit, molesFollowAmount(chemical) ? undefined : (mol ?? undefined));
+        contents.delete(speciesId);
+      }
+      recalculatePH();
+    },
+
+    drainLiquids(target, keepMl = 0) {
+      if (!target || typeof target.add !== 'function' || target === api) throw new TypeError('drainLiquids() needs another container');
+      const total = getVolumeMl();
+      if (total <= 0) return 0;
+      const passing = Math.max(0, total - keepMl);
+      if (passing <= 0) return 0;
+      api.pourInto(target, passing);
+      return passing;
     },
 
     /**

@@ -28,7 +28,14 @@ export const STAND = {
 };
 
 /** Vessels the clamp grips; everything else stands on the base. */
-export const CLAMPED_TYPES = new Set(['burette', 'test_tube', 'boiling_tube']);
+export const CLAMPED_TYPES = new Set(['burette', 'test_tube', 'boiling_tube', 'filter_funnel', 'separating_funnel']);
+
+/**
+ * Clamped vessels that deliver into the one below them: a burette's tap,
+ * a filter funnel's stem, a separating funnel's tap (stage 2.4). Each goes
+ * down until its tip is just inside the mouth below, so nothing misses.
+ */
+export const OVER_A_VESSEL = new Set(['burette', 'filter_funnel', 'separating_funnel']);
 
 /** Where a vessel standing on the base sits: on the tile when there is one. */
 export function baseTopY(hasTile) {
@@ -52,12 +59,15 @@ export function basePosition(vessel, hasTile) {
  */
 export function clampPosition(vessel, below, hasTile) {
   const floor = baseTopY(hasTile);
-  const bottomY = vessel.type === 'burette' && below
+  const delivers = OVER_A_VESSEL.has(vessel.type);
+  const bottomY = delivers && below
     ? floor - below.h + 8
-    : floor - (vessel.type === 'burette' ? 150 : 90);
+    : floor - (delivers ? 150 : 90);
   // May be above the stand's own top (negative) - see STAND.h.
   const y = Math.round(bottomY - vessel.h);
   // The jaws grip a burette a third of the way down, a tube near its top.
-  const gripY = Math.round(y + (vessel.type === 'burette' ? vessel.h * 0.32 : 22));
+  // A funnel is held by its stem, just under the cone.
+  const grip = vessel.type === 'burette' ? vessel.h * 0.32 : vessel.type === 'filter_funnel' ? vessel.h * 0.6 : vessel.type === 'separating_funnel' ? vessel.h * 0.45 : 22;
+  const gripY = Math.round(y + grip);
   return { x: Math.round(STAND.clampX - vessel.w / 2), y, gripY };
 }
