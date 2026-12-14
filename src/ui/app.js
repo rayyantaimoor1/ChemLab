@@ -20,6 +20,7 @@
  */
 
 import { amountIsHidden } from '../core/amounts-notebook.js';
+import { safetyCheckEnabled, setSafetyCheckEnabled, showSafetyCheck, checkSentence } from './safety-check.js';
 import { engine, ROOM_TEMPERATURE_C, OUTCOME } from '../core/engine.js';
 import { createContainer } from '../core/container.js';
 import { createActions } from '../core/actions.js';
@@ -814,6 +815,7 @@ function removeVessel(containerId) {
   const name = containers[index].name;
   containers.splice(index, 1);
   madeFromUnknown.delete(containerId);
+  actions.forgetVessel(containerId);
   containersById.delete(containerId);
   positionByContainer.delete(containerId);
   leaveFurniture(containerId);
@@ -836,17 +838,20 @@ function removeVessel(containerId) {
 }
 
 /**
- * Empties and rinses a vessel, leaving it on the bench.
+ * Empties a vessel, leaving it on the bench (stage 2.6.1).
  *
- * Rebuilt rather than emptied in place, for the same reason resetBench
- * rebuilds the whole bench: a freshly created container is already empty,
- * at room temperature, unheated and unelectrified, so this needs no new
- * "clear yourself" method on container.js.
+ * `rinse` is null (tipped out, not rinsed: a trace of what it held stays
+ * on the glass), 'water', or the id of the solution it is rinsed with.
+ * actions.js keeps the trace and writes the notebook sentence; this side
+ * then rebuilds the vessel, for the same reason resetBench rebuilds the
+ * whole bench: a freshly created container is already empty, at room
+ * temperature, unheated and unelectrified.
  */
-function emptyVessel(containerId) {
+function emptyVessel(containerId, { rinse = null } = {}) {
   const index = containers.findIndex((c) => c.id === containerId);
   const old = containers[index];
   if (!old) return;
+  actions.emptyVessel(containerId, { rinse });
   const def = VESSEL_TYPES[old.type];
   const fresh = buildContainer({
     id: old.id,
@@ -869,11 +874,6 @@ function emptyVessel(containerId) {
   const item = standingOn ? equipment.find((eq) => eq.id === standingOn) : null;
   const from = heatFrom(item);
   if (from) dispatch.setHeat(containerId, from.level, from.how);
-  notebook.logAction({
-    text: `The ${old.name.toLowerCase()} was emptied and rinsed.`,
-    containerId,
-    action: 'emptyVessel',
-  });
   notify();
 }
 
@@ -956,6 +956,12 @@ let reduceAnimationEnabled = false;
 
 // Sound (BUILD_UI.md UI.9): off until the student or teacher switches it on.
 let soundOn = false;
+
+// The safety check (stage 2.6.3): what the student ticked before starting,
+// or null until they have (or when a teacher has turned the check off).
+// Hazard alerts name which of these protects against them.
+let safetyKit = null;
+let safetyCheckOn = safetyCheckEnabled();
 
 // The effects tier (BUILD_UI.md UI.10.1): the teacher's setting (auto,
 // full or low) and the tier in use now. Interface only - the chemistry
@@ -1552,6 +1558,10 @@ function getState() {
         // Holds a titration's unknown or what was made from it: no volume
         // or amounts are shown for it (stage 2.5).
         hiddenAmounts: madeFromUnknown.has(snapshot.id),
+        // Stage 2.6: a trace waiting on the glass ('unrinsed', 'reagent',
+        // 'water') and where a held tube's mouth points.
+        trace: actions.traceIn(snapshot.id)?.kind ?? null,
+        pointsAtSomeone: actions.pointsAtSomeone(snapshot.id),
         volumeMl: snapshot.volumeMl,
         // Not in UI.md section 1's example, but needed to draw a liquid
         // level: volumeMl alone cannot say how full a vessel looks without
@@ -1634,6 +1644,11 @@ function getState() {
     equipmentTypes: Object.entries(EQUIPMENT_TYPES).map(([kind, def]) => ({ kind, label: def.label })),
     vesselLimitReached: containers.length >= MAX_VESSELS,
     equipmentLimitReached: equipment.length >= MAX_EQUIPMENT,
+    // Free Lab's undo (stage 2.6.4): false in guided mode.
+    canUndo: canUndo(),
+    // The safety check (stage 2.6.3).
+    safetyKit,
+    safetyCheckOn,
     activeHazard,
     notebook: notebook.getEntries().map((entry) => ({
       ...entry,
@@ -1710,6 +1725,7 @@ function resetBenchState() {
   // against "the beaker" still finds it.
   containers.length = 0;
   madeFromUnknown.clear();
+  actions.forgetVessel();
   containers.push(...BASE_CONTAINER_DEFS.map(buildContainer));
   containersById.clear();
   for (const container of containers) containersById.set(container.id, container);
@@ -1756,6 +1772,122 @@ const addChemicalWrapped = wrap(actions.addChemical, 'addChemical');
 const filterByItself = wrap(actions.filter, null, 'filter');
 const pourWrapped = wrap(actions.pour, 'pour');
 
+/* ------------------------------------------------------------------ *
+ * Undo, in Free Lab only (stage 2.6.4).
+ *
+ * Free Lab is for trying things, so taking the last step back should cost
+ * nothing. Before each thing the student does, the whole bench is saved:
+ * every vessel's own state (container.saveState), what actions.js
+ * remembers, and this file's maps. Undo puts the last one back exactly.
+ *
+ * The notebook is NOT rolled back. It is a record of what was done, so it
+ * gains an "Undone: ..." line instead of losing one.
+ *
+ * Guided mode has no undo, and stage 2.9's practical exam relies on that:
+ * a real practical cannot be taken back, and a guided step judged right or
+ * wrong must stay judged. Starting or stopping a guided run clears the
+ * saved steps, so nothing from one carries into the other.
+ * ------------------------------------------------------------------ */
+
+const UNDO_LIMIT = 30;
+const undoStack = [];
+let undoDepth = 0;
+
+// This file's own per-vessel memories, saved and put back with the bench.
+const UNDO_MEMORIES = {
+  standRoleByContainer, sootyContainers, thermometerIn, boilingNow, boiledSinceDraw,
+  positionByContainer, standOnByContainer, clampedOverByContainer, dippingByContainer,
+  stripByContainer, powerNoteByContainer, lastAnimatedReactionByContainer,
+  lastAmountsByContainer, lastElectrolysisByContainer, vesselLookByContainer, madeFromUnknown,
+};
+
+function captureBench() {
+  const memories = {};
+  for (const [name, memory] of Object.entries(UNDO_MEMORIES)) {
+    memories[name] = structuredClone(memory instanceof Map ? [...memory.entries()] : [...memory]);
+  }
+  return {
+    containers: containers.map((c) => ({
+      def: { id: c.id, name: c.name, type: c.type, capacityMl: c.capacityMl },
+      state: c.saveState(),
+    })),
+    equipment: structuredClone(equipment),
+    nextVesselNumber: { ...nextVesselNumber },
+    nextEquipmentNumber: { ...nextEquipmentNumber },
+    memories,
+    actions: actions.saveState(),
+    selectedVesselId,
+    selectedEquipmentId,
+    notebookLength: notebook.getEntries().length,
+  };
+}
+
+function restoreBench(saved) {
+  containers.length = 0;
+  containersById.clear();
+  for (const { def, state } of saved.containers) {
+    const container = buildContainer(def);
+    container.loadState(state);
+    containers.push(container);
+    containersById.set(container.id, container);
+  }
+  equipment.length = 0;
+  equipment.push(...structuredClone(saved.equipment));
+  nextVesselNumber = { ...saved.nextVesselNumber };
+  nextEquipmentNumber = { ...saved.nextEquipmentNumber };
+  for (const [name, memory] of Object.entries(UNDO_MEMORIES)) {
+    memory.clear();
+    for (const item of structuredClone(saved.memories[name] || [])) {
+      if (memory instanceof Map) memory.set(item[0], item[1]);
+      else memory.add(item);
+    }
+  }
+  actions.loadState(saved.actions);
+  selectedVesselId = containersById.has(saved.selectedVesselId) ? saved.selectedVesselId : null;
+  selectedEquipmentId = saved.selectedEquipmentId;
+  activeHazard = null;
+}
+
+const canUndo = () => undoStack.length > 0 && !experimentRunner.isRunning();
+
+/** A dispatch function the student calls, made into an undo step. */
+function undoPoint(fn) {
+  return (...args) => {
+    const outermost = undoDepth === 0 && !experimentRunner.isRunning();
+    if (outermost) {
+      undoStack.push(captureBench());
+      if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+    }
+    undoDepth += 1;
+    try {
+      return fn(...args);
+    } catch (error) {
+      if (outermost) undoStack.pop();
+      throw error;
+    } finally {
+      undoDepth -= 1;
+    }
+  };
+}
+
+function undo() {
+  if (!canUndo()) return;
+  const saved = undoStack.pop();
+  // The step's own first sentence is enough to say which step it was.
+  const undone = notebook.getEntries()[saved.notebookLength]?.text?.match(/^.*?[.!?](?=\s|$)/)?.[0];
+  restoreBench(saved);
+  notebook.logAction({
+    text: undone ? `Undone: ${undone}` : 'The last step was undone.',
+    containerId: null,
+    action: 'undo',
+  });
+  notify();
+}
+
+function forgetUndo() {
+  undoStack.length = 0;
+}
+
 const dispatch = {
   // Into a filter funnel clamped above a vessel, liquid runs straight
   // through the paper (stage 2.4): a pour carries the solid with it.
@@ -1790,6 +1922,8 @@ const dispatch = {
   dipTool: wrap(actions.dipTool, 'dipTool'),
   // The mouth of a vessel and a gas jar's set-up (stage 2.3.3).
   fitStopper: wrap(actions.fitStopper, null, 'fitStopper'),
+  // Where a test tube held in the flame points (stage 2.6.2).
+  pointMouth: wrap(actions.pointMouth, null, 'pointMouth'),
   fitDeliveryTube: wrap(actions.fitDeliveryTube, null, 'fitDeliveryTube'),
   setCollection: wrap(actions.setCollection, null, 'setCollection'),
   // Called by the clock below, never by a control: a portion of each gas
@@ -2069,6 +2203,39 @@ const dispatch = {
   },
 };
 
+// What the student does that Undo can take back (stage 2.6.4). Reading a
+// scale, dipping a tool and choosing what is selected change nothing on
+// the bench, and the clock's ticks are part of the step that started them.
+const UNDO_STEPS = [
+  'addChemical', 'pour', 'stir', 'setPower', 'fitStopper', 'pointMouth', 'fitDeliveryTube',
+  'setCollection', 'filter', 'runOff', 'fitCondenser', 'addVessel', 'addEquipment', 'standOn',
+  'setEquipmentLevel', 'setAirHole', 'setThermometer', 'removeEquipment', 'setDownOnBench',
+  'removeVessel', 'emptyVessel', 'clampOver', 'unclamp', 'placeTileOnStand',
+];
+for (const name of UNDO_STEPS) dispatch[name] = undoPoint(dispatch[name]);
+dispatch.undo = undo;
+
+// The safety check (stage 2.6.3): done once when the lab opens.
+dispatch.completeSafetyCheck = (kit) => {
+  safetyKit = [...kit];
+  notebook.logAction({ text: checkSentence(safetyKit), containerId: null, action: 'safetyCheck' });
+  notify();
+};
+dispatch.setSafetyCheck = (on) => {
+  safetyCheckOn = Boolean(on);
+  setSafetyCheckEnabled(safetyCheckOn);
+  notify();
+};
+// A fresh bench, a new session, and a guided run starting or stopping each
+// begin with nothing to take back.
+for (const name of ['resetBench', 'newSession', 'startExperiment', 'stopExperiment']) {
+  const original = dispatch[name];
+  dispatch[name] = (...args) => {
+    forgetUndo();
+    return original(...args);
+  };
+}
+
 /* ------------------------------------------------------------------ *
  * Mount the zones and do the first paint.
  * ------------------------------------------------------------------ */
@@ -2290,6 +2457,35 @@ subscribe(() => {
 });
 
 document.getElementById('reset-bench').addEventListener('click', () => dispatch.resetBench());
+
+// Undo (stage 2.6.4): the button and Ctrl+Z, Free Lab only.
+const undoButton = document.getElementById('undo-step');
+undoButton.addEventListener('click', () => dispatch.undo());
+subscribe(() => {
+  const state = getState();
+  undoButton.disabled = !state.canUndo;
+  undoButton.title = state.guided
+    ? 'No undo in a guided experiment: a real practical cannot be taken back.'
+    : 'Take back the last thing you did (Ctrl+Z). Free Lab only.';
+});
+document.addEventListener('keydown', (event) => {
+  if (!(event.ctrlKey && !event.shiftKey && (event.key === 'z' || event.key === 'Z'))) return;
+  const target = event.target;
+  if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+  event.preventDefault();
+  dispatch.undo();
+});
+
+// The safety check (stage 2.6.3): the teacher's switch, and the check
+// itself when the lab opens.
+const safetyCheckbox = document.getElementById('safety-check-on');
+safetyCheckbox.addEventListener('change', (event) => dispatch.setSafetyCheck(event.target.checked));
+subscribe(() => {
+  safetyCheckbox.checked = getState().safetyCheckOn;
+});
+if (safetyCheckOn) {
+  showSafetyCheck(document.getElementById('safety-check'), (kit) => dispatch.completeSafetyCheck(kit));
+}
 
 // Saving the notebook. A subscriber rather than a save inside each dispatch,
 // so the save goes out after the whole change has landed - an automatic

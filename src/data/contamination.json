@@ -1,0 +1,20 @@
+{
+  "note": "How much liquid clings to a vessel's glass after it is emptied without rinsing. No source gives these, so every value is an estimate (owner approved 2026-12-14, docs/STAGE_2_6_DESIGN.md): about 1 mL in a beaker or flask, 0.1 mL in a test tube, and in between for the rest.",
+  "estimate": true,
+  "defaultTraceMl": 0.5,
+  "traceMl": {
+    "beaker": 1,
+    "beaker_small": 0.5,
+    "flask": 1,
+    "flask_small": 0.5,
+    "round_flask": 1,
+    "gas_jar": 1,
+    "test_tube": 0.1,
+    "boiling_tube": 0.2,
+    "cylinder": 0.5,
+    "burette": 0.5,
+    "dish": 0.5,
+    "filter_funnel": 0.5,
+    "separating_funnel": 0.5
+  }
+}

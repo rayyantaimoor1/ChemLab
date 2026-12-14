@@ -16,6 +16,7 @@
  * react the moment an action happens, with no page reload.
  */
 
+import { protectionLine } from './safety-check.js';
 import { flashHazardEdge, shakeElement } from './effects.js';
 // Same read-only access shelf.js already uses to list reagents (UI.md
 // section 1: "the UI may read engine state"). The properties card looks a
@@ -600,7 +601,7 @@ export function mountHazardAlert({ root, getState, dispatch, subscribe, edgeEl =
     playSound('hazard');
 
     root.innerHTML = '';
-    root.appendChild(buildOverlay(hazard));
+    root.appendChild(buildOverlay(hazard, getState().safetyKit));
     root.hidden = false;
 
     // The "200ms in" from section 6's table. Both are no-ops under
@@ -633,7 +634,7 @@ export function mountHazardAlert({ root, getState, dispatch, subscribe, edgeEl =
     }
   }
 
-  function buildOverlay(hazard) {
+  function buildOverlay(hazard, kit = null) {
     const overlay = document.createElement('div');
     overlay.className = 'hazard-overlay';
     // alertdialog rather than dialog: this interrupts to tell the student
@@ -685,6 +686,16 @@ export function mountHazardAlert({ root, getState, dispatch, subscribe, edgeEl =
     warning.id = 'hazard-warning';
     warning.textContent = hazard.warning || '';
     panel.appendChild(warning);
+
+    // What in the kit the student ticked protects against this one, or
+    // that none of it does (stage 2.6.3, safety-check.json).
+    const kitLine = protectionLine(hazard, kit);
+    if (kitLine) {
+      const protection = document.createElement('p');
+      protection.className = 'hazard-panel__kit';
+      protection.textContent = kitLine;
+      panel.appendChild(protection);
+    }
 
     // The consequence half of "danger and consequence". CLAUDE.md section 5:
     // hazard entries "present the danger and the correct response". Without

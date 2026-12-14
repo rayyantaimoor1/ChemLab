@@ -2271,3 +2271,59 @@ anything made from it, is marked, and the mark travels with its contents.
 
 The only route left is adding up the notebook's per-pour lines ("Poured 0.25 mL from Burette…").
 Every action is logged by rule (CLAUDE.md §7), so they stay.
+
+## 26. Mistakes and lab safety (BUILD_PHASE_2.md stage 2.6)
+
+Owner approved 2026-12-14 (`docs/STAGE_2_6_DESIGN.md`):
+- technique hazards are approved;
+- an unrinsed vessel keeps a small real trace;
+- the reactive-metal hazard is too big a piece;
+- a held tube's mouth is the student's choice.
+
+**Sources opened for `technique-hazards.json`, all on 2026-12-14:**
+- **Water into concentrated acid:** University of Illinois Division of Research Safety, Mineral
+  Acids. Always add acid to water; water added to concentrated acid can boil violently and
+  splash.
+- **Heating a closed vessel:**
+  - Cornell EHS, General Equipment Set Up: never heat a closed container.
+  - USC EHS, burner safety: the same.
+- **Spill:**
+  - Illinois DRS: clean acid spills at once.
+  - Geylang Methodist School, science laboratory rules: report spillage to the teacher at once.
+  - No page that could be opened says "do not fill past the brim", so the hazard teaches what the
+    pages say.
+- **Tube pointed at someone:**
+  - USC EHS: never point the open end of a heated tube towards anyone.
+  - University of Wisconsin, heating a test tube: the same, plus bumping and boil-over.
+- **Too big a piece:**
+  - LibreTexts UC Davis demos, Reactivity of Alkali Metals: no more than a pea-sized chunk (about
+    1/4 inch); larger can explode and throw metal.
+  - University of Colorado demo X818: large pieces of potassium explode.
+  - `maxPieceG` is worked out from that size and the curated densities: Na 0.13 g, K 0.12 g. The
+    shelf's small piece is 0.1 g.
+
+**Sources opened for `safety-check.json`:**
+- **Goggles:**
+  - Carolina, Lab safety dos and don'ts (chemical splash goggles).
+  - UFT, lab safety rules for students (goggles when heating).
+- **Lab coat:** Carolina (a lab coat or chemical-resistant apron).
+- **Hair:** UFT (tied back so it cannot catch fire).
+
+**Pages that could not be used:**
+- Frostburg "always add acid" (its domain no longer resolves).
+- Oklahoma State ChemSource (refused the connection).
+- RSC alkali metals (returned an empty page).
+- Harvard demonstrations (403).
+- Reed College lab manual (timed out).
+- Wikipedia: Sodium, Bumping, Test tube and Laboratory safety (connection reset).
+- The ASE and CLEAPSS PDFs were not downloaded.
+
+**Trace volumes (`contamination.json`)** are estimates, as the owner approved: no source gives
+how much clings to glass.
+
+**Not done:**
+- Pouring a vessel completely empty leaves no trace; only **Empty** does.
+- A trace that no reaction rule uses waits on the glass and is never mixed in to make a "not
+  available yet".
+- The safety check covers goggles, coat and hair only. Where none of those protects (a gas
+  breathed in), the alert says a fume hood does.

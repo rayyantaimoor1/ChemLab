@@ -34,6 +34,8 @@
  * ensureEquipmentRefs) and every later render only updates what changed.
  */
 
+// A safe piece of a reactive metal (stage 2.6.2).
+import { smallPieceFor } from '../core/technique.js';
 import { engine, ROOM_TEMPERATURE_C } from '../core/engine.js';
 import {
   crossfadeColor,
@@ -133,6 +135,16 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
   const heading = document.createElement('h2');
   heading.textContent = 'Bench';
   root.appendChild(heading);
+
+  // Undo (stage 2.6.4), at the end of the bench's heading: it takes back
+  // the last thing done on the bench. app.js wires it, and turns it off in
+  // guided mode, where a real practical cannot be taken back.
+  const undoButton = document.createElement('button');
+  undoButton.type = 'button';
+  undoButton.id = 'undo-step';
+  undoButton.className = 'bench-undo';
+  undoButton.textContent = 'Undo';
+  root.appendChild(undoButton);
 
   // The bench top itself. Everything on it is absolutely positioned, so
   // this is the coordinate space every x/y in app.js is measured in.
@@ -1865,14 +1877,15 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
   function chooseIn(kind, vesselId) {
     stripChoice = { kind, vesselId };
     render();
-    controlButtons.querySelector('button:not([disabled])')?.focus();
+    controlButtons.querySelector('select, button:not([disabled])')?.focus();
   }
 
   function cancelChoice() {
     const kind = stripChoice?.kind;
     stripChoice = null;
     render();
-    controlButtons.querySelector(`[data-focus-key="${kind === 'place' ? 'put-on' : 'pour-into'}"]`)?.focus();
+    const back = { place: 'put-on', rinse: 'rinse' }[kind] || 'pour-into';
+    controlButtons.querySelector(`[data-focus-key="${back}"]`)?.focus();
   }
 
   /** What letting go of one vessel over another does, chosen from a list. */
@@ -1896,7 +1909,50 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     }
   }
 
+  // What a vessel can be rinsed with: water, then the shelf's solutions
+  // and liquids, the ones already on the bench first (stage 2.6.1).
+  function rinseChoices(state) {
+    const shelf = engine.getShelfChemicals()
+      .filter((c) => (c.state === 'aqueous' || c.state === 'liquid') && c.id !== 'water_distilled');
+    const onBench = new Set(state.containers.flatMap((c) => c.contents.map((x) => x.chemicalId)));
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    return [
+      ...shelf.filter((c) => onBench.has(c.id)).sort(byName),
+      ...shelf.filter((c) => !onBench.has(c.id)).sort(byName),
+    ];
+  }
+
+  function renderRinseChoice(vessel, state) {
+    controlSub.textContent = `Rinse the ${vessel.name.toLowerCase()} with what? Rinse a burette or pipette with the solution it will hold.`;
+    const select = document.createElement('select');
+    select.className = 'bench-control bench-control--select';
+    select.setAttribute('aria-label', 'Rinse with');
+    select.dataset.focusKey = 'rinse-with';
+    const water = document.createElement('option');
+    water.value = 'water';
+    water.textContent = 'Distilled water';
+    select.appendChild(water);
+    for (const chemical of rinseChoices(state)) {
+      const option = document.createElement('option');
+      option.value = chemical.id;
+      option.textContent = chemical.name;
+      select.appendChild(option);
+    }
+    controlButtons.appendChild(select);
+    controlButton('Rinse', () => {
+      stripChoice = null;
+      const rinse = select.value;
+      withEffects(vessel.id, () => dispatch.emptyVessel(vessel.id, { rinse }));
+      focusVessel(vessel.id);
+    }, { key: 'rinse-go', className: 'bench-control--accent' });
+    controlButton('Cancel', cancelChoice, { key: 'cancel', title: 'Cancel (Esc)' });
+  }
+
   function renderStripChoice(vessel, state) {
+    if (stripChoice.kind === 'rinse') {
+      renderRinseChoice(vessel, state);
+      return;
+    }
     if (stripChoice.kind === 'tube') {
       controlSub.textContent = `Lead the delivery tube from the ${vessel.name.toLowerCase()} into which vessel?`;
       for (const target of state.containers.filter((c) => c.id !== vessel.id && c.type !== 'burette')) {
@@ -2292,6 +2348,19 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
           }, { active: standing.level === level, className: 'bench-control--heat' });
         }
         airHoleButton(standing);
+        // A tube held in the flame: where its mouth points (stage 2.6.2).
+        if (heldInFlame(vessel.type, 'burner')) {
+          controlButton('Mouth away', () => dispatch.pointMouth(vessel.id, false), {
+            key: 'mouth-away',
+            active: !vessel.pointsAtSomeone,
+            title: 'Point the mouth of the tube away from yourself and everyone near you',
+          });
+          controlButton('Mouth at neighbour', () => dispatch.pointMouth(vessel.id, true), {
+            key: 'mouth-towards',
+            active: vessel.pointsAtSomeone,
+            title: 'Point the mouth of the tube towards the person beside you',
+          });
+        }
       }
       if (standing && standing.kind === 'water_bath') bathDialButtons(standing);
 
@@ -2371,8 +2440,14 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
 
       // Through withEffects so the level actually falls and the colour
       // fades out, rather than the glass simply being redrawn empty.
+      // Tipped out, a little of what it held still clings to the glass;
+      // rinsing replaces it with water or with the next solution (2.6.1).
       controlButton('Empty', () => withEffects(vessel.id, () => dispatch.emptyVessel(vessel.id)), {
-        title: 'Empty and rinse this vessel, leaving it on the bench',
+        title: 'Tip it out without rinsing: a little of it stays on the glass',
+      });
+      controlButton('Rinse…', () => chooseIn('rinse', vessel.id), {
+        key: 'rinse',
+        title: 'Empty it and rinse it with water, or with the solution it will hold',
       });
 
       if (vessel.lastAnimatedReactionId) {
@@ -3442,6 +3517,22 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       ? `into ${container.id} · ${Math.round(headroom * 10) / 10} mL will still fit`
       : `into ${containerId}`;
     panel.appendChild(destination);
+
+    // A reactive metal with a safe size on record (technique-hazards.json):
+    // a small piece, which the 1 g steps below cannot give (stage 2.6.2).
+    const piece = isSolid ? smallPieceFor(chemicalId) : null;
+    if (piece) {
+      const small = document.createElement('button');
+      small.type = 'button';
+      small.className = 'amount-panel__piece';
+      small.textContent = `A small piece (${piece.grams} g)`;
+      small.title = `About the size of a pea: no bigger than ${piece.maxPieceG} g`;
+      small.addEventListener('click', () => {
+        closeFloat();
+        withEffects(containerId, () => dispatch.addChemical(containerId, chemicalId, piece.grams), { entering: true });
+      });
+      panel.appendChild(small);
+    }
 
     const { form, confirm } = buildAmountBody({
       startAmount: isSolid ? 5 : 10,

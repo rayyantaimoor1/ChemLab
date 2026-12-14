@@ -616,6 +616,18 @@ glassware is always clean, nothing overflows, and order of addition never matter
 ✅ **Check:** each technique hazard triggers, explains itself and states the correct method; none
 of them reads as a reward for doing the wrong thing (UI.md §6).
 
+> **Done (2026-12-15).** The owner's decisions are in `docs/STAGE_2_6_DESIGN.md`.
+> - **2.6.1:** **Empty** leaves a trace of what the vessel held, and **Rinse…** rinses it with
+>   water or with a solution. The trace reacts only through reactions.json, and the notebook
+>   says the vessel was not rinsed. A water-rinsed burette dilutes its acid.
+> - **2.6.2:** five sourced technique hazards (`technique-hazards.json`). The plan's "a large
+>   amount of water" became "too big a piece", because a wide trough of water is the safe way.
+>   A small piece is offered in the amount panel.
+> - **2.6.3:** the safety check when the lab opens. A teacher can turn it off from the top bar,
+>   and the choice is kept on the PC. Each hazard alert names the kit that protects against it.
+> - **2.6.4:** Undo, in the bench's heading and on Ctrl+Z, in Free Lab only. The notebook
+>   records "Undone: …" rather than losing the step.
+
 ---
 
 ## Stage 2.7 — Realistic effects
@@ -767,7 +779,8 @@ Fill this in as each decision is made, then copy it into `CLAUDE.md` §8.
 | 2.4 | "Separate" action family | Yes (owner) | 2026-12-14 |
 | 2.5 | Seeded variation in instrument readings: none; any error comes from technique (`docs/STAGE_2_5_DESIGN.md`) | No (owner) | 2026-12-14 |
 | 2.5 | The student reads the meniscus and types it; the titration's titres become checked burette readings | Yes (owner) | 2026-12-14 |
-| 2.6 | Technique hazards | | |
+| 2.6 | Technique hazards: curated rules about how something was done, shown like hazard reactions (`docs/STAGE_2_6_DESIGN.md`) | Yes (owner) | 2026-12-14 |
+| 2.6 | An unrinsed vessel keeps a small estimated trace that reacts only through reactions.json; the reactive-metal hazard is too big a piece; a held tube's mouth is the student's choice | Yes (owner) | 2026-12-14 |
 | 2.7 | Sound in the app: yes, synthesised with Web Audio rather than bundled files, off by default (decided with BUILD_UI.md UI.9) | Yes (owner) | 2026-11-21 |
 
 ---

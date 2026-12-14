@@ -1,0 +1,125 @@
+[
+  {
+    "id": "water_into_concentrated_acid",
+    "trigger": { "kind": "adding", "adding": ["water_distilled"], "into": ["h2so4_conc", "hcl_conc", "hno3_conc"] },
+    "severity": "high",
+    "type": "splattering",
+    "title": "Water was added to concentrated acid",
+    "warning": "Mixing a concentrated acid with water gives out a great deal of heat. When the water goes into the acid, the first drops meet a lot of acid at once and can boil on the spot, throwing hot acid out of the vessel.",
+    "whatToDoInstead": "Always add the acid to the water, never the water to the acid. Pour the acid slowly into the water while stirring, so the heat spreads through plenty of water.",
+    "protectedBy": ["goggles", "coat"],
+    "sources": [
+      {
+        "ref": "University of Illinois Division of Research Safety — Acids: Mineral Acids",
+        "url": "https://www.drs.illinois.edu/Page/SafetyLibrary/MineralAcids",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      }
+    ]
+  },
+  {
+    "id": "heating_closed_vessel",
+    "trigger": { "kind": "heatingClosed" },
+    "severity": "high",
+    "type": "pressure",
+    "title": "A closed vessel is being heated",
+    "warning": "Heat makes the air and vapour inside a vessel expand. With a stopper in and no way out, the pressure rises until the stopper is forced out or the glass breaks, spraying hot contents.",
+    "whatToDoInstead": "Never heat a closed vessel. Take the stopper out before heating, or fit one with a delivery tube or a condenser so the vessel stays open to the air.",
+    "protectedBy": ["goggles", "coat"],
+    "sources": [
+      {
+        "ref": "Cornell University EHS — General Equipment Set Up (16.14)",
+        "url": "https://ehs.cornell.edu/book/export/html/1465",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      },
+      {
+        "ref": "University of Southern California EHS — Bunsen burner safety",
+        "url": "https://ehs.usc.edu/?p=8341",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      }
+    ]
+  },
+  {
+    "id": "spill",
+    "trigger": { "kind": "overflow" },
+    "severity": "medium",
+    "type": "spill",
+    "title": "Liquid ran over onto the bench",
+    "warning": "More went in than the vessel could hold, and the rest ran down the outside onto the bench. A spilled reagent can burn skin or ruin clothing, and a wet bench is easy to put a hand or a sleeve in.",
+    "whatToDoInstead": "Check how much a vessel holds before you fill it, and leave room at the top. If anything spills, tell your teacher straight away and clean it up at once.",
+    "protectedBy": ["coat"],
+    "sources": [
+      {
+        "ref": "University of Illinois Division of Research Safety — Acids: Mineral Acids (spills)",
+        "url": "https://www.drs.illinois.edu/Page/SafetyLibrary/MineralAcids",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      },
+      {
+        "ref": "Geylang Methodist School (Secondary) — Rules for special rooms: Science laboratory",
+        "url": "https://www.geylangmethodistsec.moe.edu.sg/programmes/student-information/rules-for-special-rooms/science-lab/",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      }
+    ]
+  },
+  {
+    "id": "tube_pointed_at_someone",
+    "trigger": { "kind": "heatingPointed", "vesselTypes": ["test_tube", "boiling_tube"] },
+    "severity": "high",
+    "type": "spurting",
+    "title": "A heated test tube is pointing at someone",
+    "warning": "A liquid heated in a narrow tube can boil suddenly in one spot and shoot out of the mouth. Whatever the mouth points at is where hot liquid lands.",
+    "whatToDoInstead": "Always keep the mouth of a heated test tube pointing away from yourself and from everyone near you. Heat it gently, moving it in and out of the flame, and never look into it.",
+    "protectedBy": ["goggles", "coat"],
+    "sources": [
+      {
+        "ref": "University of Southern California EHS — Bunsen burner safety",
+        "url": "https://ehs.usc.edu/?p=8341",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      },
+      {
+        "ref": "University of Wisconsin–Madison General Chemistry — Gas burner: heating a test tube",
+        "url": "https://www2.chem.wisc.edu/deptfiles/genchem/lab/labdocs/modules/bunsbur/burnheattube.htm",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      }
+    ]
+  },
+  {
+    "id": "piece_too_big",
+    "trigger": {
+      "kind": "pieceTooBig",
+      "into": ["water_distilled"],
+      "metals": {
+        "na_metal": { "maxPieceG": 0.13 },
+        "k_metal": { "maxPieceG": 0.12 }
+      },
+      "smallPieceG": 0.1,
+      "note": "The sources give a pea-sized piece, about 1/4 inch (6.35 mm) across, as the most to use. A sphere that size is 0.134 cm3, which is 0.13 g of sodium (density 0.97) and 0.12 g of potassium (density 0.86). The shelf's small piece is 0.1 g."
+    },
+    "severity": "high",
+    "type": "violent_reaction",
+    "title": "Too big a piece of a reactive metal",
+    "warning": "The more metal there is, the faster hydrogen and heat come off. A large piece can make the hydrogen catch fire and explode, throwing burning metal and alkali out of the water.",
+    "whatToDoInstead": "Use only a pea-sized piece or smaller, cut from the stock by the teacher. Drop it into a wide trough of water behind a safety screen and stand back.",
+    "protectedBy": ["goggles", "coat"],
+    "sources": [
+      {
+        "ref": "LibreTexts, UC Davis chemistry demonstrations — Reactivity of Alkali Metals",
+        "url": "https://chem.libretexts.org/Courses/University_of_California_Davis/UCDemos/Reactivity_of_Alkali_Metals",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      },
+      {
+        "ref": "University of Colorado Boulder lecture demonstration manual — X818 prep notes",
+        "url": "https://colorado.edu/lab/lecture-demo-manual/x818-prep-notes",
+        "checked": "2026-12-14",
+        "covers": ["hazard"]
+      }
+    ]
+  }
+]

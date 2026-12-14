@@ -590,6 +590,42 @@ export function createContainer({
       return amount;
     },
 
+    /**
+     * Water clinging to the glass joins a solution poured in (stage 2.6.1):
+     * the solution's volume grows and its moles stay the same, so it is a
+     * little weaker. Dilute solutions in water are taken to add their
+     * volumes, as school calculations do.
+     * @returns {number} the mL added, or 0 when there is no such solution
+     */
+    dilute(speciesId, ml) {
+      const entry = contents.get(speciesId);
+      if (!entry || entry.unit !== UNIT.ML || typeof entry.amount !== 'number' || !(ml > 0)) return 0;
+      entry.amount = Math.round((entry.amount + ml) * 1000) / 1000;
+      return ml;
+    },
+
+    /**
+     * Everything this vessel remembers, as plain data, and putting it back
+     * (stage 2.6.4: Free Lab's undo). Nothing is worked out on the way:
+     * loadState puts back exactly what saveState took.
+     */
+    saveState() {
+      return structuredClone({
+        contents: [...contents.entries()],
+        freeGases: [...freeGases.entries()],
+        temperature, pH, pHSource, heatLevel, electrified, stoppered, tubeTo, condenserTo, collection,
+      });
+    },
+
+    loadState(state) {
+      const copy = structuredClone(state);
+      contents.clear();
+      for (const [id, entry] of copy.contents) contents.set(id, entry);
+      freeGases.clear();
+      for (const [id, entry] of copy.freeGases) freeGases.set(id, entry);
+      ({ temperature, pH, pHSource, heatLevel, electrified, stoppered, tubeTo, condenserTo, collection } = copy);
+    },
+
     /** Tips everything out. Temperature stays as it is — the glass is still warm. */
     empty() {
       contents.clear();

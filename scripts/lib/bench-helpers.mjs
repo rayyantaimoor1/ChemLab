@@ -90,5 +90,15 @@ export const HELPERS = `
       document.getAnimations().forEach((a) => { try { a.finish(); } catch {} });
       await this.wait(200);
     },
+    // The safety check over the lab when it opens (stage 2.6.3): ticked
+    // and begun, as a student does.
+    passSafetyCheck() {
+      const host = document.getElementById('safety-check');
+      if (!host || host.hidden) return false;
+      for (const box of host.querySelectorAll('input[type=checkbox]')) if (!box.checked) box.click();
+      host.querySelector('.safety-check__begin')?.click();
+      return true;
+    },
   };
+  window.__cap.passSafetyCheck();
 `;

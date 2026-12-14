@@ -63,8 +63,17 @@
       <input type="checkbox" id="contract-trace" />
       Contract trace
     </label>
+    <!--
+      Safety check (stage 2.6.3): goggles, coat and hair, ticked before Free
+      Lab starts. A teacher can turn it off here; the choice stays on this PC.
+    -->
+    <label class="topbar__reduce-motion" title="Ask for goggles, a lab coat and tied-back hair when the lab opens">
+      <input type="checkbox" id="safety-check-on" />
+      Safety check
+    </label>
     <button id="reset-bench" type="button">Reset bench</button>
   </header>
+  <div id="safety-check" hidden></div>
 
   <!--
     The guided step card, UI.md section 7's "guided step card with hint".

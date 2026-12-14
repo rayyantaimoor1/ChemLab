@@ -238,9 +238,11 @@ select:focus-visible,
   align-items: center;
   gap: 10px;
   padding: 0 0 0 14px;
-  /* 440 px: the mode caption and the picker. When less than that is left
-     beside the switches, the switches wrap to a second row (UI.10.3). */
-  flex: 1 1 440px;
+  /* 380 px: the mode caption and the picker. When less than that is left
+     beside the switches, the switches wrap to a second row (UI.10.3).
+     Narrowed from 440 px for stage 2.6's Safety check switch, so the top
+     bar still fits one row at 1366 px. */
+  flex: 1 1 380px;
   min-width: 0;
   border-right: 1px solid var(--ink-18);
 }
@@ -273,7 +275,7 @@ select:focus-visible,
 
 .guided-bar__picker {
   height: 32px;
-  min-width: 280px;
+  min-width: 220px;
   max-width: 340px;
   padding: 0 6px;
   font-size: 14px;
@@ -303,7 +305,7 @@ select:focus-visible,
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 0 14px;
+  padding: 0 12px;
   font-size: 13.5px;
   border-right: 1px solid var(--ink-18);
   cursor: pointer;
@@ -434,6 +436,7 @@ select:focus-visible,
 }
 
 .zone--bench {
+  position: relative;
   width: auto;
   flex: 1;
   min-width: 0;
@@ -446,6 +449,8 @@ select:focus-visible,
 
 .zone--bench > h2 {
   flex: none;
+  min-height: 40px;
+  box-sizing: border-box;
   font-size: 13px;
   letter-spacing: 0.14em;
   color: var(--panel-80);
@@ -5028,4 +5033,154 @@ html.reduce-motion .bench-plumbing .dish-crystal {
 }
 html.reduce-motion .endpoint-flash {
   display: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Stage 2.6: rinsing, a small piece of metal, the safety check, and the
+ * hazard alert's line about the student's kit.
+ * ------------------------------------------------------------------ */
+
+.bench-control--select {
+  max-width: 260px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 6px;
+  background: #2A3437;
+  color: rgba(237, 234, 227, 0.92);
+}
+
+.amount-panel__piece {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin: 6px 0;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1E2629;
+  background: #E8952B;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.hazard-panel__kit {
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  background: rgba(0, 0, 0, 0.18);
+  border-left: 3px solid var(--hazard);
+}
+
+.safety-check {
+  position: fixed;
+  inset: 0;
+  z-index: 1002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(10, 14, 13, 0.72);
+}
+
+.safety-check__panel {
+  width: 480px;
+  max-width: 100%;
+  padding: 22px 24px 18px;
+  background: var(--panel);
+  border: 1px solid rgba(201, 214, 218, 0.3);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); /* small, CLAUDE.md §9 */
+  color: var(--ink);
+}
+
+.safety-check__title {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.safety-check__lead {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.safety-check__item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-height: 40px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  font-size: 14.5px;
+  background: rgba(237, 234, 227, 0.05);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.safety-check__item input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+}
+
+.safety-check__item strong {
+  display: block;
+}
+
+.safety-check__why {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-70);
+}
+
+.safety-check__begin {
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 0 26px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1E2629;
+  background: #E8952B;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.safety-check__begin:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.safety-check__note {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-70);
+}
+
+/* Undo (stage 2.6.4), at the right-hand end of the bench's heading row. */
+.bench-undo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 64px;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--panel-90);
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--glass-16);
+  cursor: pointer;
+}
+.bench-undo:hover:not(:disabled) {
+  background: rgba(237, 234, 227, 0.1);
+}
+.bench-undo:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

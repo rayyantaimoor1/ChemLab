@@ -941,6 +941,72 @@ for (const chemical of chemicals) {
 }
 
 /* ------------------------------------------------------------------ *
+ * Stage 2.6: technique hazards, the safety check and unrinsed traces.
+ * A technique hazard is curated like a hazard reaction: it explains the
+ * danger, gives the right method, names what protects against it, and
+ * carries sources. Every id it names must be a real chemical or vessel.
+ * ------------------------------------------------------------------ */
+
+{
+  const hazards = readJson('technique-hazards.json');
+  const kit = readJson('safety-check.json');
+  const contamination = readJson('contamination.json');
+  const chemicalIds = new Set(chemicals.map((c) => c.id));
+  const KINDS = new Set(['adding', 'heatingClosed', 'overflow', 'heatingPointed', 'pieceTooBig']);
+  const kitIds = new Set((kit.items || []).map((item) => item.id));
+
+  for (const item of kit.items || []) {
+    const id = `safety-check.json ${item?.id ?? '(no id)'}`;
+    for (const field of ['id', 'label', 'short', 'protects']) {
+      if (!nonEmptyString(item[field])) problems.push(`${id}: needs ${field}`);
+    }
+    checkSources(id, item.sources, new Set(['safety']));
+  }
+  for (const [type, entry] of Object.entries(kit.protectsAgainst || {})) {
+    const id = `safety-check.json protectsAgainst ${type}`;
+    if (!Array.isArray(entry.items)) { problems.push(`${id}: needs an items list`); continue; }
+    for (const item of entry.items) if (!kitIds.has(item)) problems.push(`${id}: "${item}" is not an item in the safety check`);
+    if (entry.items.length === 0 && !nonEmptyString(entry.note)) problems.push(`${id}: protected by nothing in the kit, so it needs a note saying what does`);
+  }
+  for (const reaction of reactions) {
+    if (reaction.hazard?.type && !(reaction.hazard.type in (kit.protectsAgainst || {}))) {
+      problems.push(`${reaction.id}: hazard type "${reaction.hazard.type}" has no entry in safety-check.json protectsAgainst`);
+    }
+  }
+
+  if (!Array.isArray(hazards)) {
+    problems.push('technique-hazards.json: must be a list');
+  } else {
+    const seenKinds = new Set();
+    for (const hazard of hazards) {
+      const id = `technique-hazards.json ${hazard?.id ?? '(no id)'}`;
+      for (const field of ['id', 'severity', 'type', 'title', 'warning', 'whatToDoInstead']) {
+        if (!nonEmptyString(hazard[field])) problems.push(`${id}: needs ${field}`);
+      }
+      const kind = hazard.trigger?.kind;
+      if (!KINDS.has(kind)) problems.push(`${id}: trigger.kind must be one of ${[...KINDS].join(', ')}`);
+      else if (seenKinds.has(kind)) problems.push(`${id}: a second entry for trigger.kind "${kind}"`);
+      seenKinds.add(kind);
+      const named = [...(hazard.trigger?.adding || []), ...(hazard.trigger?.into || []), ...Object.keys(hazard.trigger?.metals || {})];
+      for (const chemicalId of named) if (!chemicalIds.has(chemicalId)) problems.push(`${id}: names "${chemicalId}", which is not in chemicals.json`);
+      for (const [metalId, { maxPieceG } = {}] of Object.entries(hazard.trigger?.metals || {})) {
+        if (!(maxPieceG > 0)) problems.push(`${id}: ${metalId} needs a positive maxPieceG`);
+        if (!(hazard.trigger.smallPieceG > 0 && hazard.trigger.smallPieceG <= maxPieceG)) problems.push(`${id}: smallPieceG must be a safe piece of ${metalId}`);
+      }
+      if (!Array.isArray(hazard.protectedBy)) problems.push(`${id}: needs protectedBy (it may be empty)`);
+      else for (const item of hazard.protectedBy) if (!kitIds.has(item)) problems.push(`${id}: protectedBy "${item}" is not in the safety check`);
+      checkSources(id, hazard.sources, new Set(['hazard']));
+    }
+  }
+
+  if (contamination.estimate !== true) problems.push('contamination.json: no source gives these volumes, so it must say estimate: true');
+  if (!(contamination.defaultTraceMl > 0)) problems.push('contamination.json: needs a positive defaultTraceMl');
+  for (const [type, ml] of Object.entries(contamination.traceMl || {})) {
+    if (!(typeof ml === 'number' && ml > 0 && ml <= 2)) problems.push(`contamination.json: ${type} must keep a small positive trace (no more than 2 mL)`);
+  }
+}
+
+/* ------------------------------------------------------------------ *
  * Equations balance (stage 2.1.2)
  *
  * An equation the checker cannot read — one written partly in words, such

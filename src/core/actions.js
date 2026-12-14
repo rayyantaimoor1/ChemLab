@@ -53,6 +53,8 @@ import { engine as defaultEngine, OUTCOME } from './engine.js';
 import { instrumentFor, scaleReading, checkRecorded, readingSentence, endPointState } from './precision.js';
 import { indicatorReading, describeIndicatorChange } from './indicators.js';
 import { MOUTH, SEALED_VESSEL_HAZARD, portionMol, mouthOf, gasWords } from './gas-transfer.js';
+import { traceMlFor, traceFor } from './contamination.js';
+import { hazardForAdding, hazardForHeating } from './technique.js';
 import {
   BOIL_ML_PER_S, DAMP_ML, CLEAN_MOL, MIXED_DISTILLATE, DISTILLED_WATER_ID,
   whatBoils, boilOffPlan, crystalPlan, layersIn,
@@ -93,6 +95,199 @@ export function createActions({
       throw new Error(`${callerName}: no container found with id '${containerId}'`);
     }
     return container;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Contamination (stage 2.6.1): what an emptied vessel still holds.
+   *
+   * A trace waits beside the vessel's contents rather than in them, until
+   * something decides what it does:
+   *   - a water trace (rinsed with water) dilutes the first solution put
+   *     in, which keeps its moles in a larger volume;
+   *   - a trace of the very reagent added simply joins it;
+   *   - any other trace joins the vessel only when a real reaction rule
+   *     uses it, and then the notebook says the vessel was not rinsed.
+   * A trace no rule uses stays where it is. It is never mixed in to make a
+   * "not available yet": the lab says nothing about a few drops it knows
+   * nothing about, rather than guessing (CLAUDE.md section 6).
+   * ------------------------------------------------------------------ */
+
+  // containerId -> { kind: 'unrinsed' | 'reagent' | 'water', entries, ml, rinsedWith }
+  const traces = new Map();
+  // Held tubes whose mouth points at the person beside the student (2.6.2).
+  const pointedAtSomeone = new Set();
+
+  const isSolutionId = (id) => {
+    const chemical = engine.getChemical(id);
+    return chemical?.state === 'aqueous' && id !== DISTILLED_WATER_ID;
+  };
+
+  // A chemical's name in the middle of a sentence.
+  const midName = (id) => {
+    const name = chemicalName(id);
+    return name.charAt(0).toLowerCase() + name.slice(1);
+  };
+
+  function namesOf(ids) {
+    const names = [...new Set(ids)].map((id) => midName(id));
+    return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  }
+
+  /** What a pending trace does now that something has gone in. Returns a sentence or ''. */
+  function applyTrace(containerId, container, addedIds) {
+    const trace = traces.get(containerId);
+    if (!trace || addedIds.length === 0) return '';
+    const vessel = container.name.toLowerCase();
+
+    if (trace.kind === 'water') {
+      if (addedIds.includes(DISTILLED_WATER_ID)) {
+        traces.delete(containerId);
+        return '';
+      }
+      const solution = addedIds.find((id) => isSolutionId(id) && container.has(id));
+      if (!solution || typeof container.dilute !== 'function') return '';
+      container.dilute(solution, trace.ml);
+      traces.delete(containerId);
+      // In a beaker or flask a drop of water changes nothing that matters,
+      // and rinsing with water is the right thing to do. In a burette or
+      // measuring cylinder it changes what is measured, so it is said.
+      const measures = ['runOut', 'contents'].includes(instrumentFor(container.snapshot().type)?.scale);
+      return measures
+        ? `The water left from rinsing the ${vessel} with water (about ${trace.ml} mL) dilutes the ${midName(solution)} a little: rinse a ${vessel} with the solution it will hold.`
+        : '';
+    }
+
+    const ids = trace.entries.map((e) => e.id);
+    const mergeAll = () => {
+      for (const { id, amount, unit, mol } of trace.entries) container.add(id, amount, unit, mol);
+      traces.delete(containerId);
+    };
+
+    // The reagent that was there before, or the one rinsed with, going in again.
+    if (ids.every((id) => addedIds.includes(id))) {
+      mergeAll();
+      return '';
+    }
+
+    // Only a real reaction rule that uses the trace brings it in.
+    const present = container.getSpeciesIds();
+    const combined = [...new Set([...present, ...ids])];
+    const look = engine.resolve(combined, {
+      log: false,
+      tempC: container.getTemperatureC(),
+      heating: container.isHeating(),
+      electrified: container.isElectrified(),
+    });
+    const reaction = look?.reaction;
+    const usesTrace = reaction && reaction.noReaction !== true
+      && reaction.reactants.some((id) => ids.includes(id) && !present.includes(id));
+    if (!usesTrace) return '';
+    mergeAll();
+    return trace.kind === 'reagent'
+      ? `The ${vessel} had been rinsed with ${midName(trace.rinsedWith)}, and the trace of it left on the glass reacted with what was added.`
+      : `The ${vessel} had not been rinsed, and the trace of ${namesOf(ids)} left on the glass reacted with what was added.`;
+  }
+
+  /**
+   * emptyVessel(containerId, { rinse }): tips a vessel out (stage 2.6.1).
+   *   rinse null     emptied but not rinsed: a trace of what it held stays
+   *   rinse 'water'  rinsed with distilled water: a little water stays
+   *   rinse <id>     rinsed with that solution: a little of it stays
+   * Whoever owns the bench may then rebuild the vessel; the trace is kept
+   * here by id and waits for what goes in next.
+   */
+  function emptyVessel(containerId, { rinse = null } = {}) {
+    const container = findContainer(containerId, 'emptyVessel');
+    const vessel = container.name.toLowerCase();
+    const ml = traceMlFor(container.snapshot().type);
+    const held = container.getContents();
+    container.empty();
+    traces.delete(containerId);
+
+    let sentence;
+    if (rinse === null) {
+      const entries = traceFor(held, ml);
+      if (entries.length > 0) {
+        traces.set(containerId, { kind: 'unrinsed', entries, ml });
+        sentence = `The ${vessel} was emptied but not rinsed: about ${ml} mL of ${namesOf(entries.map((e) => e.id))} still clings to the glass.`;
+      } else {
+        sentence = `The ${vessel} was emptied.`;
+      }
+    } else if (rinse === 'water' || rinse === DISTILLED_WATER_ID) {
+      traces.set(containerId, { kind: 'water', ml });
+      sentence = `The ${vessel} was emptied and rinsed with distilled water: a few drops of water (about ${ml} mL) are left on the glass.`;
+    } else {
+      const chemical = engine.getChemical(rinse);
+      if (!chemical || !['aqueous', 'liquid'].includes(chemical.state)) {
+        throw new Error(`emptyVessel: '${rinse}' is not a liquid a vessel can be rinsed with`);
+      }
+      traces.set(containerId, { kind: 'reagent', rinsedWith: rinse, ml, entries: [{ id: rinse, amount: ml, unit: 'mL', mol: undefined }] });
+      sentence = `The ${vessel} was emptied and rinsed with ${midName(rinse)}: only a little ${midName(rinse)} is left on the glass.`;
+    }
+    return {
+      action: 'emptyVessel',
+      containerId,
+      rinse,
+      notebookText: sentence,
+      notebookEntry: emitNotebookEntry('emptyVessel', containerId, sentence),
+    };
+  }
+
+  /** The trace waiting in a vessel, or null (for the bench and tests). */
+  const traceIn = (containerId) => traces.get(containerId) || null;
+
+  /** A vessel put away, or the whole bench reset: its trace and where it points go with it. */
+  function forgetVessel(containerId = null) {
+    if (containerId === null) {
+      traces.clear();
+      pointedAtSomeone.clear();
+    } else {
+      traces.delete(containerId);
+      pointedAtSomeone.delete(containerId);
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Technique hazards (stage 2.6.2). Checks that only look: see
+   * technique.js. Each adds one sentence to the notebook, and the hazard
+   * goes back to the bench as `hazard`, as the sealed-vessel one does.
+   * ------------------------------------------------------------------ */
+
+  /** True when a held tube's mouth points at the person beside the student. */
+  const pointsAtSomeone = (containerId) => pointedAtSomeone.has(containerId);
+
+  const unsafeSentence = (hazard) => (hazard ? ` Unsafe: ${hazard.title.charAt(0).toLowerCase()}${hazard.title.slice(1)}.` : '');
+
+  const isClosed = (container) =>
+    typeof container.isStoppered === 'function' && container.isStoppered()
+    && !container.getTubeTo() && !(typeof container.getCondenserTo === 'function' && container.getCondenserTo());
+
+  function heatingHazard(containerId, container) {
+    return hazardForHeating({
+      level: container.getHeatLevel(),
+      type: container.snapshot().type,
+      closed: isClosed(container),
+      pointedAtSomeone: pointedAtSomeone.has(containerId),
+    });
+  }
+
+  /** pointMouth(containerId, towardsSomeone): where a held tube's mouth points. */
+  function pointMouth(containerId, towardsSomeone) {
+    const container = findContainer(containerId, 'pointMouth');
+    if (towardsSomeone) pointedAtSomeone.add(containerId);
+    else pointedAtSomeone.delete(containerId);
+    const hazard = heatingHazard(containerId, container);
+    const sentence = (towardsSomeone
+      ? `The mouth of the ${container.name.toLowerCase()} now points towards the person beside you.`
+      : `The mouth of the ${container.name.toLowerCase()} now points away from everyone.`) + unsafeSentence(hazard);
+    return {
+      action: 'pointMouth',
+      containerId,
+      towardsSomeone,
+      hazard,
+      notebookText: sentence,
+      notebookEntry: emitNotebookEntry('pointMouth', containerId, sentence),
+    };
   }
 
   /**
@@ -189,15 +384,25 @@ export function createActions({
     // container.add() still stores solids in grams; it works out the right
     // unit from the chemical's own state, not from this parameter's name.
     const indicatorBefore = readIndicator(container);
+    const before = container.getContents();
     const addResult = container.add(chemicalId, amountMl);
+    const hazard = hazardForAdding({
+      addedIds: [chemicalId],
+      before,
+      addedGrams: addResult.unit === 'g' ? { [chemicalId]: addResult.added } : {},
+      spilled: addResult.spilled,
+    });
 
     let sentence = `Added ${addResult.added} ${addResult.unit} of ${chemicalName(chemicalId)} to ${container.name}.`;
     if (addResult.overflowed) {
       sentence += ` ${addResult.spilled} ${addResult.unit} overflowed the vessel.`;
     }
 
+    const traceSentence = applyTrace(containerId, container, [chemicalId]);
     const engineResult = checkForReaction(container, indicatorBefore);
     sentence += ` ${engineResult.message}`;
+    if (traceSentence) sentence += ` ${traceSentence}`;
+    sentence += unsafeSentence(hazard);
 
     return {
       action: 'addChemical',
@@ -206,6 +411,7 @@ export function createActions({
       amountMl,
       ...addResult,
       engineResult,
+      hazard,
       notebookText: sentence,
       notebookEntry: emitNotebookEntry('addChemical', containerId, sentence),
     };
@@ -278,7 +484,12 @@ export function createActions({
 
     const indicatorBefore = readIndicator(to);
     const titrant = runOutTitrant(from);
+    const before = to.getContents();
+    const pouredIds = from.getContents().filter((c) => c.unit === 'mL' && c.amount > 0).map((c) => c.id);
     const pourResult = from.pourInto(to, amountMl);
+    const hazard = pourResult.poured > 0
+      ? hazardForAdding({ addedIds: pouredIds, before, spilled: pourResult.spilled })
+      : null;
     if (titrant && pourResult.poured > 0) lastRunInto.set(fromId, { toId, titrant });
 
     let sentence =
@@ -292,8 +503,11 @@ export function createActions({
     // Only the vessel that just received something new can have a fresh
     // reaction start. The source vessel lost volume, not a different mixture -
     // whatever was or was not reacting in it is unchanged.
+    const traceSentence = pourResult.poured > 0 ? applyTrace(toId, to, pouredIds) : '';
     const engineResult = checkForReaction(to, indicatorBefore);
     sentence += ` ${engineResult.message}`;
+    if (traceSentence) sentence += ` ${traceSentence}`;
+    sentence += unsafeSentence(hazard);
 
     return {
       action: 'pour',
@@ -302,6 +516,7 @@ export function createActions({
       amountMl,
       ...pourResult,
       engineResult,
+      hazard,
       notebookText: sentence,
       notebookEntry: emitNotebookEntry('pour', toId, sentence),
     };
@@ -353,7 +568,8 @@ export function createActions({
     // satisfy) a rule that requires heat, so the contents need rechecking -
     // see CLAUDE.md section 7, "conditions gate reactions".
     const engineResult = checkForReaction(container, indicatorBefore);
-    const fullSentence = `${sentence} ${engineResult.message}`;
+    const hazard = heatingHazard(containerId, container);
+    const fullSentence = `${sentence} ${engineResult.message}${unsafeSentence(hazard)}`;
 
     return {
       action: 'setHeat',
@@ -361,6 +577,7 @@ export function createActions({
       level,
       heating: container.isHeating(),
       engineResult,
+      hazard,
       notebookText: fullSentence,
       notebookEntry: emitNotebookEntry('setHeat', containerId, fullSentence),
     };
@@ -553,13 +770,15 @@ export function createActions({
     if (typeof on !== 'boolean') throw new TypeError(`fitStopper() needs true or false, got ${on}`);
     container.setMouth({ stopper: on });
     forgetMouth(containerId);
-    const sentence = on
+    const hazard = on ? heatingHazard(containerId, container) : null;
+    const sentence = (on
       ? `A stopper was put in the ${container.name}.`
-      : `The ${container.name} was opened: nothing closes its mouth now.`;
+      : `The ${container.name} was opened: nothing closes its mouth now.`) + unsafeSentence(hazard);
     return {
       action: 'fitStopper',
       containerId,
       on,
+      hazard,
       notebookText: sentence,
       notebookEntry: emitNotebookEntry('fitStopper', containerId, sentence),
     };
@@ -920,10 +1139,41 @@ export function createActions({
     };
   }
 
+  /*
+   * What this file remembers between actions, as plain data, and putting
+   * it back (stage 2.6.4: Free Lab's undo). Without it an undone pour
+   * would leave a burette believing it had run into the flask, or a gas
+   * believing it had already started to flow.
+   */
+  const memories = {
+    traces, pointedAtSomeone, lastRunInto, flowing, lastOutcomeByReceiver,
+    warnedSealed, crystalsSaid, boilingSaid, unknownBoilSaid,
+  };
+
+  function saveState() {
+    const saved = {};
+    for (const [name, memory] of Object.entries(memories)) {
+      saved[name] = structuredClone(memory instanceof Map ? [...memory.entries()] : [...memory]);
+    }
+    return saved;
+  }
+
+  function loadState(saved) {
+    for (const [name, memory] of Object.entries(memories)) {
+      memory.clear();
+      for (const item of structuredClone(saved[name] || [])) {
+        if (memory instanceof Map) memory.set(item[0], item[1]);
+        else memory.add(item);
+      }
+    }
+  }
+
   return {
+    saveState, loadState,
     addChemical, pour, setHeat, setPower, warmTo, stir, dipTool,
     fitStopper, fitDeliveryTube, passGas, setCollection,
     fitCondenser, boil, filter, runOff, readScale,
+    emptyVessel, traceIn, forgetVessel, pointMouth, pointsAtSomeone,
   };
 }
 

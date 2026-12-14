@@ -114,12 +114,16 @@ const BUILD = `
 /** One trial in the tube and one in the flask, repeated while the frames are timed. */
 const KEEP_BUSY = `
   __cap.select('boiling_tube_1'); await __cap.wait(60);
-  __cap.press('empty and rinse'); await __cap.wait(60);
+  // Rinsed with water, so each trial starts in clean glass (stage 2.6).
+  __cap.press('empty it and rinse'); await __cap.wait(60);
+  [...document.querySelectorAll('.bench-controls button')].find((b) => b.textContent.trim() === 'Rinse').click(); await __cap.wait(60);
   await __cap.dispense('boiling_tube_1', 'mg_metal'); await __cap.wait(60);
   __cap.drop('boiling_tube_1', 'hcl_1m'); await __cap.wait(150);
   __cap.dismissHazard();
   __cap.select('flask_1'); await __cap.wait(60);
-  __cap.press('empty and rinse'); await __cap.wait(60);
+  // Rinsed with water, so each trial starts in clean glass (stage 2.6).
+  __cap.press('empty it and rinse'); await __cap.wait(60);
+  [...document.querySelectorAll('.bench-controls button')].find((b) => b.textContent.trim() === 'Rinse').click(); await __cap.wait(60);
   __cap.drop('flask_1', 'pbno3_0_1m'); await __cap.wait(150);
   __cap.drop('flask_1', 'ki_0_1m'); await __cap.wait(150);
   __cap.dismissHazard();

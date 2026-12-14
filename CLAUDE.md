@@ -89,6 +89,8 @@ chemlab/
 │   │   ├── gas-transfer.js   ← where a gas goes from a vessel's mouth: air, a delivery tube, or nowhere (2.3)
 │   │   ├── separation.js     ← filtering, boiling off, crystals from a solubility curve, distilling, layers (2.4)
 │   │   ├── precision.js      ← what each instrument is read to, and checking a reading a student typed (2.5)
+│   │   ├── contamination.js  ← the trace an unrinsed vessel keeps (2.6)
+│   │   ├── technique.js      ← technique hazards: checks that only look at how something was done (2.6)
 │   │   ├── container.js      ← vessel state (contents, volume, temp, pH)
 │   │   ├── actions.js        ← add / pour / heat / stir / dip
 │   │   ├── tools.js          ← pH paper, thermometer, litmus, conductivity
@@ -98,6 +100,9 @@ chemlab/
 │   │   ├── chemicals.json
 │   │   ├── reactions.json
 │   │   ├── equipment.json    ← each measuring instrument's division and what it is read to, sourced (2.5)
+│   │   ├── technique-hazards.json ← dangers from how something was done, with the right method, sourced (2.6)
+│   │   ├── safety-check.json ← goggles, coat, hair: what each protects against, sourced (2.6)
+│   │   ├── contamination.json ← how much clings to each vessel unrinsed: estimates (2.6)
 │   │   ├── experiments.json
 │   │   ├── flame-tests.json  ← flame colour per element, read by tools.js
 │   │   ├── ghs-hazards.json  ← GHS pictogram(s) for every hazard word; read by the validator
@@ -136,7 +141,8 @@ chemlab/
 │   │   ├── notebook-storage.js ← the page's side of the save/load/report bridge
 │   │   ├── notebook-export.js  ← the notebook as plain text for Export
 │   │   ├── problem-report.js   ← builds a "This looks wrong" report
-│   │   └── keep-focus.js       ← keyboard focus that survives a part of the screen being redrawn
+│   │   ├── keep-focus.js       ← keyboard focus that survives a part of the screen being redrawn
+│   │   └── safety-check.js     ← the check before Free Lab, and the hazard alert's line about kit (2.6)
 │   ├── styles/
 │   └── assets/               ← bundled fonts, icons, sounds; room/ holds the drawn wall and bench textures
 ├── scripts/
@@ -497,6 +503,29 @@ marked in 0.1 mL and read to 0.05 mL. Owner approved 2026-12-14, `docs/STAGE_2_5
   made from it, shows only a rough volume ("about 50 mL") and no amounts. No notebook sentence
   states an amount from a reaction that used up the unknown or left it over.
 
+### Mistakes and lab safety — technique hazards and traces (stage 2.6)
+
+Owner approved 2026-12-14, `docs/STAGE_2_6_DESIGN.md`:
+
+- **Technique hazards** (`technique-hazards.json`) are about *how* something was done, not
+  *what* was mixed:
+  - water added to concentrated acid;
+  - heating a closed vessel;
+  - liquid run over the brim;
+  - a heated tube pointed at someone;
+  - too big a piece of sodium or potassium in water.
+
+  Each has a warning, the right method, `protectedBy` and sources (`covers` set to `hazard`). A
+  check only looks; the chemistry stays exactly what reactions.json says.
+- **An emptied, unrinsed vessel keeps a trace** (`contamination.json`, estimates). The trace
+  joins the vessel only when a real reaction rule uses it, and never makes a "not available
+  yet". A water rinse dilutes the next solution, and the notebook says so for a burette or
+  cylinder. Rinsing with the reagent leaves only that reagent.
+- **The safety check** (`safety-check.json`): goggles, coat and hair, with what each protects
+  against. `protectsAgainst` maps every hazard `type` to the kit that protects against it, or
+  to a note when none does. The validator fails a hazard type with no entry.
+- **Undo is in Free Lab only.** Guided mode, and so stage 2.9's exam, cannot take a step back.
+
 ### Electrolysis (variant)
 
 `conditions.requiresElectricity` gates a rule on the power supply being
@@ -774,7 +803,7 @@ owner has confirmed it. Each phase must leave the app in a working state.
 >
 > Each is a one-time capability addition. Content written after each one is
 > pure JSON again.
-| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); stage 2.4 (owner approved 2026-12-14) added separations that only move substances (`separation.js`); stage 2.5 (owner approved 2026-12-14) added instrument precision and checked readings (`precision.js`), with no random variation; see §5 |
+| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); stage 2.4 (owner approved 2026-12-14) added separations that only move substances (`separation.js`); stage 2.5 (owner approved 2026-12-14) added instrument precision and checked readings (`precision.js`), with no random variation; stage 2.6 (owner approved 2026-12-14) added traces in unrinsed glassware (`contamination.js`) and technique hazards (`technique.js`); see §5 |
 | **10** | Packaging, installer polish, testing on target hardware | Installs and runs on a real 8 GB / i5 5th gen lab PC |
 
 ---

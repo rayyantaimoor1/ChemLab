@@ -105,6 +105,23 @@ try {
   const reagents = await evaluate("document.querySelectorAll('.reagent-bottle').length");
   check(reagents === SHELF_COUNT, `the shelf holds ${reagents} of the ${SHELF_COUNT} reagents it should`);
 
+  // 2b. The safety check (stage 2.6.3): shown on a fresh PC, and Begin
+  // works only once every item is ticked.
+  const safety = await evaluate(`(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const host = document.getElementById('safety-check');
+    if (!host || host.hidden) return 'not shown';
+    const begin = host.querySelector('.safety-check__begin');
+    const lockedAtFirst = begin.disabled;
+    for (const box of host.querySelectorAll('input[type=checkbox]')) { box.click(); }
+    await wait(100);
+    const ready = !begin.disabled;
+    begin.click();
+    await wait(300);
+    return lockedAtFirst && ready && host.hidden ? 'ok' : 'locked ' + lockedAtFirst + ', ready ' + ready + ', closed ' + host.hidden;
+  })()`);
+  check(safety === 'ok', `the safety check opened on a fresh PC, and Begin worked only once all three were ticked (${safety})`);
+
   // 3. A reaction, end to end, as a student does it.
   const notebook = await evaluate(`(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));

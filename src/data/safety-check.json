@@ -1,0 +1,73 @@
+{
+  "items": [
+    {
+      "id": "goggles",
+      "label": "Safety goggles on",
+      "short": "your goggles",
+      "protects": "your eyes from splashes, and from spitting liquid when something is heated",
+      "sources": [
+        {
+          "ref": "Carolina Biological Supply — Lab safety dos and don'ts for students",
+          "url": "https://knowledge.carolina.com/professional-growth/safety/lab-safety-dos-and-donts-for-students/",
+          "checked": "2026-12-14",
+          "covers": ["safety"]
+        },
+        {
+          "ref": "United Federation of Teachers — Lab safety rules for students",
+          "url": "https://uft.org/chapters/doe-chapters/lab-specialists/you-should-know/lab-safety-rules-students",
+          "checked": "2026-12-14",
+          "covers": ["safety"]
+        }
+      ]
+    },
+    {
+      "id": "coat",
+      "label": "Lab coat on and buttoned",
+      "short": "your lab coat",
+      "protects": "your skin and clothes from splashes and spills",
+      "sources": [
+        {
+          "ref": "Carolina Biological Supply — Lab safety dos and don'ts for students",
+          "url": "https://knowledge.carolina.com/professional-growth/safety/lab-safety-dos-and-donts-for-students/",
+          "checked": "2026-12-14",
+          "covers": ["safety"]
+        }
+      ]
+    },
+    {
+      "id": "hair",
+      "label": "Long hair tied back",
+      "short": "tying your hair back",
+      "protects": "your hair from catching fire in a flame",
+      "sources": [
+        {
+          "ref": "United Federation of Teachers — Lab safety rules for students",
+          "url": "https://uft.org/chapters/doe-chapters/lab-specialists/you-should-know/lab-safety-rules-students",
+          "checked": "2026-12-14",
+          "covers": ["safety"]
+        }
+      ]
+    }
+  ],
+  "protectsAgainst": {
+    "corrosive": { "items": ["goggles", "coat"] },
+    "corrosive_mist": { "items": ["goggles", "coat"] },
+    "molten_metal": { "items": ["goggles", "coat"] },
+    "oxidiser": { "items": ["goggles", "coat"] },
+    "violent_reaction": { "items": ["goggles", "coat"] },
+    "explosive": { "items": ["goggles", "coat", "hair"] },
+    "explosive_mixture": { "items": ["goggles", "coat", "hair"] },
+    "unstable": { "items": ["goggles", "coat"] },
+    "flammable": { "items": ["goggles", "hair"] },
+    "flammable_gas": { "items": ["goggles", "hair"] },
+    "pressure": { "items": ["goggles", "coat"] },
+    "stains_skin": { "items": ["coat"] },
+    "toxic_heavy_metal": { "items": ["coat"] },
+    "carcinogen": { "items": ["coat"] },
+    "toxic_gas": { "items": [], "note": "None of your kit protects you from a gas you breathe in: that needs a fume hood." },
+    "toxic": { "items": [], "note": "None of your kit protects you from a gas you breathe in: that needs a fume hood." },
+    "corrosive_gas": { "items": [], "note": "None of your kit protects you from a gas you breathe in: that needs a fume hood." },
+    "corrosive_fumes": { "items": [], "note": "None of your kit protects you from fumes you breathe in: that needs a fume hood." },
+    "blinding_light": { "items": [], "note": "Goggles for splashes do not protect you from this light. Do not look straight at it." }
+  }
+}
