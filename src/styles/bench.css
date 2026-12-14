@@ -2631,6 +2631,42 @@ html.reduce-motion .vessel__fuming > span {
 .reading-lens .reading-lens__pointer {
   fill: #C2483A;
 }
+/* Typing the reading (stage 2.5): full-size targets, as every control. */
+.close-look__entry {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 6px;
+  margin-top: 6px;
+}
+.close-look__entry[hidden] {
+  display: none;
+}
+.close-look__entry-label {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: #D8D5CC;
+}
+.close-look__input {
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 8px;
+  font-family: var(--font-mono, monospace);
+  font-size: 14px;
+  color: #1E2629;
+  background: #F6F4EE;
+  border: 1px solid rgba(237, 234, 227, 0.6);
+  border-radius: 3px;
+}
+.close-look__record {
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #1E2629;
+  background: #E8952B;
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
 .close-look__value {
   margin: 5px 0 2px;
   font-size: 12px;
@@ -4977,4 +5013,19 @@ html.reduce-motion .vessel__dip--damp_litmus {
 html.reduce-motion .bench-plumbing .condenser__drop,
 html.reduce-motion .bench-plumbing .dish-crystal {
   animation: none;
+}
+
+/* Near a titration's end point, the patch where a drop lands (stage
+   2.5.1): a lens of the indicator's colour at the titrant's pH, faded by
+   opacity alone. Its colour and how long it lingers come from
+   src/ui/endpoint-flash.js. */
+.endpoint-flash {
+  position: absolute;
+  height: 9px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+html.reduce-motion .endpoint-flash {
+  display: none;
 }

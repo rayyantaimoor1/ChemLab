@@ -50,6 +50,7 @@
  */
 
 import { engine as defaultEngine, OUTCOME } from './engine.js';
+import { instrumentFor, scaleReading, checkRecorded, readingSentence, endPointState } from './precision.js';
 import { indicatorReading, describeIndicatorChange } from './indicators.js';
 import { MOUTH, SEALED_VESSEL_HAZARD, portionMol, mouthOf, gasWords } from './gas-transfer.js';
 import {
@@ -214,12 +215,71 @@ export function createActions({
    * pour(fromId, toId, amountMl)
    * ------------------------------------------------------------------ */
 
+  /* ------------------------------------------------------------------ *
+   * readScale(containerId, text, { eye, seen })   stage 2.5
+   *
+   * The student has read a burette or measuring cylinder and typed what
+   * they saw. Checked against the true reading and the instrument's
+   * curated precision; reading changes nothing in the vessel (section 7).
+   * `seen` is what the close look's scale showed from where the eye was,
+   * so a misreading can be put down to parallax when that is what it is.
+   * ------------------------------------------------------------------ */
+
+  // A burette that has run into a vessel since it was last read: what ran
+  // out and where it went, so a reading can say where the titration stands.
+  const lastRunInto = new Map();
+
+  /** The one solution in a run-out vessel (a burette), with its molarity. */
+  function runOutTitrant(container) {
+    const snapshot = container.snapshot();
+    if (instrumentFor(snapshot.type)?.scale !== 'runOut') return null;
+    const solutions = snapshot.contents.filter((c) => c.unit === 'mL' && typeof c.mol === 'number' && c.amount > 0);
+    if (solutions.length !== 1) return null;
+    return { id: solutions[0].id, molarity: solutions[0].mol / (solutions[0].amount / 1000) };
+  }
+
+  function readScale(containerId, text, { eye = 'level', seen = null } = {}) {
+    const container = findContainer(containerId, 'readScale');
+    const snapshot = container.snapshot();
+    const instrument = instrumentFor(snapshot.type);
+    if (!instrument || instrument.scale === 'colour') {
+      const sentence = `The ${container.name} has no scale to read: it is not a measuring instrument.`;
+      return { action: 'readScale', containerId, reading: null, notebookText: sentence, notebookEntry: emitNotebookEntry('readScale', containerId, sentence) };
+    }
+    const trueValue = scaleReading(instrument, snapshot.capacityMl, snapshot.volumeMl);
+    const reading = checkRecorded(text, instrument, trueValue);
+    const sentence = readingSentence(reading, instrument, { vesselName: container.name, eye, seen });
+
+    // Where the titration stands - kept for the guided runner, never
+    // written here (it would give the true titre away).
+    let endPoint = null;
+    const run = lastRunInto.get(containerId);
+    if (run) {
+      lastRunInto.delete(containerId);
+      const flask = getContainer(run.toId);
+      if (flask && flask.snapshot().speciesIds.some((id) => engine.getChemical(id)?.indicator)) {
+        endPoint = endPointState(run.titrant, flask.snapshot().contents, engine.getChemical);
+      }
+    }
+    return {
+      action: 'readScale',
+      containerId,
+      eye,
+      reading: { ...reading, unit: instrument.unit, readTo: instrument.readTo },
+      endPoint,
+      notebookText: sentence,
+      notebookEntry: emitNotebookEntry('readScale', containerId, sentence),
+    };
+  }
+
   function pour(fromId, toId, amountMl) {
     const from = findContainer(fromId, 'pour');
     const to = findContainer(toId, 'pour');
 
     const indicatorBefore = readIndicator(to);
+    const titrant = runOutTitrant(from);
     const pourResult = from.pourInto(to, amountMl);
+    if (titrant && pourResult.poured > 0) lastRunInto.set(fromId, { toId, titrant });
 
     let sentence =
       pourResult.poured > 0
@@ -863,7 +923,7 @@ export function createActions({
   return {
     addChemical, pour, setHeat, setPower, warmTo, stir, dipTool,
     fitStopper, fitDeliveryTube, passGas, setCollection,
-    fitCondenser, boil, filter, runOff,
+    fitCondenser, boil, filter, runOff, readScale,
   };
 }
 

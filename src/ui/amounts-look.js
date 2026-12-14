@@ -17,19 +17,30 @@
  * reason.
  */
 
-import { roundForReading, amountWords, amountIsHidden } from '../core/amounts-notebook.js';
+import { roundForReading, amountWords, amountIsHidden, involvesHiddenAmount } from '../core/amounts-notebook.js';
 
 /**
  * One row per substance: [name, "8.5 mL · 8.5 mmol"].
  * A substance whose moles are not known (a "dilute" solution, a gas from a
  * cylinder) shows its amount only - the panel never guesses a number.
  *
+ * A vessel that holds a titration's unknown, or what was made from it,
+ * states no amount at all (`hideAll`, stage 2.5): the salt's mmol is the
+ * unknown's, and the volumes tell the titre - the answer the student is
+ * working out from the burette.
+ *
  * @param {object[]} contents  [{ chemicalId, amount, unit, mol }]
  * @param {Function} getChemical
+ * @param {{ hideAll?: boolean }} [options]
  */
-export function amountRows(contents, getChemical) {
+export function amountRows(contents, getChemical, { hideAll = false } = {}) {
   return contents.map(({ chemicalId, amount, unit, mol }) => {
     const chemical = getChemical(chemicalId);
+    if (hideAll) {
+      return [chemical?.name || chemicalId, amountIsHidden(chemical)
+        ? 'mmol unknown - find it by titration'
+        : 'not shown - it would give the titration away'];
+    }
     const parts = [];
     if (typeof amount === 'number' && amount > 0 && unit) parts.push(`${roundForReading(amount)} ${unit}`);
     // A titration's unknown: its moles are the answer (stage 2.2.5).
@@ -53,9 +64,11 @@ export function limitingText(summary, getChemical) {
   const used = summary.usedUp.map(nameOf).join(', ');
   const ranOut = summary.usedUp.length === 1 ? `${used} ran out first (the limiting reagent)` : `${used} were used up`;
   if (summary.leftOver.length === 0) return `${ranOut}.`;
+  // Against a hidden unknown no amount is stated, as in the notebook.
+  const hidden = involvesHiddenAmount(summary, getChemical);
   const left = summary.leftOver
     .map(({ id, mol }) => {
-      const words = amountWords(getChemical(id), mol);
+      const words = hidden ? null : amountWords(getChemical(id), mol);
       return words ? `${nameOf(id)} (${words})` : nameOf(id);
     })
     .join(', ');

@@ -564,6 +564,23 @@ the same habits.
 ✅ **Check:** a titration done carefully matches the reference; one done carelessly (fast flow to
 the end, reading the top of the meniscus) is marked as a near-miss with the reason given.
 
+> **Done (2026-12-14).** The owner chose no random variation (`docs/STAGE_2_5_DESIGN.md`).
+> - **2.5.1:** the burette has a three-position tap (closed, slow, fast) plus a single drop. Each
+>   drop near the end point flashes the indicator's curated colour at the titrant's pH, and the
+>   flash lingers longer the nearer the end point is (`src/ui/endpoint-flash.js`).
+> - **2.5.2:** `equipment.json` gives sourced precision for the burette (0.05 mL), measuring
+>   cylinder (0.5 mL), thermometer (1 °C, per its sourced ±1 °C accuracy) and pH paper (whole
+>   units). `src/core/precision.js` reads it, and the thermometer and pH paper report to it.
+> - **2.5.3:** the close look has "Your reading (mL)" and "Record reading", and the true reading
+>   is shown only after the student records theirs. A burette or cylinder no longer shows its
+>   volume on its label.
+> - **2.5.4:** a reading is checked against the scale and the instrument's precision, so "10.1"
+>   on a burette is too coarse. Parallax is named when it explains a misreading.
+> - **The titration** takes a checked start and final reading for each run.
+> - **The check:** in `tests/titration.test.js`, a careful run is within 2% with nothing to
+>   improve. A careless run (1.5 mL at a time to the end, read from above, one decimal place) is
+>   "a near-miss" that names all three faults.
+
 ---
 
 ## Stage 2.6 — Mistakes and lab safety
@@ -748,7 +765,8 @@ Fill this in as each decision is made, then copy it into `CLAUDE.md` §8.
 | 2.2 | How pH after partial neutralisation is found | | |
 | 2.3 | Gases can leave a vessel and travel | | |
 | 2.4 | "Separate" action family | Yes (owner) | 2026-12-14 |
-| 2.5 | Seeded variation in instrument readings | | |
+| 2.5 | Seeded variation in instrument readings: none; any error comes from technique (`docs/STAGE_2_5_DESIGN.md`) | No (owner) | 2026-12-14 |
+| 2.5 | The student reads the meniscus and types it; the titration's titres become checked burette readings | Yes (owner) | 2026-12-14 |
 | 2.6 | Technique hazards | | |
 | 2.7 | Sound in the app: yes, synthesised with Web Audio rather than bundled files, off by default (decided with BUILD_UI.md UI.9) | Yes (owner) | 2026-11-21 |
 

@@ -23,6 +23,8 @@
  * No DOM here, so tests/meniscus.test.js can check it.
  */
 
+import { instrumentFor } from '../core/precision.js';
+
 /** How far above or below eye level "above" and "below" are, in degrees. */
 export const EYE_ANGLE_DEG = 6;
 
@@ -30,9 +32,17 @@ export const EYE_ANGLE_DEG = 6;
  * Each instrument's finest division and what it is read to. runOut: the
  * scale says how much has been run out (a burette), not how much is in.
  */
+// The burette and the measuring cylinder are measuring instruments: their
+// precision is curated with sources in equipment.json (stage 2.5.2). The
+// beakers and flasks below carry rough marks only, and say so.
+const curated = (id) => {
+  const instrument = instrumentFor(id);
+  return { division: instrument.division, readTo: instrument.readTo, runOut: instrument.scale === 'runOut', approximate: false };
+};
+
 export const INSTRUMENTS = {
-  burette: { division: 0.1, readTo: 0.05, runOut: true, approximate: false },
-  cylinder: { division: 1, readTo: 0.5, runOut: false, approximate: false },
+  burette: curated('burette'),
+  cylinder: curated('cylinder'),
   beaker: { division: 10, readTo: 5, runOut: false, approximate: true },
   beaker_small: { division: 5, readTo: 2.5, runOut: false, approximate: true },
   flask: { division: 25, readTo: 12.5, runOut: false, approximate: true },

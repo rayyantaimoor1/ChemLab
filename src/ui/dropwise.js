@@ -15,8 +15,8 @@
  * No DOM here, so tests/dropwise.test.js can check it.
  */
 
-/** One drop, in mL. */
-export const DROP_ML = 0.05;
+/** One drop, in mL - the same figure the engine counts drops with. */
+export { DROP_ML } from '../core/precision.js';
 
 /** Vessels the student swirls instead of stirring with a rod. */
 export const SWIRLED_TYPES = new Set(['flask', 'flask_small']);

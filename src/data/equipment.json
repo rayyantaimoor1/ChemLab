@@ -1,1 +1,78 @@
-[]
+[
+  {
+    "id": "burette",
+    "name": "Burette (50 mL)",
+    "unit": "mL",
+    "division": 0.1,
+    "readTo": 0.05,
+    "scale": "runOut",
+    "note": "Marked every 0.1 mL from 0 at the top, so it shows how much has run out. Read at eye level with the bottom of the meniscus, to the nearest 0.05 mL: 22.05, 23.00.",
+    "sources": [
+      { "ref": "Labster Theory — How to read the burette",
+        "url": "https://theory.labster.com/read-burette/",
+        "checked": "2026-12-14",
+        "covers": ["precision"] },
+      { "ref": "Middlebury College, Chem 103 lab — Using a buret (0.1 mL graduations read to ±0.05 mL; eye level to avoid parallax)",
+        "url": "https://sites.middlebury.edu/chem103lab/?p=45",
+        "checked": "2026-12-14",
+        "covers": ["precision"] },
+      { "ref": "Wikipedia — Burette (observed at eye level, straight to the bottom of the meniscus)",
+        "url": "https://en.wikipedia.org/wiki/Burette",
+        "checked": "2026-12-14",
+        "covers": ["precision"] }
+    ]
+  },
+  {
+    "id": "cylinder",
+    "name": "Measuring cylinder (100 mL)",
+    "unit": "mL",
+    "division": 1,
+    "readTo": 0.5,
+    "scale": "contents",
+    "note": "A 100 mL cylinder is marked every 1 mL and read to half a division, 0.5 mL, at eye level with the bottom of the meniscus.",
+    "sources": [
+      { "ref": "Wikipedia — Graduated cylinder (100 mL cylinders have 1 mL divisions; read at eye level, at the bottom of the meniscus)",
+        "url": "https://en.wikipedia.org/wiki/Graduated_cylinder",
+        "checked": "2026-12-14",
+        "covers": ["precision"] },
+      { "ref": "Wikipedia — Significant figures (the implied uncertainty is ± half the minimum scale)",
+        "url": "https://en.wikipedia.org/wiki/Significant_figures",
+        "checked": "2026-12-14",
+        "covers": ["precision"] }
+    ]
+  },
+  {
+    "id": "thermometer",
+    "name": "Thermometer (−10 to 110 °C)",
+    "unit": "°C",
+    "division": 1,
+    "readTo": 1,
+    "scale": "contents",
+    "note": "A school glass thermometer is accurate to about ±1 °C, so a reading closer than the nearest degree means nothing.",
+    "sources": [
+      { "ref": "Brannan Thermometers — School boiling water experiments (educational thermometers typically accurate to ±1.0 °C or 1.5 °C)",
+        "url": "https://www.brannan.co.uk/knowledge_base/school-boiling-water-experiments/",
+        "checked": "2026-12-14",
+        "covers": ["precision"] }
+    ]
+  },
+  {
+    "id": "ph_paper",
+    "name": "Universal indicator paper",
+    "unit": "pH",
+    "division": 1,
+    "readTo": 1,
+    "scale": "colour",
+    "note": "The paper is matched against a chart with one colour for each whole pH, so it reads to the nearest whole unit.",
+    "sources": [
+      { "ref": "Wikipedia — Universal indicator (test strips with distinct colours for each pH from 1 to 14; colour matching charts)",
+        "url": "https://en.wikipedia.org/wiki/Universal_indicator",
+        "checked": "2026-12-14",
+        "covers": ["precision"] },
+      { "ref": "Wikipedia — pH indicator (used when only rough knowledge of pH is needed)",
+        "url": "https://en.wikipedia.org/wiki/PH_indicator",
+        "checked": "2026-12-14",
+        "covers": ["precision"] }
+    ]
+  }
+]

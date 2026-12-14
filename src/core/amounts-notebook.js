@@ -89,6 +89,19 @@ export function amountIsHidden(chemical) {
 }
 
 /**
+ * True when a reaction's amounts would give a hidden unknown away: it used
+ * up the unknown, or left it over. Whatever reacted with the unknown was
+ * measured against it - the acid left over after running past a
+ * titration's end point tells the true titre - so none of the amounts
+ * from such a reaction is stated (stage 2.5, owner approved 2026-12-14).
+ */
+export function involvesHiddenAmount(summary, getChemical) {
+  if (!summary) return false;
+  const ids = [...(summary.usedUp || []), ...(summary.leftOver || []).map(({ id }) => id)];
+  return ids.some((id) => amountIsHidden(getChemical(id)));
+}
+
+/**
  * "0.5 g", "8.5 mmol" - grams for a solid, mL for a pure liquid, else
  * mmol; null for a reagent whose amount is hidden.
  */
@@ -114,6 +127,9 @@ export function amountWords(chemical, mol) {
 export function describeAmounts(summary, getChemical) {
   if (!summary || summary.leftOver.length === 0 || summary.usedUp.length === 0) return '';
   const nameOf = (id) => midSentence(getChemical(id)?.name || id);
+  // Against a hidden unknown, no amount is stated for anything.
+  const hidden = involvesHiddenAmount(summary, getChemical);
+  const wordsFor = (id, mol) => (hidden ? null : amountWords(getChemical(id), mol));
 
   const used = summary.usedUp.map(nameOf);
   const usedPart = used.length === 1
@@ -123,13 +139,13 @@ export function describeAmounts(summary, getChemical) {
   let leftPart;
   if (summary.leftOver.length === 1) {
     const { id, mol } = summary.leftOver[0];
-    const words = amountWords(getChemical(id), mol);
+    const words = wordsFor(id, mol);
     leftPart = words
       ? `${nameOf(id)} was in excess, and ${words} of it is left`
       : `${nameOf(id)} was in excess, and some of it is left`;
   } else {
     leftPart = `left over in excess: ${list(summary.leftOver.map(({ id, mol }) => {
-      const words = amountWords(getChemical(id), mol);
+      const words = wordsFor(id, mol);
       return words ? `${words} of ${nameOf(id)}` : `some ${nameOf(id)}`;
     }))}`;
   }

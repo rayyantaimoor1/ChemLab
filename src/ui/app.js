@@ -19,6 +19,7 @@
  * here - see UI.md section 1's "test of the boundary".
  */
 
+import { amountIsHidden } from '../core/amounts-notebook.js';
 import { engine, ROOM_TEMPERATURE_C, OUTCOME } from '../core/engine.js';
 import { createContainer } from '../core/container.js';
 import { createActions } from '../core/actions.js';
@@ -812,6 +813,7 @@ function removeVessel(containerId) {
   if (index === -1) return;
   const name = containers[index].name;
   containers.splice(index, 1);
+  madeFromUnknown.delete(containerId);
   containersById.delete(containerId);
   positionByContainer.delete(containerId);
   leaveFurniture(containerId);
@@ -857,6 +859,7 @@ function emptyVessel(containerId) {
   lastAnimatedReactionByContainer.delete(containerId);
   lastElectrolysisByContainer.delete(containerId);
   lastAmountsByContainer.delete(containerId);
+  madeFromUnknown.delete(containerId);
   // A rinsed vessel's old reading no longer describes what is in it, and
   // a fresh container is not electrified, so its power note goes too.
   stripByContainer.delete(containerId);
@@ -1205,7 +1208,9 @@ function notify() {
 // with nothing for a step to validate.
 const GUIDED_ACTION_NAMES = new Set(['addChemical', 'pour', 'setHeat', 'setPower', 'stir', 'dipTool', 'recordObservation', 'enterResult',
   // Separations (stage 2.4).
-  'filter', 'fitCondenser', 'runOff']);
+  'filter', 'fitCondenser', 'runOff',
+  // A reading typed in the close look (stage 2.5).
+  'readScale']);
 
 /**
  * Rebuilds the { action, ... } shape experiments.js expects, straight from
@@ -1213,7 +1218,7 @@ const GUIDED_ACTION_NAMES = new Set(['addChemical', 'pour', 'setHeat', 'setPower
  * because UI.md section 1 fixes each of these signatures exactly - the
  * argument order here is that contract, not a guess.
  */
-function guidedPayload(actionName, args) {
+function guidedPayload(actionName, args, result = null) {
   switch (actionName) {
     case 'addChemical':
       return { action: 'addChemical', containerId: args[0], chemicalId: args[1], amountMl: args[2] };
@@ -1240,6 +1245,10 @@ function guidedPayload(actionName, args) {
       return { action: 'fitCondenser', containerId: args[0], toId: args[1] };
     case 'runOff':
       return { action: 'runOff', containerId: args[0], toId: args[1], amountMl: args[2] };
+    // A reading the student typed (stage 2.5): the runner needs how it
+    // compared and where the titration stood, which only the result has.
+    case 'readScale':
+      return { action: 'enterReading', containerId: args[0], reading: result?.reading ?? null, endPoint: result?.endPoint ?? null, eye: args[2]?.eye ?? 'level' };
     default:
       return null;
   }
@@ -1249,7 +1258,7 @@ function guidedPayload(actionName, args) {
 // comparison into the notebook directly (everything automatic already goes
 // through writeToNotebook). Matched by trace name because two of them have
 // no guided-mode action name.
-const STUDENT_NOTEBOOK_WRITES = new Set(['recordObservation', 'revealReference', 'recordEstimate']);
+const STUDENT_NOTEBOOK_WRITES = new Set(['recordObservation', 'revealReference', 'recordEstimate', 'readScale']);
 
 // The unknown-combinations log (CLAUDE.md §6.3) records what students try to
 // put TOGETHER, so only the two actions that bring chemicals together feed
@@ -1296,6 +1305,7 @@ function wrap(fn, actionName = null, traceName = actionName) {
       trackAnimatedReaction(result);
       rememberVesselLook(result);
     }
+    trackUnknownAmounts(traceName, args);
     forgetEmptiedVessels();
     if (result && result.notebookEntry) {
       // actions.js's emitNotebookEntry returns the plain object it built
@@ -1330,7 +1340,7 @@ function wrap(fn, actionName = null, traceName = actionName) {
       }
     }
     if (actionName && GUIDED_ACTION_NAMES.has(actionName) && experimentRunner.isRunning()) {
-      const payload = guidedPayload(actionName, args);
+      const payload = guidedPayload(actionName, args, result);
       const judged = experimentRunner.recordAction(payload);
       guidedFeedback = { judgement: judged.judgement, message: judged.message, hint: judged.hint };
     }
@@ -1389,6 +1399,38 @@ function rememberVesselLook(result) {
     containerId,
     rememberReaction(vesselLookByContainer.get(containerId), engineResult, container.getSpeciesIds(), engine)
   );
+}
+
+/*
+ * Vessels that hold a titration's hidden unknown, or anything made from
+ * it (stage 2.5, owner approved 2026-12-14). Their volume and amounts
+ * would give the titration's answer away - the salt's mmol is the
+ * unknown's, the flask's volume is 25 mL plus the titre - so the bench
+ * states neither. The mark travels with the contents (a pour, a filter, a
+ * separating funnel, a still, a delivery tube) and goes when the vessel is
+ * empty.
+ */
+const madeFromUnknown = new Set();
+
+function trackUnknownAmounts(traceName, args) {
+  const condenserTo = (id) => containersById.get(id)?.snapshot().condenserTo ?? null;
+  const tubeTo = (id) => containersById.get(id)?.snapshot().tubeTo ?? null;
+  const moves = {
+    pour: () => [args[0], [args[1]]],
+    filter: () => [args[0], [args[1], args[2]?.through ?? null]],
+    runOff: () => [args[0], [args[1]]],
+    boil: () => [args[0], [condenserTo(args[0])]],
+    passGas: () => [args[0], [tubeTo(args[0])]],
+  };
+  if (moves[traceName]) {
+    const [from, tos] = moves[traceName]();
+    if (madeFromUnknown.has(from)) for (const to of tos) if (to) madeFromUnknown.add(to);
+  }
+  for (const container of containers) {
+    const ids = container.getSpeciesIds();
+    if (ids.length === 0) madeFromUnknown.delete(container.id);
+    else if (ids.some((id) => amountIsHidden(engine.getChemical(id)))) madeFromUnknown.add(container.id);
+  }
 }
 
 /** A vessel that has been emptied starts its memory afresh. */
@@ -1507,6 +1549,9 @@ function getState() {
         contents: snapshot.contents.map((item) => ({ chemicalId: item.id, amount: item.amount, unit: item.unit, mol: item.mol })),
         // What the last reaction here used up and left over, or null.
         lastAmounts: lastAmountsByContainer.get(snapshot.id) || null,
+        // Holds a titration's unknown or what was made from it: no volume
+        // or amounts are shown for it (stage 2.5).
+        hiddenAmounts: madeFromUnknown.has(snapshot.id),
         volumeMl: snapshot.volumeMl,
         // Not in UI.md section 1's example, but needed to draw a liquid
         // level: volumeMl alone cannot say how full a vessel looks without
@@ -1664,6 +1709,7 @@ function resetBenchState() {
   // two that always come back, by id, so a guided experiment step written
   // against "the beaker" still finds it.
   containers.length = 0;
+  madeFromUnknown.clear();
   containers.push(...BASE_CONTAINER_DEFS.map(buildContainer));
   containersById.clear();
   for (const container of containers) containersById.set(container.id, container);
@@ -1755,6 +1801,7 @@ const dispatch = {
   // the clock's, never a control's.
   filter: wrap(actions.filter, 'filter', 'filter'),
   runOff: wrap(actions.runOff, 'runOff', 'runOff'),
+  readScale: wrap(actions.readScale, 'readScale', 'readScale'),
   fitCondenser: wrap(actions.fitCondenser, 'fitCondenser', 'fitCondenser'),
   boil: wrap(actions.boil, null, 'boil'),
   recordObservation: wrap(notebook.recordObservation, 'recordObservation'),

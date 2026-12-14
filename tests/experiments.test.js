@@ -454,7 +454,9 @@ test('every id the real experiments name actually resolves', () => {
   const toolIds = new Set(Object.values(TOOL));
   const knownActions = new Set(['addChemical', 'pour', 'setHeat', 'stir', 'dipTool', 'recordObservation', 'enterResult',
     // Separations (stage 2.4).
-    'filter', 'fitCondenser', 'runOff']);
+    'filter', 'fitCondenser', 'runOff',
+    // A reading the student types (stage 2.5).
+    'enterReading']);
   const knownTypes = new Set(['beaker', 'test_tube', 'conical_flask', 'flask', 'burette',
     'dish', 'filter_funnel', 'separating_funnel', 'round_flask']);
 

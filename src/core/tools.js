@@ -47,6 +47,19 @@
 
 /** The tools from UI.md section 7's inventory, plus the flame test. */
 import defaultGasTests from '../data/gas-tests.json' with { type: 'json' };
+import { instrumentFor, formatReading } from './precision.js';
+
+/*
+ * What a reading is SHOWN to (stage 2.5.2): the curated precision of the
+ * instrument in equipment.json - a school thermometer to the nearest
+ * degree, pH paper to the nearest whole pH. The reading's `value` stays
+ * the vessel's exact state, so estimates are still judged against it;
+ * `shown` and the text carry what the instrument can actually show.
+ */
+const shownAs = (instrumentId, value) => {
+  const instrument = instrumentFor(instrumentId);
+  return instrument ? formatReading(value, instrument) : String(value);
+};
 
 export const TOOL = {
   PH_PAPER: 'ph_paper',
@@ -164,8 +177,10 @@ function makeReading({
   text,
   note = null,
   tolerance = null,
+  shown = null,
 }) {
   return Object.freeze({
+    shown,
     toolId,
     toolName,
     containerId,
@@ -235,12 +250,13 @@ export function createTools({ getChemical = null, getFlameTest = null, gasTests 
         return makeReading({
           ...base,
           value: snapshot.pH,
+          shown: shownAs('ph_paper', snapshot.pH),
           colorHex: band.colorHex,
           colorName: band.colorName,
           // The colour is always named in the text as well as carried as a
           // hex, per UI.md section 5 - and "the paper turned red" is what a
           // student actually has to write in a real practical exam.
-          text: `pH paper dipped in ${snapshot.name}: the paper turned ${band.colorName}, reading pH ${snapshot.pH}.`,
+          text: `pH paper dipped in ${snapshot.name}: the paper turned ${band.colorName}, reading pH ${shownAs('ph_paper', snapshot.pH)}.`,
         });
       },
     },
@@ -257,9 +273,10 @@ export function createTools({ getChemical = null, getFlameTest = null, gasTests 
           containerName: snapshot.name,
           quantity: QUANTITY.TEMPERATURE,
           value: snapshot.temperatureC,
+          shown: shownAs('thermometer', snapshot.temperatureC),
           unit: '°C',
           tolerance: TOLERANCE[QUANTITY.TEMPERATURE],
-          text: `Thermometer placed in ${snapshot.name}: ${snapshot.temperatureC} °C.`,
+          text: `Thermometer placed in ${snapshot.name}: ${shownAs('thermometer', snapshot.temperatureC)} °C.`,
         });
       },
     },

@@ -115,6 +115,10 @@ export function createExperimentRunner({
   let stepIndex = 0;
   let status = STATUS.NOT_STARTED;
   let result = null; // the student's answer, compared with the truth (enterResult)
+  // Every scale the student read during this run (stage 2.5): how each
+  // compared with the truth, and where the titration stood when a burette
+  // was read after running. Named with the answer, never before it.
+  let readings = [];
 
   /** At most three significant figures: 0.1, 0.104, 0.0915. */
   const sig3 = (value) => String(Number(value.toPrecision(3)));
@@ -139,11 +143,57 @@ export function createExperimentRunner({
     const differencePct = (Math.abs(value - truth) / truth) * 100;
     const tolerance = required.tolerancePct;
     const within = differencePct <= tolerance;
-    const how = within ? `within the ${tolerance}% allowed - a good titration` : `outside the ${tolerance}% allowed`;
-    return {
-      value, truth, differencePct, within, tolerancePct: tolerance,
-      text: `You calculated ${what} as ${sig3(value)}${unit}. The true value was ${sig3(truth)}${unit}: your answer is ${differencePct.toFixed(1)}% away, ${how}.`,
+    // Outside the allowance but within three times it: close, and worth
+    // knowing why (stage 2.5's check).
+    const nearMiss = !within && differencePct <= tolerance * 3;
+    const how = within
+      ? `within the ${tolerance}% allowed - a good titration`
+      : `outside the ${tolerance}% allowed${nearMiss ? ' - a near-miss' : ''}`;
+    const reasons = techniqueReasons(within);
+    let text = `You calculated ${what} as ${sig3(value)}${unit}. The true value was ${sig3(truth)}${unit}: your answer is ${differencePct.toFixed(1)}% away, ${how}.`;
+    if (reasons.length > 0) text += ` ${within ? 'One thing to improve' : 'Why'}: ${reasons.join(' ')}`;
+    else if (!within) text += ' Your readings and end points were all good, so check the calculation.';
+    return { value, truth, differencePct, within, nearMiss, reasons, tolerancePct: tolerance, text };
+  }
+
+  /**
+   * What the run's readings say about the student's technique (stage 2.5):
+   * misread scales, readings written to the wrong precision, and end points
+   * overrun or stopped short by more than a drop. A good answer is only
+   * told about precision; a missed one is told everything that was found.
+   */
+  function techniqueReasons(within) {
+    const reasons = [];
+    const checked = readings.filter((r) => r.reading?.readable);
+    const precision = checked.filter((r) => r.reading.verdict === 'precision');
+    if (precision.length > 0) {
+      const { readTo, unit } = precision[0].reading;
+      reasons.push(`${precision.length} of your readings ${precision.length === 1 ? 'was' : 'were'} written to the wrong precision: this scale is read to the nearest ${readTo} ${unit}, so every reading is written to that.`);
+    }
+    if (within) return reasons;
+    const misread = checked.filter((r) => r.reading.verdict === 'misread');
+    if (misread.length > 0) {
+      const worst = Math.max(...misread.map((r) => Math.abs(r.reading.error)));
+      const offLevel = misread.filter((r) => r.eye === 'above' || r.eye === 'below').length;
+      const unit = misread[0].reading.unit;
+      reasons.push(`${misread.length} of your readings did not match the scale, the worst by ${worst.toFixed(2)} ${unit}${offLevel > 0 ? `; ${offLevel} ${offLevel === 1 ? 'was' : 'were'} read from above or below eye level, which is parallax` : ''}.`);
+    }
+    // One end point a titration, in order; a drop either side IS the end point.
+    const past = [];
+    const short = [];
+    readings.filter((r) => r.endPoint).forEach((r, index) => {
+      const { pastDrops, pastMl, shortDrops, shortMl } = r.endPoint;
+      if (pastDrops >= 2) past.push({ n: index + 1, drops: pastDrops, ml: pastMl });
+      else if (shortDrops >= 2) short.push({ n: index + 1, drops: shortDrops, ml: shortMl });
+    });
+    const list = (items) => {
+      const parts = items.map((i) => `${i.n} (about ${i.drops} drops, ${i.ml.toFixed(2)} mL)`);
+      return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
     };
+    const titrations = (items) => `titration${items.length === 1 ? '' : 's'} ${list(items)}`;
+    if (past.length > 0) reasons.push(`You ran past the end point in ${titrations(past)}, so ${past.length === 1 ? 'that titre was' : 'those titres were'} too large - near the end, add the titrant a drop at a time.`);
+    if (short.length > 0) reasons.push(`You stopped short of the end point in ${titrations(short)}, so ${short.length === 1 ? 'that titre was' : 'those titres were'} too small.`);
+    return reasons;
   }
 
   function emitNotebookEntry(action, text, extra = {}) {
@@ -177,6 +227,13 @@ export function createExperimentRunner({
       return typeof action.value === 'number' && Number.isFinite(action.value) && action.value > 0
         ? null
         : 'Enter your answer as a number.';
+    }
+
+    // A reading the student typed (stage 2.5): any reading they could have
+    // taken completes the step. Whether it was RIGHT is said in the
+    // notebook, and again with the answer - not a mistake to correct here.
+    if (name === 'enterReading' && !action.reading?.readable) {
+      return 'Type the reading you see on the scale, as a number.';
     }
 
     if (required.chemicalId && action.chemicalId !== required.chemicalId) {
@@ -295,6 +352,7 @@ export function createExperimentRunner({
     stepIndex = 0;
     status = STATUS.IN_PROGRESS;
     result = null;
+    readings = [];
 
     emitNotebookEntry('experimentStart', `Started the guided experiment: ${experiment.title}. ${experiment.objective}`, {
       experimentId: experiment.id,
@@ -310,6 +368,7 @@ export function createExperimentRunner({
     stepIndex = 0;
     status = STATUS.NOT_STARTED;
     result = null;
+    readings = [];
     return getState();
   }
 
@@ -343,6 +402,12 @@ export function createExperimentRunner({
     }
 
     const step = current.steps[stepIndex];
+
+    // Every reading counts towards the technique named with the answer,
+    // whichever step it was taken during.
+    if (actionName(action) === 'enterReading') {
+      readings.push({ reading: action.reading ?? null, endPoint: action.endPoint ?? null, eye: action.eye ?? 'level' });
+    }
 
     /* --- the step in front of them ---------------------------------- */
     if (satisfies(step, action)) {

@@ -61,7 +61,8 @@ import { pourPath, POUR } from './pour-path.js';
 // One drop, and swirl or stir (BUILD_UI.md UI.6.3).
 import { DROP_ML, mixVerbFor } from './dropwise.js';
 // Reading the meniscus at eye level, and parallax (BUILD_UI.md UI.7.2).
-import { readingFor, readingNote, lensSvg } from './meniscus.js';
+import { readingFor, readingNote, lensSvg, INSTRUMENTS } from './meniscus.js';
+import { flashFor } from './endpoint-flash.js';
 // The lab's sounds, when they are switched on (UI.9).
 import { playSound, setBoiling } from './sound.js';
 // A solid from the shelf drawn as what it is - ribbon, granules, chips -
@@ -115,8 +116,13 @@ const CONTROL_STRIP_H = 62;
 // One drop from a burette really is about 0.05 mL, which is why a titration
 // can be taken right up to the drop that changes the colour.
 const BURETTE_DROP_ML = DROP_ML;
-const BURETTE_TAP_ML = 0.25;
-const BURETTE_TAP_INTERVAL_MS = 260;
+// The stopcock's two open positions (stage 2.5.1): fast, a stream of about
+// 1 mL a second for running most of the titre in; slow, one drop at a
+// time, about two a second, for the approach to the end point.
+const BURETTE_TAP = {
+  fast: { ml: 0.25, everyMs: 260 },
+  slow: { ml: DROP_ML, everyMs: 480 },
+};
 
 export function mountBench({ root, getState, dispatch, subscribe }) {
   /** @type {Map<string, object>} containerId -> the DOM refs built for it */
@@ -995,7 +1001,7 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     const volumeEl = document.createElement('span');
     const tempEl = document.createElement('span');
     const phEl = document.createElement('span');
-    readout.append(volumeEl, ' mL · ', tempEl, ' °C · pH ', phEl);
+    readout.append(volumeEl, ' · ', tempEl, ' °C · pH ', phEl);
 
     const colourRow = document.createElement('span');
     colourRow.className = 'object-chip__colour';
@@ -1637,7 +1643,11 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       refs.el.style.setProperty('--held-drop', `${HELD_TUBE.dropPx}px`);
     }
 
-    refs.volumeEl.textContent = container.volumeMl;
+    // A burette or measuring cylinder is read off its own scale by the
+    // student (stage 2.5): its label does not give the answer away.
+    refs.volumeEl.textContent = isMeasuring(container.type) && container.volumeMl > 0
+      ? 'read its scale'
+      : shownVolume(container);
     refs.tempEl.textContent = container.temperatureC.toFixed(1);
     refs.phEl.textContent = container.pH === null ? '—' : container.pH;
 
@@ -1667,7 +1677,11 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       refs.capacityChip.classList.add('is-full');
     } else if (fraction >= NEARLY_FULL_FRACTION) {
       refs.capacityChip.hidden = false;
-      refs.capacityChip.textContent = `nearly full — ${container.volumeMl} of ${container.capacityMl} mL`;
+      // A burette's exact volume is its reading, and a titration flask's
+      // its titre: neither is printed here (stage 2.5).
+      refs.capacityChip.textContent = isMeasuring(container.type) || container.hiddenAmounts
+        ? `nearly full — it holds ${container.capacityMl} mL`
+        : `nearly full — ${container.volumeMl} of ${container.capacityMl} mL`;
       refs.capacityChip.classList.remove('is-full');
     } else {
       refs.capacityChip.hidden = true;
@@ -2283,16 +2297,23 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
 
       if (vessel.type === 'burette') {
         const armed = !!vessel.clampedOver && vessel.volumeMl > 0;
-        const tapOpen = tapTimer !== null && tapTimer.buretteId === vessel.id;
+        // A real stopcock: closed, slow (drop by drop) or fast, and a
+        // single drop for the very end - no "deliver exactly 5 mL".
+        const tapAt = tapTimer !== null && tapTimer.buretteId === vessel.id ? tapTimer.position : 'closed';
         controlButton('1 drop', () => deliver(vessel.id, BURETTE_DROP_ML), {
-          disabled: !armed, title: 'Deliver a single 0.05 mL drop', className: 'bench-control--accent',
+          disabled: !armed || tapAt !== 'closed', title: 'Turn the tap just enough for one 0.05 mL drop', className: 'bench-control--accent',
         });
-        controlButton('0.5 mL', () => deliver(vessel.id, 0.5), { disabled: !armed });
-        controlButton('5 mL', () => deliver(vessel.id, 5), { disabled: !armed });
-        controlButton(tapOpen ? 'Close tap' : 'Open tap', () => {
-          if (tapOpen) closeTap();
-          else openTap(vessel.id);
-        }, { disabled: !armed, active: tapOpen, key: 'tap', className: tapOpen ? 'bench-control--tap-open' : '' });
+        controlButton('Tap: slow', () => openTap(vessel.id, 'slow'), {
+          disabled: !armed, active: tapAt === 'slow', key: 'tap-slow',
+          title: 'Open the tap a little: one drop at a time, for near the end point',
+          className: tapAt === 'slow' ? 'bench-control--tap-open' : '',
+        });
+        controlButton('Tap: fast', () => openTap(vessel.id, 'fast'), {
+          disabled: !armed, active: tapAt === 'fast', key: 'tap-fast',
+          title: 'Open the tap fully: a stream, for running most of the titre in',
+          className: tapAt === 'fast' ? 'bench-control--tap-open' : '',
+        });
+        controlButton('Close tap', () => closeTap(), { disabled: tapAt === 'closed', key: 'tap-close' });
         if (vessel.clampedOver) {
           controlButton('Unclamp', () => dispatch.unclamp(vessel.id));
         }
@@ -2417,9 +2438,11 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     executePour(buretteId, burette.clampedOver, Math.min(volumeMl, burette.volumeMl));
   }
 
-  function openTap(buretteId) {
-    if (tapTimer) return;
-    tapTimer = { buretteId, handle: setInterval(() => deliver(buretteId, BURETTE_TAP_ML), BURETTE_TAP_INTERVAL_MS) };
+  function openTap(buretteId, position = 'fast') {
+    if (tapTimer && tapTimer.buretteId === buretteId && tapTimer.position === position) return;
+    if (tapTimer) clearInterval(tapTimer.handle);
+    const { ml, everyMs } = BURETTE_TAP[position];
+    tapTimer = { buretteId, position, handle: setInterval(() => deliver(buretteId, ml), everyMs) };
     render();
   }
 
@@ -2601,7 +2624,31 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     value.className = 'close-look__value';
     const note = document.createElement('p');
     note.className = 'close-look__note';
-    reading.append(eyes, lens, value, note);
+    // The student reads the scale and types what they see (stage 2.5,
+    // owner approved): the true reading is shown only after they have.
+    const entry = document.createElement('form');
+    entry.className = 'close-look__entry';
+    const entryLabel = document.createElement('label');
+    entryLabel.className = 'close-look__entry-label';
+    entryLabel.htmlFor = 'close-look-reading';
+    entryLabel.textContent = 'Your reading (mL)';
+    const entryInput = document.createElement('input');
+    entryInput.id = 'close-look-reading';
+    entryInput.className = 'close-look__input';
+    entryInput.type = 'text';
+    entryInput.inputMode = 'decimal';
+    entryInput.autocomplete = 'off';
+    entryInput.spellcheck = false;
+    const entryButton = document.createElement('button');
+    entryButton.type = 'submit';
+    entryButton.className = 'close-look__record';
+    entryButton.textContent = 'Record reading';
+    entry.append(entryLabel, entryInput, entryButton);
+    entry.addEventListener('submit', (event) => {
+      event.preventDefault();
+      recordReading(entryInput);
+    });
+    reading.append(eyes, lens, entry, value, note);
     const details = document.createElement('dl');
     details.className = 'close-look__details';
     panel.append(head, tile, reading, details);
@@ -2612,7 +2659,7 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     refs.el.classList.add('close-look__vessel');
     tile.appendChild(refs.el);
 
-    Object.assign(closeLook, { id: containerId, refs, panel, tile, details, title, reading, eye: 'level' });
+    Object.assign(closeLook, { id: containerId, refs, panel, tile, details, title, reading, eye: 'level', recorded: null });
     document.addEventListener('keydown', onCloseLookKey);
     render();
   }
@@ -2620,7 +2667,7 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
   function closeCloseLook() {
     if (!closeLook.panel) return;
     closeLook.panel.remove();
-    Object.assign(closeLook, { id: null, refs: null, panel: null, tile: null, details: null, title: null, reading: null });
+    Object.assign(closeLook, { id: null, refs: null, panel: null, tile: null, details: null, title: null, reading: null, recorded: null });
     document.removeEventListener('keydown', onCloseLookKey);
   }
 
@@ -2656,10 +2703,15 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     if (gasLine) rows.push(['Above it', gasLine]);
     const heatLine = closeLook.refs.heatNote.hidden ? '' : closeLook.refs.heatNote.textContent;
     if (heatLine) rows.push(['Heat', heatLine]);
-    rows.push(['Contents', `${container.volumeMl} mL · ${container.temperatureC.toFixed(1)} °C · pH ${container.pH === null ? '—' : container.pH}`]);
+    const measuring = isMeasuring(container.type);
+    rows.push(['Contents', `${measuring ? 'read the scale below' : shownVolume(container)} · ${container.temperatureC.toFixed(1)} °C · pH ${container.pH === null ? '—' : container.pH}`]);
     // Each substance with its amount and moles, then what the last
     // reaction used up - read from the engine, never worked out here.
-    rows.push(...amountRows(container.contents, engine.getChemical));
+    // In a measuring instrument the student reads the volume themselves,
+    // so its rows name what is in it and nothing more: at a known
+    // molarity the mmol would give the reading away as surely as the mL.
+    rows.push(...amountRows(container.contents, engine.getChemical, { hideAll: container.hiddenAmounts })
+      .map(([name, words]) => [name, measuring ? 'how much: read the scale' : words]));
     const limiting = limitingText(container.lastAmounts, engine.getChemical);
     if (limiting) rows.push(['Last reaction', limiting]);
     renderReadingLens(container);
@@ -2679,6 +2731,40 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       closeLook.refs.el.style.transform = `translate(${left}px, ${top}px) scale(${k.toFixed(3)})`;
     }
 
+  }
+
+  /**
+   * The student's typed reading goes to the notebook, checked against the
+   * scale (stage 2.5). `seen` is what the lens shows from where the eye
+   * is, so a parallax misreading is named as one.
+   */
+  function recordReading(input) {
+    const container = getState().containers.find((c) => c.id === closeLook.id);
+    if (!container || !input.value.trim()) return;
+    const geometry = glassGeometry(container.type, container.capacityMl);
+    const seen = geometry ? readingFor(container.type, geometry, container.capacityMl, container.volumeMl, closeLook.eye)?.value ?? null : null;
+    const result = dispatch.readScale(container.id, input.value, { eye: closeLook.eye, seen });
+    closeLook.recorded = { volumeMl: container.volumeMl, text: result?.notebookText ?? '' };
+    input.value = '';
+    render();
+  }
+
+  /**
+   * A vessel's volume as its label states it. One holding a titration's
+   * unknown, or what was made from it, gives only its nearest printed mark -
+   * "about 50 mL" - since 25 mL plus the exact titre would be the answer
+   * (stage 2.5).
+   */
+  function shownVolume(container) {
+    if (!container.hiddenAmounts || !(container.volumeMl > 0)) return `${container.volumeMl} mL`;
+    // To the nearest of the marks actually printed on the glass.
+    const step = INSTRUMENTS[container.type]?.division ?? 5;
+    return `about ${Math.max(step, Math.round(container.volumeMl / step) * step)} mL`;
+  }
+
+  /** A burette or measuring cylinder: read by the student, never labelled with its volume. */
+  function isMeasuring(type) {
+    return !!INSTRUMENTS[type] && !INSTRUMENTS[type].approximate;
   }
 
   /** The meniscus read against the scale, from where the eye is (UI.7.2). */
@@ -2701,9 +2787,16 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
       lens.dataset.key = key;
     }
     const what = reading.runOut ? 'run out' : 'in it';
-    closeLook.reading.querySelector('.close-look__value').textContent = eye === 'level'
-      ? `You read ${reading.text} ${what} (to ±${reading.readTo} mL)${reading.approximate ? ' - approximate: not for measuring' : ''}`
-      : `You read ${reading.text} ${what} - at eye level it is ${reading.trueText}`;
+    // A measuring instrument is read by the student, who types it; a
+    // beaker's rough marks are only ever approximate, so they are shown.
+    const measuring = !reading.approximate;
+    closeLook.reading.querySelector('.close-look__entry').hidden = !measuring;
+    const recorded = closeLook.recorded && closeLook.recorded.volumeMl === container.volumeMl ? closeLook.recorded : null;
+    closeLook.reading.querySelector('.close-look__value').textContent = measuring
+      ? (recorded ? recorded.text : `Read the bottom of the meniscus against the scale, to the nearest ${reading.readTo} mL, and type what you see.`)
+      : eye === 'level'
+        ? `You read ${reading.text} ${what} - approximate: not for measuring`
+        : `You read ${reading.text} ${what} - at eye level it is ${reading.trueText}`;
     closeLook.reading.querySelector('.close-look__note').textContent = readingNote(container.type, eye);
   }
 
@@ -2745,6 +2838,14 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     const result = dispatch.pour(fromId, toId, amountMl);
 
     const stateAfter = getState();
+    if (sourceBefore.type === 'burette') {
+      const targetAfter = stateAfter.containers.find((c) => c.id === toId);
+      // The bench's state names each item `chemicalId`; flashFor takes the
+      // engine's own shape.
+      const asEngine = (contents) => contents.map((c) => ({ ...c, id: c.chemicalId }));
+      const flash = targetAfter && flashFor(asEngine(sourceBefore.contents), asEngine(targetAfter.contents), engine.getChemical);
+      if (flash) playEndpointFlash(targetAfter, flash);
+    }
     playContainerEffects(fromId, sourceBefore, stateAfter.containers.find((c) => c.id === fromId), null);
     playContainerEffects(toId, targetBefore, stateAfter.containers.find((c) => c.id === toId), result && result.engineResult, { entering: true });
   }
@@ -2946,6 +3047,35 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
     const surface = target.volumeMl > 0 ? tGeo.surfaceY(target.volumeMl) : tGeo.floorY;
     const landing = { x: tip.x, y: Math.round(target.position.y + tRefs.vessel.offsetTop + (surface ?? tGeo.floorY)) };
     playDrip({ lip: tip, landing }, burette.appearance.colorHex);
+  }
+
+  /**
+   * Where a drop lands near the end point, a patch of the indicator's
+   * colour at the titrant's pH, fading as the flask is swirled - quickly
+   * far from the end point, slowly close to it (stage 2.5.1). Its colour
+   * and its timing come from endpoint-flash.js. Opacity only; none with
+   * reduced motion or on the low tier, where the flask's own colour
+   * change still shows the end point.
+   */
+  function playEndpointFlash(target, flash) {
+    if (prefersReducedMotion() || getEffectsTier() === 'low') return;
+    const refs = vesselEls.get(target.id);
+    const geometry = glassGeometry(target.type, target.capacityMl);
+    const surface = geometry && target.volumeMl > 0 ? geometry.surfaceY(target.volumeMl) : null;
+    if (!refs || surface === null) return;
+    const patch = document.createElement('span');
+    patch.className = 'endpoint-flash';
+    const half = Math.max(8, Math.round(geometry.innerHalfAt(surface) * 0.45));
+    patch.style.left = `${Math.round(refs.vessel.offsetLeft + geometry.cx - half)}px`;
+    patch.style.top = `${Math.round(refs.vessel.offsetTop + surface + 1)}px`;
+    patch.style.width = `${half * 2}px`;
+    patch.style.background = flash.colorHex;
+    refs.el.appendChild(patch);
+    const fall = POUR.dripMs;
+    patch.animate(
+      [{ opacity: 0 }, { opacity: 0.85, offset: 0.12 }, { opacity: 0 }],
+      { duration: flash.lingerMs + 120, delay: fall, easing: 'ease-out', fill: 'both' },
+    ).finished.catch(() => {}).finally(() => patch.remove());
   }
 
   /** Swirling a conical flask: it rocks on its base, and the liquid goes round with it. */

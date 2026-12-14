@@ -88,6 +88,7 @@ chemlab/
 │   │   ├── indicators.js     ← an indicator's colour at the vessel's pH, and the notebook's words for its change (2.2.5)
 │   │   ├── gas-transfer.js   ← where a gas goes from a vessel's mouth: air, a delivery tube, or nowhere (2.3)
 │   │   ├── separation.js     ← filtering, boiling off, crystals from a solubility curve, distilling, layers (2.4)
+│   │   ├── precision.js      ← what each instrument is read to, and checking a reading a student typed (2.5)
 │   │   ├── container.js      ← vessel state (contents, volume, temp, pH)
 │   │   ├── actions.js        ← add / pour / heat / stir / dip
 │   │   ├── tools.js          ← pH paper, thermometer, litmus, conductivity
@@ -96,7 +97,7 @@ chemlab/
 │   ├── data/                 ← ALL chemistry content. Editable without touching code.
 │   │   ├── chemicals.json
 │   │   ├── reactions.json
-│   │   ├── equipment.json
+│   │   ├── equipment.json    ← each measuring instrument's division and what it is read to, sourced (2.5)
 │   │   ├── experiments.json
 │   │   ├── flame-tests.json  ← flame colour per element, read by tools.js
 │   │   ├── ghs-hazards.json  ← GHS pictogram(s) for every hazard word; read by the validator
@@ -126,6 +127,7 @@ chemlab/
 │   │   ├── pour-path.js      ← how a pour looks: lip, tilt, stream arc, splash
 │   │   ├── dropwise.js       ← one drop (0.05 mL), and which vessels are swirled rather than stirred
 │   │   ├── meniscus.js       ← reading a scale at eye level, parallax, and the reading lens
+│   │   ├── endpoint-flash.js ← the patch a drop makes near a titration's end point, from curated colours (2.5)
 │   │   ├── bottles.js        ← reagents as bottles, jars and cylinders with printed labels and GHS pictograms
 │   │   ├── sound.js          ← the lab's sounds, synthesised in the app, off until switched on
 │   │   ├── perf.js           ← frame-rate meter, and when to drop to the low effects tier
@@ -478,6 +480,23 @@ Three curated fields say what moves:
 All of it is curated with sources (`covers` set to `crystallisesAs` or `solubilityCurve`), and
 never worked out from a formula.
 
+### Instrument precision — `equipment.json` (stage 2.5)
+
+Each measuring instrument has a curated `division` (its finest mark) and `readTo` (what a
+reading is recorded to), with sources whose `covers` is `precision`. For example, a burette is
+marked in 0.1 mL and read to 0.05 mL. Owner approved 2026-12-14, `docs/STAGE_2_5_DESIGN.md`:
+
+- **Readings carry no random variation.** A reading is the true value rounded to `readTo`.
+  Every error a student meets comes from their own technique: parallax, running past the end
+  point, or recording to the wrong precision.
+- **The student reads a burette or cylinder and types the value.** The lab checks it against the
+  truth and against the instrument's precision: "10.1" on a burette is recorded too coarsely,
+  and "10.10" is right.
+- **A guided `{ "type": "enterReading", "containerType": ... }` step** asks for such a reading.
+- **Nothing gives a titration's answer away.** A vessel holding the hidden unknown, or anything
+  made from it, shows only a rough volume ("about 50 mL") and no amounts. No notebook sentence
+  states an amount from a reaction that used up the unknown or left it over.
+
 ### Electrolysis (variant)
 
 `conditions.requiresElectricity` gates a rule on the power supply being
@@ -755,7 +774,7 @@ owner has confirmed it. Each phase must leave the app in a working state.
 >
 > Each is a one-time capability addition. Content written after each one is
 > pure JSON again.
-| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); stage 2.4 (owner approved 2026-12-14) added separations that only move substances (`separation.js`); see §5 |
+| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); stage 2.4 (owner approved 2026-12-14) added separations that only move substances (`separation.js`); stage 2.5 (owner approved 2026-12-14) added instrument precision and checked readings (`precision.js`), with no random variation; see §5 |
 | **10** | Packaging, installer polish, testing on target hardware | Installs and runs on a real 8 GB / i5 5th gen lab PC |
 
 ---

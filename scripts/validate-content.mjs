@@ -909,15 +909,34 @@ for (const chemical of chemicals) {
 }
 
 /* ------------------------------------------------------------------ *
- * equipment.json — empty until BUILD_PHASE_2.md stage 2.5.2 curates each
- * instrument's precision, but it must still be valid JSON: for a while it
- * was a zero-byte file, which nothing noticed because nothing read it.
+ * equipment.json (stage 2.5.2): each measuring instrument's finest
+ * division and what a reading is recorded to, both sourced. A reading is
+ * the true value rounded to `readTo`, so `readTo` must divide the
+ * division evenly and be a plain decimal step (0.05, 0.5, 1).
  * ------------------------------------------------------------------ */
 
 {
   const equipmentData = readJson('equipment.json');
-  if (equipmentData !== null && !Array.isArray(equipmentData)) {
-    problems.push('equipment.json: must be a list (an empty one until stage 2.5.2)');
+  const SCALES = new Set(['runOut', 'contents', 'colour']);
+  if (!Array.isArray(equipmentData)) {
+    problems.push('equipment.json: must be a list of instruments');
+  } else {
+    const seen = new Set();
+    for (const instrument of equipmentData) {
+      const id = `equipment.json ${instrument?.id ?? '(no id)'}`;
+      if (!nonEmptyString(instrument?.id)) { problems.push(`${id}: needs an id`); continue; }
+      if (seen.has(instrument.id)) problems.push(`${id}: listed twice`);
+      seen.add(instrument.id);
+      for (const field of ['name', 'unit', 'note']) {
+        if (!nonEmptyString(instrument[field])) problems.push(`${id}: needs ${field}`);
+      }
+      if (!SCALES.has(instrument.scale)) problems.push(`${id}: scale must be one of ${[...SCALES].join(', ')}`);
+      const { division, readTo } = instrument;
+      if (!(typeof readTo === 'number' && readTo > 0)) problems.push(`${id}: readTo must be a positive number`);
+      if (!(typeof division === 'number' && division >= readTo)) problems.push(`${id}: division must be a number no smaller than readTo`);
+      else if (Math.abs(Math.round(division / readTo) - division / readTo) > 1e-9) problems.push(`${id}: readTo must divide the division evenly`);
+      checkSources(id, instrument.sources, new Set(['precision']));
+    }
   }
 }
 

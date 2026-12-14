@@ -30,76 +30,97 @@
       },
       {
         "n": 4,
-        "instruction": "Clamp the burette over the flask, note the starting reading, and run the acid in while swirling until the pink just disappears.",
-        "requiredAction": { "type": "pour", "containerType": "flask" },
-        "hint": "Stand the flask on the white tile on the retort stand and clamp the burette above it. Read the burette at eye level with Look closely before you start. Open the tap, and near the end, when the pink fades more slowly, add the acid a single drop at a time: the colour goes within a drop or two.",
-        "onWrongAction": "Run the acid from the burette into the conical flask. Clamp the burette above the flask first, then open the tap."
+        "instruction": "Take your start reading: read the burette before you run any acid out.",
+        "requiredAction": { "type": "enterReading", "containerType": "burette" },
+        "hint": "Select the burette and choose Look closely. With Eye level chosen, read the bottom of the meniscus against the scale and type it, to the nearest 0.05 mL - for example 0.00 or 1.25. The scale reads 0 at the top, so it shows how much has run out.",
+        "onWrongAction": "Read the burette: choose Look closely on it, read the bottom of the meniscus at eye level, and type the reading you see, to two decimal places."
       },
       {
         "n": 5,
-        "instruction": "Read the burette again and record your first titre in the notebook: the final reading minus the starting reading.",
-        "requiredAction": { "type": "recordObservation" },
-        "hint": "Look closely at the burette and read the bottom of the meniscus at eye level, to the nearest 0.05 mL. Write both readings and the titre in the notebook. This first one is a rough titration: it tells you roughly where the end point is.",
-        "onWrongAction": "Record your burette readings in the notebook before you carry on - the calculation needs them."
+        "instruction": "Clamp the burette over the flask and run the acid in while swirling, until the pink just disappears.",
+        "requiredAction": { "type": "pour", "containerType": "flask" },
+        "hint": "Stand the flask on the white tile on the retort stand and clamp the burette above it. Open the tap to Fast, and when the pink starts to fade more slowly turn it to Slow, then add single drops: the colour goes within a drop or two. This first one is a rough titration: it tells you roughly where the end point is.",
+        "onWrongAction": "Run the acid from the burette into the conical flask. Clamp the burette above the flask first, then open the tap."
       },
       {
         "n": 6,
-        "instruction": "Start a second titration: measure another exactly 25 mL of the unknown sodium hydroxide into a clean conical flask.",
-        "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "naoh_unknown", "minAmountMl": 25, "maxAmountMl": 25 },
-        "hint": "Take a clean conical flask from the apparatus tray (or empty and rinse the first one) and add exactly 25 mL. If the burette has less than about 30 mL left, top it up and take a new starting reading.",
-        "onWrongAction": "Measure the unknown alkali into the conical flask: exactly 25 mL of the sodium hydroxide of unknown concentration. The titration works out how many moles are in that 25 mL, so the volume has to be exact."
+        "instruction": "Take your final reading. Your rough titre is the final reading minus the start reading - write it in the notebook.",
+        "requiredAction": { "type": "enterReading", "containerType": "burette" },
+        "hint": "Look closely at the burette again and read the bottom of the meniscus at eye level, to the nearest 0.05 mL. Two decimal places, always: 23.40, not 23.4.",
+        "onWrongAction": "Read the burette: choose Look closely on it, read the bottom of the meniscus at eye level, and type the reading you see, to two decimal places."
       },
       {
         "n": 7,
+        "instruction": "Start a second titration: measure another exactly 25 mL of the unknown sodium hydroxide into a clean conical flask.",
+        "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "naoh_unknown", "minAmountMl": 25, "maxAmountMl": 25 },
+        "hint": "Take a clean conical flask from the apparatus tray (or empty and rinse the first one) and add exactly 25 mL.",
+        "onWrongAction": "Measure the unknown alkali into the conical flask: exactly 25 mL of the sodium hydroxide of unknown concentration. The titration works out how many moles are in that 25 mL, so the volume has to be exact."
+      },
+      {
+        "n": 8,
         "instruction": "Add two or three drops of phenolphthalein.",
         "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "phenolphthalein_1pct", "maxAmountMl": 0.5 },
         "hint": "Use the Dropper, as before.",
         "onWrongAction": "Add only two or three drops of phenolphthalein to the flask. More indicator does not help: it is itself a weak acid, and a large amount uses up a little of the alkali."
       },
       {
-        "n": 8,
+        "n": 9,
+        "instruction": "Refill the burette if it holds less than your rough titre and a little more, then take your start reading.",
+        "requiredAction": { "type": "enterReading", "containerType": "burette" },
+        "hint": "Top the burette up with the 0.1 M hydrochloric acid if you need to, then Look closely and type the start reading. A new start reading is needed after every refill.",
+        "onWrongAction": "Read the burette: choose Look closely on it, read the bottom of the meniscus at eye level, and type the reading you see, to two decimal places."
+      },
+      {
+        "n": 10,
         "instruction": "Titrate again. This time run the acid in quickly to about 1 mL short of your rough titre, then add it drop by drop until the pink just disappears.",
         "requiredAction": { "type": "pour", "containerType": "flask" },
         "hint": "Your rough titre tells you where the end point is, so you can go fast until just before it and then slowly. Swirl after every drop.",
         "onWrongAction": "Run the acid from the burette into the conical flask. Clamp the burette above the flask first, then open the tap."
       },
       {
-        "n": 9,
-        "instruction": "Record your second titre in the notebook.",
-        "requiredAction": { "type": "recordObservation" },
-        "hint": "Starting reading, final reading, and the difference. Good titres agree with each other to within about 0.1 mL.",
-        "onWrongAction": "Record your burette readings in the notebook before you carry on."
+        "n": 11,
+        "instruction": "Take your final reading, and write the second titre in the notebook.",
+        "requiredAction": { "type": "enterReading", "containerType": "burette" },
+        "hint": "Final reading minus start reading. Good titres agree with each other to within about 0.1 mL.",
+        "onWrongAction": "Read the burette: choose Look closely on it, read the bottom of the meniscus at eye level, and type the reading you see, to two decimal places."
       },
       {
-        "n": 10,
+        "n": 12,
         "instruction": "Do a third titration: another exactly 25 mL of the unknown into a clean flask.",
         "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "naoh_unknown", "minAmountMl": 25, "maxAmountMl": 25 },
-        "hint": "A fresh flask, exactly 25 mL, and top up the burette if it is running low.",
+        "hint": "A fresh flask, exactly 25 mL.",
         "onWrongAction": "Measure the unknown alkali into the conical flask: exactly 25 mL of the sodium hydroxide of unknown concentration. The titration works out how many moles are in that 25 mL, so the volume has to be exact."
       },
       {
-        "n": 11,
+        "n": 13,
         "instruction": "Add two or three drops of phenolphthalein.",
         "requiredAction": { "type": "addChemical", "containerType": "flask", "chemicalId": "phenolphthalein_1pct", "maxAmountMl": 0.5 },
         "hint": "Use the Dropper, as before.",
         "onWrongAction": "Add only two or three drops of phenolphthalein to the flask. More indicator does not help: it is itself a weak acid, and a large amount uses up a little of the alkali."
       },
       {
-        "n": 12,
+        "n": 14,
+        "instruction": "Refill the burette if it is running low, then take your start reading.",
+        "requiredAction": { "type": "enterReading", "containerType": "burette" },
+        "hint": "As before: top up if needed, then Look closely and type the start reading at eye level.",
+        "onWrongAction": "Read the burette: choose Look closely on it, read the bottom of the meniscus at eye level, and type the reading you see, to two decimal places."
+      },
+      {
+        "n": 15,
         "instruction": "Titrate a third time, drop by drop near the end point.",
         "requiredAction": { "type": "pour", "containerType": "flask" },
         "hint": "As before: quickly to about 1 mL short, then a drop at a time until the pink just goes.",
         "onWrongAction": "Run the acid from the burette into the conical flask. Clamp the burette above the flask first, then open the tap."
       },
       {
-        "n": 13,
-        "instruction": "Record your third titre in the notebook.",
-        "requiredAction": { "type": "recordObservation" },
+        "n": 16,
+        "instruction": "Take your final reading, and write the third titre in the notebook.",
+        "requiredAction": { "type": "enterReading", "containerType": "burette" },
         "hint": "Titres that agree to within about 0.1 mL are called concordant. Average the concordant ones and leave out the rough titration if it is well off.",
-        "onWrongAction": "Record your burette readings in the notebook before you carry on."
+        "onWrongAction": "Read the burette: choose Look closely on it, read the bottom of the meniscus at eye level, and type the reading you see, to two decimal places."
       },
       {
-        "n": 14,
+        "n": 17,
         "instruction": "Work out the concentration of the sodium hydroxide, in mol/L, from your average concordant titre, and enter it.",
         "requiredAction": { "type": "enterResult", "chemicalId": "naoh_unknown", "quantity": "concentrationM", "unit": "M", "label": "the concentration of the sodium hydroxide", "tolerancePct": 2 },
         "hint": "Moles of HCl = 0.1 × average titre ÷ 1000. HCl and NaOH react one to one, so that is also the moles of NaOH in the 25 mL. Concentration of NaOH = moles ÷ 0.025 L. Shortcut: c(NaOH) = 0.1 × titre ÷ 25.",
@@ -110,7 +131,8 @@
       "indicatorColour": "pink in the alkali, turning colourless within a drop or two at the end point",
       "endpointPH": 7,
       "concordantTitres": "within about 0.1 mL of each other",
-      "calculation": "c(NaOH) = 0.1 × average titre ÷ 25, which should be within 2% of the true value"
+      "calculation": "c(NaOH) = 0.1 × average titre ÷ 25, which should be within 2% of the true value",
+      "readings": "every burette reading written to two decimal places, to the nearest 0.05 mL, read at eye level with the bottom of the meniscus"
     },
     "theory": "Hydrochloric acid and sodium hydroxide react one mole to one mole: HCl + NaOH → NaCl + H₂O. The acid's concentration is known accurately - it is a standard solution - so the volume of it needed to use up exactly all the alkali (the titre) gives the moles of acid, and therefore the moles of sodium hydroxide in the 25 mL sample. Dividing by the sample's volume gives its concentration. For a strong acid and a strong alkali the pH stays high until the alkali is almost used up and then plunges through 7 in a drop or two, so phenolphthalein, which is pink above about pH 8.3 and colourless below it, shows the end point sharply.",
     "source": "Jim Clark, chemguide — pH (titration) curves and Acid-base indicators; Wikipedia — Titration (method, swirling, dropwise addition near the end point); Punjab Curriculum and Textbook Board, Chemistry 11 practical — acid-base titration"

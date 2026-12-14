@@ -2225,3 +2225,49 @@ Pages opened 2026-12-14.
   in the bath.
 - **Experiment sources** are the web pages listed above. Each experiment's `source` names them and
   the rules it uses.
+
+## 25. Instrument precision and checked readings (BUILD_PHASE_2.md stage 2.5)
+
+Owner approved 2026-12-14 (`docs/STAGE_2_5_DESIGN.md`):
+- no random variation in readings;
+- the student reads a burette or cylinder and types the value;
+- the titration's titres are checked burette readings.
+
+**Sources opened for `equipment.json`, all on 2026-12-14:**
+- **Burette:** 0.1 mL marks, read to 0.05 mL.
+  - Labster, "How to read the burette".
+  - Middlebury Chem 103 lab, "Using a buret".
+  - Wikipedia, Burette (eye level, the bottom of the meniscus).
+- **Measuring cylinder (100 mL):** 1 mL marks, read to 0.5 mL.
+  - Wikipedia, Graduated cylinder (1 mL divisions on 100 mL).
+  - Wikipedia, Significant figures ("± the half of the minimum scale").
+- **Thermometer:** read to the nearest 1 °C.
+  - Brannan, School boiling water experiments: school glass thermometers are accurate to about
+    ±1.0 to 1.5 °C.
+  - The plan suggested ±0.5 °C, but no page I could open supports reading a school thermometer
+    that closely, so the sourced figure is used.
+- **pH paper:** read to the nearest whole pH.
+  - Wikipedia, Universal indicator (a distinct colour for each pH from 1 to 14).
+  - Wikipedia, pH indicator (used when only rough knowledge of pH is needed).
+- **Not usable:** the RSC infographic "Mastering titration apparatus" returned an empty page, so
+  it is not cited.
+
+**Display choices, not chemistry:**
+- **The end-point patch** lasts from 250 ms (40 or more drops from the end point) to 1.5 s (one
+  drop away). Only its colour is curated: the indicator's band at the titrant's pH.
+- **The burette's tap:** "Tap: fast" runs about 1 mL a second; "Tap: slow" lets fall about two
+  drops a second.
+- **A near-miss** is an answer outside the experiment's tolerance but within three times it.
+- **A burette or measuring cylinder's label and close look** show no volume or amounts. Reading
+  them is the student's job.
+
+**Nothing gives the titre away** (owner approved 2026-12-14). A vessel holding the unknown, or
+anything made from it, is marked, and the mark travels with its contents.
+- **Its label** gives only the nearest printed mark: "about 50 mL".
+- **Its close look** shows no mL or mmol for anything in it.
+- **The capacity chip** prints no exact volume for a marked vessel or for a burette or cylinder.
+- **The notebook** states no amount from a reaction that used up the unknown or left it over,
+  because the acid left after an overshoot tells the true titre.
+
+The only route left is adding up the notebook's per-pour lines ("Poured 0.25 mL from Burette…").
+Every action is logged by rule (CLAUDE.md §7), so they stay.

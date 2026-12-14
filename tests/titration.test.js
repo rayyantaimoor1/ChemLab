@@ -16,7 +16,7 @@ import { createActions } from '../src/core/actions.js';
 import { createExperimentRunner, STATUS, JUDGEMENT } from '../src/core/experiments.js';
 import { indicatorReading, bandAt } from '../src/core/indicators.js';
 import { describeAmounts } from '../src/core/amounts-notebook.js';
-import { amountRows } from '../src/ui/amounts-look.js';
+import { amountRows, limitingText } from '../src/ui/amounts-look.js';
 import experimentData from '../src/data/experiments.json' with { type: 'json' };
 
 function lab(concentrationM = 0.11) {
@@ -167,22 +167,29 @@ test('the guided titration runs end to end, and compares the answer within 2%', 
     assert.notEqual(judged.judgement, JUDGEMENT.WRONG, judged.message);
     return judged;
   };
+  // A careful student reads the burette at eye level, to two decimal
+  // places: what the scale truly shows (stage 2.5).
+  const read = () => {
+    const truth = (50 - bench.vessels.burette_1.getVolumeMl()).toFixed(2);
+    const result = bench.actions.readScale('burette_1', truth, { eye: 'level' });
+    judge({ action: 'enterReading', containerId: 'burette_1', reading: result.reading, endPoint: result.endPoint, eye: 'level' });
+    return Number(truth);
+  };
   const titres = [];
   bench.actions.addChemical('burette_1', 'hcl_0_1m', 50);
   judge({ action: 'addChemical', containerId: 'burette_1', chemicalId: 'hcl_0_1m', amountMl: 50 });
   for (const [run, flask] of flaskIds.entries()) {
-    if (run > 0) bench.actions.addChemical('burette_1', 'hcl_0_1m', 50 - bench.vessels.burette_1.getVolumeMl()); // top up
     bench.actions.addChemical(flask, 'naoh_unknown', 25);
     judge({ action: 'addChemical', containerId: flask, chemicalId: 'naoh_unknown', amountMl: 25 });
     bench.actions.addChemical(flask, 'phenolphthalein_1pct', 0.1);
     judge({ action: 'addChemical', containerId: flask, chemicalId: 'phenolphthalein_1pct', amountMl: 0.1 });
-    let titre = 0;
+    if (run > 0) bench.actions.addChemical('burette_1', 'hcl_0_1m', 50 - bench.vessels.burette_1.getVolumeMl()); // top up
+    const start = read();
     while (indicatorReading(bench.vessels[flask].snapshot(), bench.engine.getChemical).colorName !== 'colourless') {
-      titre += bench.actions.pour('burette_1', flask, 0.05).poured;
+      bench.actions.pour('burette_1', flask, 0.05);
       judge({ action: 'pour', fromId: 'burette_1', toId: flask, amountMl: 0.05 });
     }
-    titres.push(titre);
-    judge({ action: 'recordObservation', text: `Titre ${titre.toFixed(2)} mL` });
+    titres.push(read() - start);
   }
   const average = titres.reduce((a, b) => a + b, 0) / titres.length;
   const answer = Math.round(((0.1 * average) / 25) * 1000) / 1000;
@@ -212,7 +219,27 @@ test('an answer outside 2% is said to be outside, with the true value', () => {
   assert.equal(runner.recordAction({ action: 'enterResult', value: 'abc' }).judgement, JUDGEMENT.WRONG);
   runner.recordAction({ action: 'enterResult', value: 0.104 });
   assert.equal(runner.getState().result.within, false);
-  assert.match(notebook.join('\n'), /as 0\.104 M\. The true value was 0\.1 M: your answer is 4\.0% away, outside the 2% allowed\./);
+  // Within three times the allowance is a near-miss (stage 2.5); with no
+  // reading taken there is nothing about technique to blame.
+  assert.equal(runner.getState().result.nearMiss, true);
+  assert.match(notebook.join('\n'), /as 0\.104 M\. The true value was 0\.1 M: your answer is 4\.0% away, outside the 2% allowed - a near-miss\. Your readings and end points were all good, so check the calculation\./);
+});
+
+test('an answer far outside the allowance is not a near-miss', () => {
+  const engine = createEngine();
+  engine.setUnknownConcentration('naoh_unknown', 0.1);
+  const runner = createExperimentRunner({
+    experiments: [{
+      id: 'x', title: 'x', level: 'fsc', objective: 'o', apparatus: [], reagents: ['naoh_unknown'], expectedResult: {}, theory: 't',
+      steps: [{ n: 1, instruction: 'Enter it.', hint: 'h', onWrongAction: 'w',
+        requiredAction: { type: 'enterResult', chemicalId: 'naoh_unknown', quantity: 'concentrationM', unit: 'M', label: 'the concentration', tolerancePct: 2 } }],
+    }],
+    getChemical: engine.getChemical,
+  });
+  runner.start('x');
+  runner.recordAction({ action: 'enterResult', value: 0.13 });
+  assert.equal(runner.getState().result.nearMiss, false);
+  assert.doesNotMatch(runner.getState().result.text, /near-miss/);
 });
 
 test('filling the burette in two pours meets "at least 30 mL" as well as one pour does', () => {
@@ -226,4 +253,116 @@ test('filling the burette in two pours meets "at least 30 mL" as well as one pou
   bench.actions.addChemical('burette_1', 'hcl_0_1m', 25);
   const second = runner.recordAction({ action: 'addChemical', containerId: 'burette_1', chemicalId: 'hcl_0_1m', amountMl: 25 });
   assert.equal(second.judgement, JUDGEMENT.CORRECT);
+});
+
+/* ---------------- technique (stage 2.5) ---------------- */
+
+/**
+ * Runs the guided titration three times. `careful` reads at eye level to
+ * two decimal places and adds the acid a drop at a time; careless runs the
+ * acid in 1.5 mL at a time to the end and reads from above, carelessly.
+ */
+function guidedTitration(careful) {
+  const bench = lab(0.11);
+  const runner = createExperimentRunner({
+    experiments: experimentData,
+    getContainer: (id) => bench.vessels[id],
+    getChemical: bench.engine.getChemical,
+    onNotebookEntry: (e) => bench.notebook.push(e.text),
+  });
+  runner.start('exp_acid_base_titration');
+  bench.make('flask_2', 'Conical flask', 'flask', 250);
+  bench.make('flask_3', 'Conical flask', 'flask', 250);
+  const judge = (action) => runner.recordAction(action);
+  const read = (typed, eye) => {
+    const result = bench.actions.readScale('burette_1', typed, { eye });
+    judge({ action: 'enterReading', containerId: 'burette_1', reading: result.reading, endPoint: result.endPoint, eye });
+    return Number(typed);
+  };
+  const truth = () => 50 - bench.vessels.burette_1.getVolumeMl();
+  bench.actions.addChemical('burette_1', 'hcl_0_1m', 50);
+  judge({ action: 'addChemical', containerId: 'burette_1', chemicalId: 'hcl_0_1m', amountMl: 50 });
+  const titres = [];
+  for (const [run, flask] of ['flask_1', 'flask_2', 'flask_3'].entries()) {
+    bench.actions.addChemical(flask, 'naoh_unknown', 25);
+    judge({ action: 'addChemical', containerId: flask, chemicalId: 'naoh_unknown', amountMl: 25 });
+    bench.actions.addChemical(flask, 'phenolphthalein_1pct', 0.1);
+    judge({ action: 'addChemical', containerId: flask, chemicalId: 'phenolphthalein_1pct', amountMl: 0.1 });
+    if (run > 0) bench.actions.addChemical('burette_1', 'hcl_0_1m', 50 - bench.vessels.burette_1.getVolumeMl());
+    // Careless: "0" for 0.00 - the right number, written too coarsely.
+    const start = read(careful ? truth().toFixed(2) : String(Math.round(truth())), careful ? 'level' : 'above');
+    const step = careful ? 0.05 : 1.5;
+    while (indicatorReading(bench.vessels[flask].snapshot(), bench.engine.getChemical).colorName !== 'colourless') {
+      bench.actions.pour('burette_1', flask, step);
+      judge({ action: 'pour', fromId: 'burette_1', toId: flask, amountMl: step });
+    }
+    // Careless: read from above, a tenth out, and to one decimal place.
+    const final = read(careful ? truth().toFixed(2) : (truth() - 0.1).toFixed(1), careful ? 'level' : 'above');
+    titres.push(final - start);
+  }
+  const average = titres.reduce((a, b) => a + b, 0) / titres.length;
+  judge({ action: 'enterResult', value: Math.round(((0.1 * average) / 25) * 10000) / 10000 });
+  return { result: runner.getState().result, notebook: bench.notebook.join('\n') };
+}
+
+test('a careful titration matches the reference, with nothing to improve', () => {
+  const { result } = guidedTitration(true);
+  assert.equal(result.within, true);
+  assert.deepEqual(result.reasons, []);
+});
+
+test('a careless titration is a near-miss, and says why', () => {
+  const { result, notebook } = guidedTitration(false);
+  assert.equal(result.within, false);
+  assert.equal(result.nearMiss, true, result.text);
+  const why = result.reasons.join(' ');
+  assert.match(why, /written to the wrong precision/);
+  assert.match(why, /did not match the scale.*parallax/);
+  assert.match(why, /You ran past the end point in titrations 1 \(about \d+ drops, [\d.]+ mL\), 2 \(.*\) and 3 \(.*\), so those titres were too large/);
+  assert.match(notebook, /a near-miss\. Why:/);
+});
+
+test('reading the burette never tells the student where the end point was', () => {
+  const { notebook } = guidedTitration(false);
+  const readingLines = notebook.split('\n').filter((line) => line.startsWith('You read the Burette'));
+  assert.ok(readingLines.length === 6);
+  for (const line of readingLines) assert.doesNotMatch(line, /end point|drops? past|short/);
+});
+
+test('a burette reading is checked to its curated precision', () => {
+  const bench = lab(0.11);
+  bench.actions.addChemical('burette_1', 'hcl_0_1m', 40);
+  const say = (typed, options) => bench.actions.readScale('burette_1', typed, options).notebookText;
+  assert.match(say('10.00'), /Right, and written to the 0\.05 mL a burette is read to/);
+  assert.match(say('10.0'), /right reading, but write it to the 0\.05 mL a burette is read to: 10\.00 mL/);
+  assert.match(say('10.02'), /read only to the nearest 0\.05 mL/);
+  assert.match(say('9.80'), /true reading is 10\.00 mL: yours is 0\.20 mL too low\.$/);
+  // Parallax is named only when the reading is what the scale showed from there.
+  assert.match(say('9.95', { eye: 'above', seen: 9.95 }), /that is parallax/);
+  assert.doesNotMatch(say('7.00', { eye: 'above', seen: 9.95 }), /parallax/);
+  assert.match(say('ten'), /write it as a number, such as 10\.00 mL/);
+});
+
+/* ---------------- nothing gives the titre away (stage 2.5) ---------------- */
+
+test('running past the end point does not state the acid left over, which would give the titre away', () => {
+  const { actions } = lab(0.1);
+  actions.addChemical('flask_1', 'naoh_unknown', 25);
+  const result = actions.addChemical('flask_1', 'hcl_0_1m', 26); // 1 mL past
+  assert.match(result.notebookText, /hydrochloric acid, 0\.1 M \(standard\) was in excess, and some of it is left\./i);
+  assert.doesNotMatch(result.notebookText, /mmol|0\.1 mmol/);
+});
+
+test('a flask made from the unknown shows no amounts at all, only the unknown\'s own note', () => {
+  const { actions, vessels, engine } = lab(0.1);
+  actions.addChemical('flask_1', 'naoh_unknown', 25);
+  actions.addChemical('flask_1', 'hcl_0_1m', 30);
+  const rows = Object.fromEntries(amountRows(
+    vessels.flask_1.getContents().map((c) => ({ chemicalId: c.id, amount: c.amount, unit: c.unit, mol: c.mol })),
+    engine.getChemical,
+    { hideAll: true },
+  ));
+  for (const words of Object.values(rows)) assert.doesNotMatch(words, /\d/);
+  assert.equal(limitingText({ usedUp: ['naoh_unknown'], leftOver: [{ id: 'hcl_0_1m', mol: 0.0005 }] }, engine.getChemical)
+    .includes('0.5'), false);
 });
