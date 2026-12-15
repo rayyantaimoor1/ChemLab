@@ -1392,11 +1392,11 @@
       }
     ],
     "expectedResult": {
-      "beakerObservation": "A grey curdy scum forms instead of a lather.",
+      "beakerObservation": "A white curdy scum forms instead of a lather.",
       "tubeObservation": "No observable change. The detergent lathers normally with no scum.",
       "observation": "Soap forms scum with permanent hard water because calcium ions grip two soap molecules at once and the result will not dissolve. The synthetic detergent does not, because its sulfonate head forms a calcium salt that stays dissolved."
     },
-    "theory": "Soap is the sodium salt of a long fatty acid, and calcium ions in hard water bind two soap molecules at once, forming an insoluble grey scum instead of a lather — every scrap of soap turned into scum is soap that did no washing. Synthetic detergents are built the same way, with a water-loving head and a grease-loving tail, but the head is a sulfonate rather than a carboxylate, and the calcium salt of a sulfonate stays dissolved. That single difference is why detergents lather in hard water where soap only makes scum.",
+    "theory": "Soap is the sodium salt of a long fatty acid, and calcium ions in hard water bind two soap molecules at once, forming an insoluble white scum instead of a lather — every scrap of soap turned into scum is soap that did no washing. Synthetic detergents are built the same way, with a water-loving head and a grease-loving tail, but the head is a sulfonate rather than a carboxylate, and the calcium salt of a sulfonate stays dissolved. That single difference is why detergents lather in hard water where soap only makes scum.",
     "source": "Punjab Curriculum and Textbook Board, Chemistry XII — soaps and detergents compared; reaction data from rxn_soap_hard_water and rxn_none_detergent_hard_water in reactions.json",
     "viva": [
       {
@@ -1770,13 +1770,13 @@
         "requiredAction": { "type": "recordObservation" },
         "observe": { "reaction": "rxn_qa_group3_iron" },
         "hint": "Describe the colour and texture of the precipitate.",
-        "onWrongAction": "Finish by recording the reddish brown precipitate — its colour alone is often enough to identify it."
+        "onWrongAction": "Finish by recording the orange-brown precipitate — its colour alone is often enough to identify it."
       }
     ],
     "expectedResult": {
-      "precipitateColour": "reddish brown",
+      "precipitateColour": "orange-brown",
       "precipitateName": "iron(III) hydroxide",
-      "observation": "A reddish brown gelatinous precipitate of iron(III) hydroxide forms."
+      "observation": "An orange-brown gelatinous precipitate of iron(III) hydroxide forms."
     },
     "theory": "Ammonia is used rather than sodium hydroxide at this stage of the scheme deliberately: it is a weak base, so it precipitates iron(III), aluminium and chromium(III) hydroxides without then dissolving the amphoteric ones the way excess sodium hydroxide would. Iron(III) hydroxide's reddish brown colour is distinctive enough that this group is often identifiable by colour alone, before any confirmatory test is run.",
     "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — Group III, the ammonia group; reaction data from rxn_qa_group3_iron in reactions.json",

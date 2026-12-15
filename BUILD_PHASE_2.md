@@ -151,6 +151,23 @@ and keeps catching them as content grows.
 reactions has at least one opened web source; each open question is settled or recorded as
 unsettled in batch.md.
 
+> **Done (2026-12-15).** The record is in `batch.md` §14.
+> - **The 30 reactions:** 17 had no opened web source and each now has one. Every one confirms the
+>   products and the main observation. 149 of the 405 rules now carry an opened page.
+> - **What the pages disagreed with,** six wordings in all, went to the owner, who approved every
+>   change:
+>   - soap scum is white;
+>   - iron(III) hydroxide is orange-brown;
+>   - carbon dioxide is dangerous only where it builds up;
+>   - the azo dye is not called a direct dye;
+>   - the nickel test is done with a little ammonia;
+>   - boiling "does not remove" permanent hardness.
+>
+>   Five notebook sentences moved; they were read and re-approved.
+> - **The 16 open questions:** 8 settled from an opened page (2 of them partly). The other 8 are
+>   recorded as unsettled because no page that could be opened answers them.
+> - Validator: no errors. Golden tests pass.
+
 ---
 
 ## Stage 2.2 — Amounts and stoichiometry

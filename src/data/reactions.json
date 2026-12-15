@@ -160,7 +160,11 @@
     "molecularAnimation": "anim_precipitation_agcl",
     "explanation": "Ag⁺ ions from the silver nitrate meet Cl⁻ ions from the sodium chloride and form silver chloride, which is insoluble and appears as a white curdy precipitate. Na⁺ and NO₃⁻ remain in solution as spectator ions. This is the standard laboratory test for chloride ions. If the precipitate is left in sunlight it slowly darkens to grey or purple, because light breaks silver chloride down into silver metal.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for anions and solubility rules; CRC Handbook of Chemistry and Physics, 97th ed. (solubility and photosensitivity of silver chloride)"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for anions and solubility rules; CRC Handbook of Chemistry and Physics, 97th ed. (solubility and photosensitivity of silver chloride)",
+    "sources": [
+      { "ref": "Wikipedia — Silver chloride (AgNO3 + NaCl → AgCl + NaNO3; opaque white precipitate; a common test for chloride; darkens in light as it breaks down to silver)", "url": "https://en.wikipedia.org/wiki/Silver_chloride", "checked": "2026-12-15", "covers": ["products", "equation", "precipitate", "explanation"] },
+      { "ref": "Jim Clark, chemguide 14-16 — Testing for negative ions (silver nitrate gives a white precipitate with chloride)", "url": "https://www.chemguide.co.uk/14to16/analysis/anions.html", "checked": "2026-12-15", "covers": ["precipitate"] }
+    ]
   },
   {
     "id": "rxn_displacement_zn_hcl",
@@ -228,7 +232,10 @@
     "molecularAnimation": null,
     "explanation": "Zinc is above copper in the reactivity series, so it takes the sulfate for itself and pushes the copper out. Each zinc atom gives up two electrons and enters the solution as Zn²⁺; the Cu²⁺ ions take those electrons and become copper metal, which settles on the zinc as a reddish-brown coating. The blue colour fades as the copper(II) ions leave the solution, which is the clearest sign the reaction is working. The mixture warms up because the reaction gives out heat.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 9 — Chemical Reactivity, the reactivity series and displacement reactions"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 9 — Chemical Reactivity, the reactivity series and displacement reactions",
+    "sources": [
+      { "ref": "Wikipedia — Single displacement reaction (Zn + CuSO4 → ZnSO4 + Cu; a metal higher on the series displaces one below it; these reactions are exothermic)", "url": "https://en.wikipedia.org/wiki/Single_displacement_reaction", "checked": "2026-12-15", "covers": ["products", "equation", "explanation"] }
+    ]
   },
   {
     "id": "rxn_displacement_fe_cuso4",
@@ -775,7 +782,11 @@
     "molecularAnimation": null,
     "explanation": "This is the standard test for an ammonium salt. Any alkali will displace ammonia from an ammonium compound, but the mixture has to be warmed before enough gas comes off to detect — which is why nothing much happens in this vessel until the burner is turned on. Ammonia is the only common alkaline gas, so damp red litmus paper turning blue at the mouth of the tube identifies it beyond doubt.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — Acids, Bases and Salts, tests for ammonium salts"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — Acids, Bases and Salts, tests for ammonium salts",
+    "sources": [
+      { "ref": "Jim Clark, chemguide 14-16 — Testing for positive ions (NH4Cl + NaOH → NaCl + NH3 + H2O on warming gently; the ammonia turns damp red litmus paper blue; the test for ammonium ions)", "url": "https://www.chemguide.co.uk/14to16/analysis/cations.html", "checked": "2026-12-15", "covers": ["products", "equation", "conditions", "gas", "explanation"] },
+      { "ref": "Jim Clark, chemguide 14-16 — Testing for gases (ammonia is the only alkaline gas met at this level)", "url": "https://www.chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-15", "covers": ["gas", "explanation"] }
+    ]
   },
   {
     "id": "rxn_precipitation_bacl2_na2so4",
@@ -805,7 +816,11 @@
     "molecularAnimation": null,
     "explanation": "This is the standard test for the sulfate ion. Barium sulfate is one of the most insoluble salts known, so the moment Ba²⁺ ions meet SO₄²⁻ ions a dense white precipitate appears. Sodium and chloride take no part and stay dissolved as spectator ions. In a real analysis the sample is acidified with hydrochloric acid first, so that a carbonate — which would also give a white precipitate — is destroyed before the barium chloride is added.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for anions, the barium chloride test for sulfate"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for anions, the barium chloride test for sulfate",
+    "sources": [
+      { "ref": "Jim Clark, chemguide 14-16 — Testing for negative ions (Ba2+ + SO4 2- → BaSO4, a white precipitate; acidify with dilute hydrochloric acid first so carbonate is removed)", "url": "https://www.chemguide.co.uk/14to16/analysis/anions.html", "checked": "2026-12-15", "covers": ["products", "precipitate", "explanation"] },
+      { "ref": "Wikipedia — Barium sulfate (one of the most insoluble sulfates; used as a test for sulfate)", "url": "https://en.wikipedia.org/wiki/Barium_sulfate", "checked": "2026-12-15", "covers": ["explanation"] }
+    ]
   },
   {
     "id": "rxn_precipitation_agno3_ki",
@@ -874,7 +889,11 @@
     "molecularAnimation": null,
     "explanation": "Adding sodium hydroxide to a solution of a metal salt is the standard way of identifying the metal ion, because most metal hydroxides are insoluble and each has its own colour. Copper(II) gives this pale blue jelly-like precipitate, and no other common ion looks like it. The clear blue solution turning into a blue solid that will not settle quickly is the giveaway. Warming the precipitate turns it black as it loses water and becomes copper(II) oxide.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for cations using sodium hydroxide"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for cations using sodium hydroxide",
+    "sources": [
+      { "ref": "Jim Clark, chemguide 14-16 — Testing for positive ions (Cu2+ with a few drops of sodium hydroxide: pale blue precipitate)", "url": "https://www.chemguide.co.uk/14to16/analysis/cations.html", "checked": "2026-12-15", "covers": ["precipitate"] },
+      { "ref": "Wikipedia — Copper(II) hydroxide (a pale blue solid; it decomposes to black copper(II) oxide on heating)", "url": "https://en.wikipedia.org/wiki/Copper(II)_hydroxide", "checked": "2026-12-15", "covers": ["products", "explanation"] }
+    ]
   },
   {
     "id": "rxn_precipitation_feso4_naoh",
@@ -909,7 +928,7 @@
     "type": "precipitation",
     "effects": {
       "colorToHex": "#A0522D",
-      "precipitate": "reddish brown iron(III) hydroxide",
+      "precipitate": "orange-brown iron(III) hydroxide",
       "gas": null,
       "bubbles": false,
       "smoke": false,
@@ -918,9 +937,13 @@
     },
     "hazard": null,
     "molecularAnimation": null,
-    "explanation": "The test for the iron(III) ion, and the one that makes the pair of iron tests worth doing together: iron(II) gives a dirty green precipitate and iron(III) this unmistakable reddish brown. Notice the equation needs three hydroxides rather than two, because the iron here carries a 3+ charge instead of 2+. What forms is essentially rust.",
+    "explanation": "The test for the iron(III) ion, and the one that makes the pair of iron tests worth doing together: iron(II) gives a dirty green precipitate and iron(III) this unmistakable orange-brown. Notice the equation needs three hydroxides rather than two, because the iron here carries a 3+ charge instead of 2+. What forms is essentially rust.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for cations using sodium hydroxide"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for cations using sodium hydroxide",
+    "sources": [
+      { "ref": "Jim Clark, chemguide 14-16 — Testing for positive ions (Fe3+: orange-brown precipitate; Fe2+: dirty green precipitate)", "url": "https://www.chemguide.co.uk/14to16/analysis/cations.html", "checked": "2026-12-15", "covers": ["precipitate", "explanation"] },
+      { "ref": "Wikipedia — Iron(III) oxide-hydroxide (made from FeCl3 and NaOH; often called iron(III) hydroxide; met in rust)", "url": "https://en.wikipedia.org/wiki/Iron(III)_oxide-hydroxide", "checked": "2026-12-15", "covers": ["products", "explanation"] }
+    ]
   },
   {
     "id": "rxn_precipitation_mgcl2_naoh",
@@ -1037,7 +1060,10 @@
     "molecularAnimation": null,
     "explanation": "Oxidation in its oldest and simplest sense: a substance gaining oxygen. Each magnesium atom loses two electrons to an oxygen atom, so magnesium is oxidised and oxygen is reduced — the two always happen together, which is why these are called redox reactions. The white ash left behind is magnesium oxide, and it weighs MORE than the magnesium you started with, because the oxygen has been added to it.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 9 — Electrochemistry, oxidation and reduction; Chemistry 9 — Chemical Reactivity, reactions of metals with oxygen"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 9 — Electrochemistry, oxidation and reduction; Chemistry 9 — Chemical Reactivity, reactions of metals with oxygen",
+    "sources": [
+      { "ref": "LibreTexts — Burning Magnesium, lecture demonstration (2Mg + O2 → 2MgO; very bright white light; a white powder of magnesium oxide is left)", "url": "https://chem.libretexts.org/Bookshelves/Ancillary_Materials/Demos_Techniques_and_Experiments/Lecture_Demonstrations/Burning_Magnesium", "checked": "2026-12-15", "covers": ["products", "equation", "precipitate"] }
+    ]
   },
   {
     "id": "rxn_oxidation_cu_o2",
@@ -1116,7 +1142,10 @@
     "molecularAnimation": null,
     "explanation": "Halogen displacement is redox seen through electrons rather than oxygen. Chlorine is more reactive than bromine, so it takes the electrons: each chlorine atom gains an electron to become a chloride ion (chlorine is reduced), while each bromide ion loses one to become bromine (the bromide is oxidised). You can follow it by colour alone — a nearly colourless mixture turns orange-brown as bromine appears.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 9 — Chemical Reactivity, reactivity of the halogens; Electrochemistry, redox as electron transfer"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 9 — Chemical Reactivity, reactivity of the halogens; Electrochemistry, redox as electron transfer",
+    "sources": [
+      { "ref": "Wikipedia — Single displacement reaction (Cl2 + 2NaBr → 2NaCl + Br2, the same ions; a less reactive halogen cannot replace a more reactive one; the chlorine is reduced and the bromide oxidised)", "url": "https://en.wikipedia.org/wiki/Single_displacement_reaction", "checked": "2026-12-15", "covers": ["products", "explanation"] }
+    ]
   },
   {
     "id": "rxn_displacement_cl2_ki",
@@ -1192,7 +1221,10 @@
     "molecularAnimation": null,
     "explanation": "Rusting is the slow oxidation of iron, and it needs BOTH oxygen and water — leave either one out and it does not happen, which is what the two entries alongside this one show. The iron loses electrons to oxygen, so the iron is oxidised. What makes rust so destructive compared with the oxide layer on aluminium is that it flakes off instead of sealing the surface, so fresh iron keeps being exposed. Painting, greasing, galvanising and sacrificial protection all work by keeping oxygen and water away from the metal, or by giving them something more reactive to attack instead.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 9 — Electrochemistry, corrosion of iron and methods of its prevention"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 9 — Electrochemistry, corrosion of iron and methods of its prevention",
+    "sources": [
+      { "ref": "Wikipedia — Rust (iron in contact with water and oxygen rusts, and is little affected by either alone; hydrated iron(III) oxides, red-orange to reddish-brown; flaky, so fresh iron is exposed; iron gives up electrons; paint, galvanising and sacrificial anodes protect it)", "url": "https://en.wikipedia.org/wiki/Rust", "checked": "2026-12-15", "covers": ["products", "conditions", "precipitate", "explanation"] }
+    ]
   },
   {
     "id": "rxn_none_fe_o2_dry",
@@ -1309,7 +1341,8 @@
     "levels": ["matric", "fsc"],
     "source": "Punjab Curriculum and Textbook Board, Chemistry 9 — Electrochemistry, electrolysis of brine and the Nelson cell",
     "sources": [
-      { "ref": "Wikipedia — Electrolysis of water (the gases are proportional to the total electrical charge passed; electrolysis of pure water proceeds slowly, limited by its conductivity)", "url": "https://en.wikipedia.org/wiki/Electrolysis_of_water", "checked": "2026-11-20", "covers": ["gasRate"] }
+      { "ref": "Wikipedia — Electrolysis of water (the gases are proportional to the total electrical charge passed; electrolysis of pure water proceeds slowly, limited by its conductivity)", "url": "https://en.wikipedia.org/wiki/Electrolysis_of_water", "checked": "2026-11-20", "covers": ["gasRate"] },
+      { "ref": "Jim Clark, chemguide 14-16 — Electrolysis of solutions (reasonably concentrated sodium chloride gives chlorine at the anode, very dilute gives oxygen, in between a mixture)", "url": "https://www.chemguide.co.uk/14to16/electrolysis/solutions1.html", "checked": "2026-12-15", "covers": ["products", "gas"] }
     ]
   },
   {
@@ -1481,9 +1514,12 @@
     },
     "hazard": null,
     "molecularAnimation": null,
-    "explanation": "Carbon burning in plenty of air glows red and gives carbon dioxide. The words IN PLENTY OF AIR matter: where the air supply is restricted the same carbon burns to carbon monoxide instead, a colourless and odourless gas that stops blood carrying oxygen and kills people in rooms with badly ventilated heaters. Same fuel, same element, and the only difference is how much oxygen reaches it. Carbon dioxide itself is not poisonous, but it is the main greenhouse gas driving climate change.",
+    "explanation": "Carbon burning in plenty of air glows red and gives carbon dioxide. The words IN PLENTY OF AIR matter: where the air supply is restricted the same carbon burns to carbon monoxide instead, a colourless and odourless gas that stops blood carrying oxygen and kills people in rooms with badly ventilated heaters. Same fuel, same element, and the only difference is how much oxygen reaches it. Carbon dioxide is harmless at the level in ordinary air, though it is dangerous in a closed space where it builds up, and it is the main greenhouse gas driving climate change.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — The Atmosphere, complete and incomplete combustion"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — The Atmosphere, complete and incomplete combustion",
+    "sources": [
+      { "ref": "Science Notes — Is carbon dioxide poisonous? (not poisonous normally; poisonous at high concentrations)", "url": "https://sciencenotes.org/is-carbon-dioxide-poisonous/", "checked": "2026-12-15", "covers": ["explanation"] }
+    ]
   },
   {
     "id": "rxn_acidrain_co2_water",
@@ -1603,7 +1639,10 @@
     "molecularAnimation": null,
     "explanation": "This is why the hardness is called TEMPORARY: boiling alone destroys it. Calcium hydrogencarbonate is only stable while it is cold and dissolved, so heating breaks it apart into insoluble calcium carbonate, water and carbon dioxide. The calcium that made the water hard leaves the solution as a white solid — which is the limescale that furs up kettles, blocks hot water pipes and coats heating elements. Notice that the vessel does nothing until it actually reaches 100 °C.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — Water, removal of temporary hardness by boiling"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — Water, removal of temporary hardness by boiling",
+    "sources": [
+      { "ref": "Wikipedia — Hard water (boiling turns hydrogencarbonate into carbonate and precipitates calcium carbonate; the limescale in kettles)", "url": "https://en.wikipedia.org/wiki/Hard_water", "checked": "2026-12-15", "covers": ["products", "conditions", "explanation"] }
+    ]
   },
   {
     "id": "rxn_hardness_clark_method",
@@ -1646,9 +1685,13 @@
     },
     "hazard": null,
     "molecularAnimation": null,
-    "explanation": "Permanent hardness is the kind boiling cannot touch, so it has to be dealt with chemically. Washing soda supplies carbonate ions, which grab the calcium out of solution as insoluble calcium carbonate and leave harmless sodium sulfate behind. With the calcium gone the water lathers properly instead of forming scum, which is exactly why washing soda has been added to laundry for generations. Compare this with boiling, which does nothing at all to permanent hardness.",
+    "explanation": "Permanent hardness is the kind boiling cannot touch, so it has to be dealt with chemically. Washing soda supplies carbonate ions, which grab the calcium out of solution as insoluble calcium carbonate and leave harmless sodium sulfate behind. With the calcium gone the water lathers properly instead of forming scum, which is exactly why washing soda has been added to laundry for generations. Compare this with boiling, which does not remove permanent hardness.",
     "levels": ["matric", "fsc"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — Water, removal of permanent hardness using washing soda"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — Water, removal of permanent hardness using washing soda",
+    "sources": [
+      { "ref": "Wikipedia — Water softening, washing soda method (sodium carbonate turns calcium and magnesium sulfates and chlorides into carbonates, which precipitate)", "url": "https://en.wikipedia.org/wiki/Water_softening", "checked": "2026-12-15", "covers": ["products", "precipitate", "explanation"] },
+      { "ref": "Wikipedia — Hard water (permanent hardness is calcium and magnesium sulfate or chloride, and is generally difficult to remove by boiling)", "url": "https://en.wikipedia.org/wiki/Hard_water", "checked": "2026-12-15", "covers": ["explanation"] }
+    ]
   },
   {
     "id": "rxn_catalysis_h2o2_mno2",
@@ -3128,7 +3171,11 @@
     "molecularAnimation": null,
     "explanation": "The most sensitive test for iron(III) there is — a trace turns the whole solution blood red, so it will find rust dissolved in water at concentrations nothing else would show. It is also the standard equilibrium demonstration: the double arrow is real, and adding more iron(III) OR more thiocyanate deepens the colour, while removing either fades it. That is Le Chatelier's principle in a form you can photograph, which is why this exact pair appears in every equilibrium chapter.",
     "levels": ["fsc", "bs"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Transition Elements, complex ions; Chemistry XI — Chemical Equilibrium, Le Chatelier's principle"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Transition Elements, complex ions; Chemistry XI — Chemical Equilibrium, Le Chatelier's principle",
+    "sources": [
+      { "ref": "Jim Clark, chemguide — Iron (thiocyanate gives an intense blood red solution of [Fe(SCN)(H2O)5]2+; an extremely sensitive test for iron(III))", "url": "https://www.chemguide.co.uk/inorganic/transition/iron.html", "checked": "2026-12-15", "covers": ["products", "colour", "explanation"] },
+      { "ref": "University of Wisconsin–Madison, chemistry demonstrations — Iron(III) thiocyanate complex ion equilibrium (the colour darkens with excess iron(III) and with excess thiocyanate)", "url": "https://www2.chem.wisc.edu/deptfiles/genchem/demonstrations/Gen_Chem_Pages/20transmetalpage/iron_(iii)_thiocyanate_com.htm", "checked": "2026-12-15", "covers": ["explanation"] }
+    ]
   },
   {
     "id": "rxn_redox_fe3_iodide",
@@ -3277,7 +3324,10 @@
     "molecularAnimation": null,
     "explanation": "The purple simply vanishes. Manganese falls from +7 all the way to +2 — five oxidation states in a single step — and manganese(II) is so faintly pink that it reads as colourless. That disappearing act makes permanganate SELF-INDICATING: in a titration you add it until one drop leaves a permanent pale pink, and no separate indicator is needed at all. The acid must be sulfuric; hydrochloric would be oxidised to chlorine instead and ruin the result, which is a favourite examination question.",
     "levels": ["fsc", "bs"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Transition Elements, permanganate as an oxidising agent and redox titrations"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Transition Elements, permanganate as an oxidising agent and redox titrations",
+    "sources": [
+      { "ref": "LibreTexts, Trinity Christian College lab manual — Iron determination by titration (the end point is the faintest pink that persists; phosphoric acid stops a yellowing that can mask it)", "url": "https://chem.libretexts.org/Courses/Trinity_Christian_College/Green_Chemistry_Lab_Manual_with_a_focus_on_building_Excel_skills/09%3A_Iron_Determination_by_Titration", "checked": "2026-12-15", "covers": ["explanation"] }
+    ]
   },
   {
     "id": "rxn_precipitation_cr3_naoh",
@@ -4347,7 +4397,7 @@
     "type": "precipitation",
     "effects": {
       "colorToHex": "#E8E2D2",
-      "precipitate": "a grey curdy scum instead of a lather",
+      "precipitate": "a white curdy scum instead of a lather",
       "gas": null,
       "bubbles": false,
       "smoke": false,
@@ -4356,9 +4406,13 @@
     },
     "hazard": null,
     "molecularAnimation": null,
-    "explanation": "Shake soap with hard water and you get no lather — just a grey curdy scum and a ring round the bath. Calcium carries two positive charges where sodium carried one, so it grips two soap molecules at once and the result will not dissolve. The soap that becomes scum has done no washing at all, and it goes on being wasted until every calcium ion in the water has been used up. Note which hard water this is: permanent hardness, from calcium sulfate, which BOILING WILL NOT REMOVE. Boiling deals only with the temporary kind.",
+    "explanation": "Shake soap with hard water and you get no lather — just a white curdy scum and a ring round the bath. Calcium carries two positive charges where sodium carried one, so it grips two soap molecules at once and the result will not dissolve. The soap that becomes scum has done no washing at all, and it goes on being wasted until every calcium ion in the water has been used up. Note which hard water this is: permanent hardness, from calcium sulfate, which BOILING WILL NOT REMOVE. Boiling deals only with the temporary kind.",
     "levels": ["matric", "fsc", "bs"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, action of hard water on soap; Chemistry X — Water, hardness"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, action of hard water on soap; Chemistry X — Water, hardness",
+    "sources": [
+      { "ref": "Wikipedia — Hard water (stearate ions with Ca2+ give insoluble calcium stearate; soap forms a white precipitate, soap scum, instead of a lather)", "url": "https://en.wikipedia.org/wiki/Hard_water", "checked": "2026-12-15", "covers": ["products", "precipitate", "explanation"] },
+      { "ref": "Wikipedia — Water softening (soap is wasted bonding with calcium ions; the solid is called soap scum or soap curd)", "url": "https://en.wikipedia.org/wiki/Water_softening", "checked": "2026-12-15", "covers": ["precipitate", "explanation"] }
+    ]
   },
   {
     "id": "rxn_none_detergent_hard_water",
@@ -4388,7 +4442,11 @@
     "molecularAnimation": null,
     "explanation": "Exactly the same brick-red result that ethanal gave, and for exactly the same reason: glucose has an aldehyde group, so it is a REDUCING SUGAR. Nothing new is being learnt here — a test met in a bottle of laboratory chemicals is being turned on something out of the kitchen, and it works. One subtlety worth knowing: almost all the glucose in the solution is curled into a ring at any moment, with only a trace in the open-chain aldehyde form. That trace is still enough, because as fast as it is used up more ring opens to replace it, until the whole sample has reacted.",
     "levels": ["fsc", "bs"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, reducing sugars and Fehling's test"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, reducing sugars and Fehling's test",
+    "sources": [
+      { "ref": "Wikipedia — Fehling's solution (the mixture is heated, and red copper(I) oxide precipitates)", "url": "https://en.wikipedia.org/wiki/Fehling%27s_solution", "checked": "2026-12-15", "covers": ["products", "conditions", "precipitate"] },
+      { "ref": "Wikipedia — Reducing sugar (monosaccharides such as glucose are reducing sugars because of their aldehyde group; a brick red copper(I) oxide precipitate)", "url": "https://en.wikipedia.org/wiki/Reducing_sugar", "checked": "2026-12-15", "covers": ["precipitate", "explanation"] }
+    ]
   },
   {
     "id": "rxn_none_fehlings_starch",
@@ -4418,7 +4476,12 @@
     "molecularAnimation": null,
     "explanation": "One drop of iodine into starch and the whole beaker goes blue-black instantly — the sharpest colour change in school chemistry, and sensitive enough to detect starch at a few parts per million. Be careful how you describe what has happened, because no bond has been made. The starch chain coils into a helix, and iodine molecules slide into the tube down the middle of it; the colour comes from being trapped, not from reacting. In a real laboratory you can prove that for yourself: warm the tube and the colour disappears as the helix unwinds, cool it and the colour comes straight back. A genuine reaction would not do that.",
     "levels": ["matric", "fsc", "bs"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, iodine test for starch"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, iodine test for starch",
+    "sources": [
+      { "ref": "Wikipedia — Iodine–starch test (intensely blue-black; triiodide held in the amylose helix; seen at very low iodine concentrations)", "url": "https://en.wikipedia.org/wiki/Iodine%E2%80%93starch_test", "checked": "2026-12-15", "covers": ["colour", "explanation"] },
+      { "ref": "LibreTexts — Starch and Iodine (amylose coils like a spring and the iodine slips inside the coil)", "url": "https://chem.libretexts.org/Bookshelves/Biological_Chemistry/Supplemental_Modules_(Biological_Chemistry)/Carbohydrates/Case_Studies/Starch_and_Iodine", "checked": "2026-12-15", "covers": ["explanation"] },
+      { "ref": "Microbe Notes — Iodine test (on heating the blue complex comes apart, and it forms again on cooling)", "url": "https://microbenotes.com/iodine-test", "checked": "2026-12-15", "covers": ["explanation"] }
+    ]
   },
   {
     "id": "rxn_hydrolysis_starch",
@@ -4532,7 +4595,10 @@
     "molecularAnimation": null,
     "explanation": "Pale blue turns violet, and a protein has been identified. What the test actually detects is the PEPTIDE LINK — the same C—N bond made in the last batch when the acid chloride met ammonia — because copper(II) is gripped by the nitrogens of several links at once and that grip changes its colour. Two consequences follow. A single amino acid gives nothing, since there is no link to grip; you need at least three joined together. And the deeper the violet, the more protein there is, which is how protein is measured rather than merely detected.",
     "levels": ["fsc", "bs"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, biuret test for proteins"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, biuret test for proteins",
+    "sources": [
+      { "ref": "Wikipedia — Biuret test (purple with protein; detects peptide bonds; at least three amino acids are needed for a clear colour; the depth of colour is proportional to the protein)", "url": "https://en.wikipedia.org/wiki/Biuret_test", "checked": "2026-12-15", "covers": ["colour", "explanation"] }
+    ]
   },
   {
     "id": "rxn_denaturation_protein_heat",
@@ -4554,7 +4620,10 @@
     "molecularAnimation": null,
     "explanation": "Warm it past about 60 °C and the clear solution sets to an opaque white solid — an egg cooking, watched as chemistry. Notice what has NOT happened: not one peptide link has broken. The chain is entirely intact; only the folding that held it in shape has been shaken apart, and the unfolded chains have tangled together and dropped out of solution. That is DENATURATION, and it explains why cooling will not undo it — the tangle simply cannot sort itself out again. In a real laboratory a biuret test on the cooked solid still comes out positive, which is the proof that the links survived. The same unfolding is what alcohol does to bacterial proteins, and it is why a disinfectant works.",
     "levels": ["fsc", "bs"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, denaturation of proteins"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — Macromolecules, denaturation of proteins",
+    "sources": [
+      { "ref": "Wikipedia — Denaturation (biochemistry) (cooked egg white turns opaque and solid as the denatured protein coagulates; the peptide bonds of the primary structure stay intact)", "url": "https://en.wikipedia.org/wiki/Denaturation_(biochemistry)", "checked": "2026-12-15", "covers": ["precipitate", "explanation"] }
+    ]
   },
   {
     "id": "rxn_solvay_precipitation",
@@ -4822,7 +4891,7 @@
     "type": "precipitation",
     "effects": {
       "colorToHex": "#E8E2D2",
-      "precipitate": "a grey curdy scum instead of a lather",
+      "precipitate": "a white curdy scum instead of a lather",
       "gas": null,
       "bubbles": false,
       "smoke": false,
@@ -4833,7 +4902,10 @@
     "molecularAnimation": null,
     "explanation": "Scum again, and the point is that soap cannot tell the two kinds of hardness apart. It is the CALCIUM that wrecks the lather, and calcium is calcium whether it arrived as the hydrogencarbonate or the sulfate. Where the two kinds differ is in how you get rid of them, not in what they do to your soap: this one is temporary hardness, so simply boiling the water first — or adding limewater by Clark's method — removes the calcium and the soap then lathers perfectly. Try that with the sulfate and nothing happens at all. Same symptom, different cure.",
     "levels": ["matric", "fsc", "bs"],
-    "source": "Punjab Curriculum and Textbook Board, Chemistry X — Water, temporary hardness and its removal; Chemistry XII — Macromolecules, action of hard water on soap"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry X — Water, temporary hardness and its removal; Chemistry XII — Macromolecules, action of hard water on soap",
+    "sources": [
+      { "ref": "Wikipedia — Hard water (stearate ions with Ca2+ give insoluble calcium stearate; soap forms a white precipitate, soap scum, instead of a lather)", "url": "https://en.wikipedia.org/wiki/Hard_water", "checked": "2026-12-15", "covers": ["precipitate"] }
+    ]
   },
   {
     "id": "rxn_none_detergent_temporary_hard_water",
@@ -5004,9 +5076,12 @@
     },
     "hazard": null,
     "molecularAnimation": null,
-    "explanation": "A rose-red solid appears at once, and almost nothing else on the periodic table does this. Dimethylglyoxime is a CHELATING ligand — one molecule that grips the metal at two points instead of one, like a claw — and the two-point grip is far harder to break than two separate ligands would be. What makes it a great test is the fit. The bite of those two nitrogens matches nickel's square arrangement almost exactly and matches very little else, so the reagent is selective in a way most are not. The precipitate is clean and its composition exact, which is why nickel is one of the few metals still determined by simply filtering, drying and weighing.",
+    "explanation": "A rose-red solid appears at once, and almost nothing else on the periodic table does this. Dimethylglyoxime is a CHELATING ligand — one molecule that grips the metal at two points instead of one, like a claw — and the two-point grip is far harder to break than two separate ligands would be. What makes it a great test is the fit. The bite of those two nitrogens matches nickel's square arrangement almost exactly and matches very little else, so the reagent is selective in a way most are not. The precipitate is clean and its composition exact, which is why nickel is one of the few metals still determined by simply filtering, drying and weighing. In practice the solution is made alkaline with a little ammonia first, because the reaction releases acid.",
     "levels": ["bs"],
-    "source": "Vogel's Textbook of Quantitative Chemical Analysis 6th ed. — gravimetric determination of nickel with dimethylglyoxime"
+    "source": "Vogel's Textbook of Quantitative Chemical Analysis 6th ed. — gravimetric determination of nickel with dimethylglyoxime",
+    "sources": [
+      { "ref": "LibreTexts — Characteristic reactions of nickel ions (dimethylglyoxime added to an ammoniacal solution of Ni(II) gives a rose-red precipitate)", "url": "https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Supplemental_Modules_(Analytical_Chemistry)/Qualitative_Analysis/Characteristic_Reactions_of_Select_Metal_Ions/Characteristic_Reactions_of_Nickel_Ions_(Ni)", "checked": "2026-12-15", "covers": ["precipitate", "explanation"] }
+    ]
   },
   {
     "id": "rxn_amphoteric_aloh3_naoh",
@@ -5029,7 +5104,11 @@
     "molecularAnimation": null,
     "explanation": "The white solid dissolves and the beaker goes clear — which should be surprising, because a hydroxide is a base and bases do not dissolve in alkali. Aluminium hydroxide does both: it dissolves in acid like any base, and it dissolves in alkali as though it were an acid. That is what AMPHOTERIC means. Industry lives on this one property. Bauxite is aluminium oxide contaminated with iron oxide, and hot alkali dissolves the aluminium and leaves the iron behind — the Bayer process, and the reason aluminium is cheap enough to make drink cans from.",
     "levels": ["fsc", "bs"],
-    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — amphoteric behaviour and the Bayer process"
+    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — amphoteric behaviour and the Bayer process",
+    "sources": [
+      { "ref": "Wikipedia — Aluminium hydroxide (amphoteric; Al(OH)3 + OH- → [Al(OH)4]-; the Bayer process dissolves bauxite in sodium hydroxide and leaves iron oxide)", "url": "https://en.wikipedia.org/wiki/Aluminium_hydroxide", "checked": "2026-12-15", "covers": ["products", "equation", "explanation"] },
+      { "ref": "Jim Clark, chemguide — Period 3 hydroxides (aluminium hydroxide gives a colourless solution of sodium tetrahydroxoaluminate with sodium hydroxide)", "url": "https://www.chemguide.co.uk/inorganic/period3/hydroxides.html", "checked": "2026-12-15", "covers": ["products", "explanation"] }
+    ]
   },
   {
     "id": "rxn_none_aloh3_ammonia",
@@ -5297,7 +5376,7 @@
     "type": "precipitation",
     "effects": {
       "colorToHex": "#A0522D",
-      "precipitate": "a reddish brown gelatinous solid",
+      "precipitate": "an orange-brown gelatinous solid",
       "gas": null,
       "bubbles": false,
       "smoke": false,
@@ -5306,7 +5385,7 @@
     },
     "hazard": null,
     "molecularAnimation": null,
-    "explanation": "With the first two groups filtered off, ammonia is added and the hydroxides of iron, aluminium and chromium come down together — reddish brown for iron, white for aluminium, grey-green for chromium, so this group can often be read by colour alone. Ammonia is used rather than sodium hydroxide on purpose, and for two reasons: it is a weak base, so it will not go on to dissolve the amphoteric aluminium and chromium hydroxides the way excess sodium hydroxide would, and used with ammonium chloride it keeps magnesium in solution for a later group.",
+    "explanation": "With the first two groups filtered off, ammonia is added and the hydroxides of iron, aluminium and chromium come down together — orange-brown for iron, white for aluminium, grey-green for chromium, so this group can often be read by colour alone. Ammonia is used rather than sodium hydroxide on purpose, and for two reasons: it is a weak base, so it will not go on to dissolve the amphoteric aluminium and chromium hydroxides the way excess sodium hydroxide would, and used with ammonium chloride it keeps magnesium in solution for a later group.",
     "levels": ["bs"],
     "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — Group III, the ammonia group"
   },
@@ -6041,7 +6120,7 @@
     "type": "redox",
     "effects": {
       "colorToHex": "#1E5E3A",
-      "precipitate": "reddish brown iron(III) hydroxide in a dark green solution",
+      "precipitate": "orange-brown iron(III) hydroxide in a dark green solution",
       "gas": null,
       "bubbles": false,
       "smoke": false,
@@ -6372,7 +6451,10 @@
     "molecularAnimation": null,
     "explanation": "The other end of the chloride walk, and the contrast with salt could hardly be sharper: instead of dissolving quietly at pH 7, this hisses, throws down solid silica and fills the fume cupboard with hydrogen chloride at pH 1. The bonding has gone from ionic to covalent across the period, and a covalent chloride is hydrolysed by water rather than dissolved by it. There is a nice extra puzzle here too. Tetrachloromethane, the carbon version, does none of this — silicon is a bigger atom with empty d orbitals, so water can attach itself before any bond breaks, and carbon has no such opening.",
     "levels": ["bs"],
-    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — Period 3 chlorides and hydrolysis"
+    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — Period 3 chlorides and hydrolysis",
+    "sources": [
+      { "ref": "Jim Clark, chemguide — The chlorides of carbon, silicon and lead (silicon is bigger and has empty 3d orbitals to accept a lone pair from water; carbon has neither)", "url": "https://www.chemguide.co.uk/inorganic/group4/chlorides.html", "checked": "2026-12-15", "covers": ["explanation"] }
+    ]
   },
   {
     "id": "rxn_nitrous_acid_generated",
@@ -6569,9 +6651,12 @@
     },
     "hazard": null,
     "molecularAnimation": null,
-    "explanation": "The point of the whole batch, and worth being precise about: NO bond forms between the dye and the cloth. The dye molecule is flat and insoluble, cotton fibre is a tangle of cellulose chains, and the dye simply lodges in that tangle and is held there by the same weak attractions that hold anything to anything. That is why a direct dye like this one washes out over time, and why chemists later invented reactive dyes that do form a real bond to the fibre. Colour fastness is a separate problem from colour, and solving one does not solve the other.",
+    "explanation": "The point of the whole batch, and worth being precise about: NO bond forms between the dye and the cloth. The dye molecule is flat and insoluble, cotton fibre is a tangle of cellulose chains, and the dye simply lodges in that tangle and is held there by the same weak attractions that hold anything to anything. That is why a dye held like this washes out over time, and why chemists later invented reactive dyes that do form a real bond to the fibre. Colour fastness is a separate problem from colour, and solving one does not solve the other.",
     "levels": ["bs"],
-    "source": "Clayden, Greeves & Warren, Organic Chemistry 2nd ed. — dyes and fibres"
+    "source": "Clayden, Greeves & Warren, Organic Chemistry 2nd ed. — dyes and fibres",
+    "sources": [
+      { "ref": "Wikipedia — Azo dye (substantive dyes for cellulose such as cotton bind by non-electrostatic forces; reactive dyes are a separate class)", "url": "https://en.wikipedia.org/wiki/Azo_dye", "checked": "2026-12-15", "covers": ["explanation"] }
+    ]
   },
   {
     "id": "rxn_none_dye_warm_water",
@@ -7056,7 +7141,10 @@
     "molecularAnimation": null,
     "explanation": "Two chlorines go in, two —OH groups come out — and that count is the only thing worth tracking through the next five entries. A molecule with two reactive ends can join forward AND back, which is the same bifunctional requirement the polyester and the nylon needed. The difference is that the reactive centre is a SILICON atom, and silicon hydrolyses far more readily than carbon does because it is bigger and has empty d orbitals a water molecule can attach to before any bond has to break — the same argument that explained why silicon tetrachloride fumes and tetrachloromethane does not.",
     "levels": ["bs"],
-    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — hydrolysis of chlorosilanes"
+    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — hydrolysis of chlorosilanes",
+    "sources": [
+      { "ref": "Jim Clark, chemguide — The chlorides of carbon, silicon and lead (silicon is bigger and has empty 3d orbitals to accept a lone pair from water; carbon has neither)", "url": "https://www.chemguide.co.uk/inorganic/group4/chlorides.html", "checked": "2026-12-15", "covers": ["explanation"] }
+    ]
   },
   {
     "id": "rxn_silicone_condensation",
@@ -8444,7 +8532,10 @@
     "hazard": null,
     "explanation": "A colour no other common anion test produces, which is why this one has survived unchanged for over a century. Look at the equation rather than the colour, though: twelve molybdate ions assemble into a cage around a single phosphate, and the whole assembly is one ion. It is by far the largest species in this app. The reagent has to be made up in nitric acid because the cage only forms in strongly acidic conditions — in neutral solution the molybdate simply stays as molybdate and nothing happens.",
     "levels": ["bs"],
-    "source": "Vogel's Textbook of Qualitative Inorganic Analysis, 5th ed. — confirmation of phosphate"
+    "source": "Vogel's Textbook of Qualitative Inorganic Analysis, 5th ed. — confirmation of phosphate",
+    "sources": [
+      { "ref": "Wikipedia — Phosphate test (acidified with nitric acid, ammonium molybdate gives a bright yellow precipitate of ammonium phosphomolybdate; gentle heating helps it appear)", "url": "https://en.wikipedia.org/wiki/Phosphate_test", "checked": "2026-12-15", "covers": ["products", "conditions", "precipitate"] }
+    ]
   },
   {
     "id": "rxn_qa_group3_aluminium",
@@ -8465,7 +8556,7 @@
       "resultPH": 8.5
     },
     "hazard": null,
-    "explanation": "Group III with ammonia, and aluminium is the awkward member: the precipitate is a translucent jelly rather than a solid, so it clogs filter papers and traps other ions inside itself. That texture is diagnostic in its own right — no other cation in the scheme gives anything like it. Iron gives reddish brown here and chromium grey-green, so the three members of the group are told apart by colour alone at this stage.",
+    "explanation": "Group III with ammonia, and aluminium is the awkward member: the precipitate is a translucent jelly rather than a solid, so it clogs filter papers and traps other ions inside itself. That texture is diagnostic in its own right — no other cation in the scheme gives anything like it. Iron gives orange-brown here and chromium grey-green, so the three members of the group are told apart by colour alone at this stage.",
     "levels": ["fsc", "bs"],
     "source": "Vogel's Textbook of Qualitative Inorganic Analysis, 5th ed. — Group III"
   },
@@ -8487,7 +8578,7 @@
       "resultPH": 8.5
     },
     "hazard": null,
-    "explanation": "The third member of Group III, and the colour is the identification: iron reddish brown, chromium grey-green, aluminium a white jelly. All three come down together when ammonia is added, which is what makes them a group — a group in this scheme means nothing more than a set of ions that one reagent precipitates together, and separating them from each other is a later problem.",
+    "explanation": "The third member of Group III, and the colour is the identification: iron orange-brown, chromium grey-green, aluminium a white jelly. All three come down together when ammonia is added, which is what makes them a group — a group in this scheme means nothing more than a set of ions that one reagent precipitates together, and separating them from each other is a later problem.",
     "levels": ["bs"],
     "source": "Vogel's Textbook of Qualitative Inorganic Analysis, 5th ed. — Group III"
   },
@@ -8495,7 +8586,7 @@
     "id": "rxn_none_feoh3_naoh",
     "reactants": ["feoh3_s", "naoh_1m"],
     "noReaction": true,
-    "explanation": "The reddish brown precipitate does not budge in excess sodium hydroxide — and put this beside the aluminium hydroxide tube, which dissolves completely in the same reagent. That is how Group III is broken up. Aluminium hydroxide is amphoteric, meaning it reacts as an acid as readily as it reacts as a base, so a strong alkali dissolves it as aluminate. Iron(III) hydroxide is purely basic and has nothing to offer a base. One reagent, two behaviours, and the group is separated.",
+    "explanation": "The orange-brown precipitate does not budge in excess sodium hydroxide — and put this beside the aluminium hydroxide tube, which dissolves completely in the same reagent. That is how Group III is broken up. Aluminium hydroxide is amphoteric, meaning it reacts as an acid as readily as it reacts as a base, so a strong alkali dissolves it as aluminate. Iron(III) hydroxide is purely basic and has nothing to offer a base. One reagent, two behaviours, and the group is separated.",
     "levels": ["fsc", "bs"],
     "source": "Vogel's Textbook of Qualitative Inorganic Analysis, 5th ed. — separation within Group III"
   },
@@ -8837,7 +8928,8 @@
     "levels": ["bs"],
     "source": "Boyer, Concepts in Biochemistry 3rd ed. — the ninhydrin reaction",
     "sources": [
-      { "ref": "Wikipedia — Ninhydrin (amino acids are decarboxylated and the reagent becomes the deep blue or purple Ruhemann's purple)", "url": "https://en.wikipedia.org/wiki/Ninhydrin", "checked": "2026-11-07", "covers": ["products", "colour", "gas"] }
+      { "ref": "Wikipedia — Ninhydrin (amino acids are decarboxylated and the reagent becomes the deep blue or purple Ruhemann's purple)", "url": "https://en.wikipedia.org/wiki/Ninhydrin", "checked": "2026-11-07", "covers": ["products", "colour", "gas"] },
+      { "ref": "University of Bristol, Molecule of the Month — Ninhydrin (the intermediate is decarboxylated, releasing carbon dioxide)", "url": "https://www.chm.bris.ac.uk/motm/ninhydrin/ninhydrinh.htm", "checked": "2026-12-15", "covers": ["products"] }
     ]
   },
   {

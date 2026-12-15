@@ -706,7 +706,7 @@ How to use it: collect `reports.json` from each lab PC with
 second-source audit (§10). A report is a lead, not a verdict — the
 student may be the one who is wrong, and that is worth knowing too.
 
-## 14. Teacher review (BUILD_PHASE_2.md stage 2.1.5) — pack ready, review not yet done
+## 14. Teacher review and self-review (BUILD_PHASE_2.md stage 2.1.5) — self-review done 2026-12-15
 
 The review pack for the two teachers is a shared document:
 [ChemLab teacher review pack](https://claude.ai/artifact/FT3H4HsYwxXysZusGrc4Zp)
@@ -769,6 +769,104 @@ simply used up without that being the lesson (bleach with acid or
 ammonia, the cloudy Grignard and hydride reagents) were left alone. The
 golden test failed on exactly those 13 sentences; they were read and
 re-approved, and the review pack's M5, M15 and F5 entries were updated.
+
+### The self-review (2026-12-15)
+
+The owner decided on 2026-11-10 not to wait for teachers (BUILD_PHASE_2.md 2.1.5). Claude did the
+review by the 2.1.1 method:
+- web pages actually opened;
+- each claim read against the page text, not a summary;
+- every opened page recorded in `sources`;
+- nothing taken from memory.
+
+The pack above stays ready if a teacher can review later, and book references can be added then.
+
+**The 30 reactions.** 13 already had an opened web source. The other 17 now have one, and every
+one confirms the rule's products and its main observation. All pages were opened on 2026-12-15.
+
+| Pack | Rule | Opened pages |
+|---|---|---|
+| M5 | zinc in copper(II) sulfate | Wikipedia, Single displacement reaction |
+| M8 | silver chloride | Wikipedia, Silver chloride; chemguide 14-16, negative ions |
+| M9 | barium sulfate | chemguide 14-16, negative ions; Wikipedia, Barium sulfate |
+| M10 | copper(II) hydroxide | chemguide 14-16, positive ions; Wikipedia, Copper(II) hydroxide |
+| M11 | iron(III) hydroxide | chemguide 14-16, positive ions; Wikipedia, Iron(III) oxide-hydroxide |
+| M12 | burning magnesium | LibreTexts, Burning Magnesium |
+| M13 | chlorine and bromide | Wikipedia, Single displacement reaction |
+| M16 | rusting | Wikipedia, Rust |
+| M17 | washing soda | Wikipedia, Water softening and Hard water |
+| M18 | soap and hard water | Wikipedia, Hard water and Water softening |
+| M19 | the ammonium test | chemguide 14-16, positive ions and gases |
+| M20 | starch and iodine | Wikipedia, Iodine–starch test; LibreTexts, Starch and Iodine; Microbe Notes, Iodine test |
+| F1 | thiocyanate | chemguide, Iron; University of Wisconsin–Madison demonstration |
+| F2 | Fehling's and glucose | Wikipedia, Fehling's solution and Reducing sugar |
+| F3 | biuret | Wikipedia, Biuret test |
+| F4 | cooking egg albumin | Wikipedia, Denaturation (biochemistry) |
+| F7 | aluminium hydroxide in alkali | Wikipedia, Aluminium hydroxide; chemguide, Period 3 hydroxides |
+
+**What the pages disagreed with, and the owner's decisions (2026-12-15).** All six were changed.
+The five notebook sentences that moved were read and re-approved in the golden file.
+- **Soap scum is white,** not grey. Wikipedia's Hard water and Soap scum pages call it a white
+  precipitate. Both soap rules, the scum chemical and the hard water experiment now say white.
+- **Iron(III) hydroxide is orange-brown,** not reddish brown (chemguide 14-16). This was changed
+  everywhere the app names it: three rules, three Group III explanations, the chemical and the
+  Group III experiment. Rust stays reddish brown, as the Rust page says.
+- **Carbon dioxide** is "harmless at the level in ordinary air, though it is dangerous in a
+  closed space where it builds up". This replaces "not poisonous" (Science Notes: poisonous at
+  high concentrations).
+- **The azo dye on cotton is no longer called "a direct dye".** Wikipedia gives
+  4-(phenyldiazenyl)phenol as Solvent Yellow 7, barely soluble in water. Direct dyes are taken up
+  from water solution. Its point stands: no bond, weak attractions, reactive dyes later.
+- **The nickel test** now says the solution is made alkaline with a little ammonia first, because
+  the reaction releases acid. LibreTexts runs the test on an ammoniacal solution.
+- **Permanent hardness:** "boiling does not remove" it, in place of "does nothing at all"
+  (Wikipedia: generally difficult to remove by boiling).
+
+**Not confirmed by any page that could be opened.** Nothing contradicts these; they wait for a
+book:
+- **Texture words:**
+  - silver chloride "curdy";
+  - copper(II) hydroxide "gelatinous".
+- **Effects drawn on the bench:**
+  - magnesium's white smoke;
+  - the colour bromine gives in the chlorine displacement;
+  - the colours in zinc and copper sulfate. The RSC page that has them returned nothing.
+- **Explanation details:**
+  - that magnesium oxide weighs more than the magnesium;
+  - the share of glucose in the open-chain form (only in the part of the page the fetch summarised);
+  - that cooked albumin stays cooked;
+  - that alcohol disinfects by denaturing.
+- **Egg albumin's 60 °C.** The only temperature found was about 84 °C for ovalbumin alone (Wikipedia,
+  Egg white). Whole egg white sets lower, and no page that could be opened gives it.
+
+**The 16 open questions.**
+
+| Q | Settled? | What the opened page says |
+|---|---|---|
+| Q1 CuO and hydrogen | No | The RSC pages returned nothing. |
+| Q2 temporary hardness | **Yes:** keep boiling | Wikipedia, Hard water: boiling precipitates the carbonate. |
+| Q3 brine at 1 M | No | chemguide: reasonably concentrated gives chlorine, very dilute oxygen, in between a mixture; no concentration given. |
+| Q4 "not poisonous" | **Yes:** reworded | Science Notes, above. |
+| Q5 marble chip in a flame | No | The RSC page returned nothing. |
+| Q6 permanganate end point | **Yes:** pale pink stands | LibreTexts: the faintest pink that persists; a yellowing can mask it, and phosphoric acid prevents it. |
+| Q7 silver crystals | No | Wikipedia, Silver nitrate: hair-like silver crystals on copper, but nothing on electrolysis. |
+| Q8 nickel and ammonia | **Yes:** sentence added | LibreTexts: an ammoniacal solution. |
+| Q9 molybdate warming | **Yes:** no warming needed | Wikipedia, Phosphate test: gentle heating helps the precipitate appear (marked "citation needed"). |
+| Q10 PbO₂ and HCl | Partly | Wikipedia, Lead dioxide: the equation, with hot acids. Nothing on dilute or concentrated. |
+| Q11 polythene char | No | Wikipedia, Polyethylene: it burns above 349 °C; nothing on char. |
+| Q12 SrCO₃ at 1290 °C | No | Wikipedia, Strontium carbonate: "1,494 °C (decomposes)" as a melting point, no decomposition temperature. |
+| Q13 copper–EDTA colour | No | No page that could be opened gives it. |
+| Q14 DNA slow cooling | No | Wikipedia, Nucleic acid thermodynamics: cooling lets strands rehybridise; nothing on the rate. |
+| Q15 ninhydrin, cisplatin | Partly | Wikipedia, Ninhydrin: CO₂ is released, but nothing on visible bubbles. Wikipedia, Cisplatin: binds neighbouring guanines, but nothing on a solid in a test tube. |
+| Q16 dye; d orbitals | **Yes, both** | Dye: reworded, above. d orbitals: chemguide gives exactly that explanation, with silicon's size, so it stays. |
+
+**Pages that could not be used:**
+- Several RSC Education experiment pages returned an empty page to the fetch.
+- Harvard's demonstration page refused it, and the Sydney prelab page has gone.
+- chemguide's stability-constants page has moved, and the Thompson Rivers notes failed on their
+  certificate.
+- The Mettler-Toledo egg protein note refused the fetch.
+- No PDFs were downloaded.
 
 ## 15. Appearance fields (BUILD_UI.md stage UI.3.1)
 

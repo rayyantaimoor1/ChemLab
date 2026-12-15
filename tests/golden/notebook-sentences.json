@@ -243,7 +243,7 @@
     "fired": [
       "rxn_precipitation_fecl3_naoh"
     ],
-    "sentence": "FeCl₃ + 3NaOH → Fe(OH)₃ + 3NaCl. A precipitate formed: reddish brown iron(III) hydroxide. The mixture warmed by about 3 °C."
+    "sentence": "FeCl₃ + 3NaOH → Fe(OH)₃ + 3NaCl. A precipitate formed: orange-brown iron(III) hydroxide. The mixture warmed by about 3 °C."
   },
   "rxn_precipitation_mgcl2_naoh": {
     "outcome": "reaction",
@@ -1184,7 +1184,7 @@
     "fired": [
       "rxn_soap_hard_water"
     ],
-    "sentence": "2C₁₇H₃₅COONa + CaSO₄ → (C₁₇H₃₅COO)₂Ca + Na₂SO₄. The mixture turned dirty greyish white. A precipitate formed: a grey curdy scum instead of a lather."
+    "sentence": "2C₁₇H₃₅COONa + CaSO₄ → (C₁₇H₃₅COO)₂Ca + Na₂SO₄. The mixture turned dirty white. A precipitate formed: a white curdy scum instead of a lather."
   },
   "rxn_none_detergent_hard_water": {
     "outcome": "no_reaction",
@@ -1338,7 +1338,7 @@
     "fired": [
       "rxn_soap_temporary_hard_water"
     ],
-    "sentence": "2C₁₇H₃₅COONa + Ca(HCO₃)₂ → (C₁₇H₃₅COO)₂Ca + 2NaHCO₃. The mixture turned dirty greyish white. A precipitate formed: a grey curdy scum instead of a lather."
+    "sentence": "2C₁₇H₃₅COONa + Ca(HCO₃)₂ → (C₁₇H₃₅COO)₂Ca + 2NaHCO₃. The mixture turned dirty white. A precipitate formed: a white curdy scum instead of a lather."
   },
   "rxn_none_detergent_temporary_hard_water": {
     "outcome": "no_reaction",
@@ -1484,7 +1484,7 @@
     "fired": [
       "rxn_qa_group3_iron"
     ],
-    "sentence": "Fe³⁺ + 3NH₃ + 3H₂O → Fe(OH)₃↓ + 3NH₄⁺. A precipitate formed: a reddish brown gelatinous solid. The mixture warmed by about 2 °C."
+    "sentence": "Fe³⁺ + 3NH₃ + 3H₂O → Fe(OH)₃↓ + 3NH₄⁺. A precipitate formed: an orange-brown gelatinous solid. The mixture warmed by about 2 °C."
   },
   "rxn_qa_group4_zinc": {
     "outcome": "reaction",
@@ -1689,7 +1689,7 @@
     "fired": [
       "rxn_permanganate_alkaline_fe2"
     ],
-    "sentence": "MnO₄⁻ + Fe²⁺ + 3OH⁻ → MnO₄²⁻ + Fe(OH)₃↓. A precipitate formed: reddish brown iron(III) hydroxide in a dark green solution. The mixture warmed by about 3 °C."
+    "sentence": "MnO₄⁻ + Fe²⁺ + 3OH⁻ → MnO₄²⁻ + Fe(OH)₃↓. A precipitate formed: orange-brown iron(III) hydroxide in a dark green solution. The mixture warmed by about 3 °C."
   },
   "rxn_dichromate_reduced_by_zinc": {
     "outcome": "reaction",
