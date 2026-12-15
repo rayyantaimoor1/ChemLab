@@ -827,6 +827,28 @@ owner has confirmed it. Each phase must leave the app in a working state.
 | **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); stage 2.4 (owner approved 2026-12-14) added separations that only move substances (`separation.js`); stage 2.5 (owner approved 2026-12-14) added instrument precision and checked readings (`precision.js`), with no random variation; stage 2.6 (owner approved 2026-12-14) added traces in unrinsed glassware (`contamination.js`) and technique hazards (`technique.js`); stage 2.9 (owner approved 2026-12-15) added the practical exam's marking (`exam.js`) and a read-only `engine.observationFor`; see §5 |
 | **10** | Packaging, installer polish, testing on target hardware | Installs and runs on a real 8 GB / i5 5th gen lab PC |
 
+### Phase 2 (v2.0.0) decisions
+
+Phase 2 is planned in `BUILD_PHASE_2.md`, and its decisions log is copied here (stage 2.10.4).
+Each was approved by the owner on the date shown; the design notes in `docs/` give the detail.
+
+| Stage | Decision | Date |
+|---|---|---|
+| 2.1.5 | The teacher review became a self-review against web pages actually opened; the review pack stays ready for a teacher | 2026-11-10 |
+| 2.1.5 | Six wordings changed where opened pages disagreed: soap scum white, iron(III) hydroxide orange-brown, carbon dioxide dangerous where it builds up, the azo dye not a direct dye, ammonia in the nickel test, boiling does not remove permanent hardness | 2026-12-15 |
+| 2.2 | Amounts: `concentrationM`, `acidBase` and `coefficients`; the pH of a strong acid or base left in excess is worked out from moles, every other pH stays curated (`docs/STAGE_2_2_SCHEMA.md`) | 2026-11-22 |
+| 2.2.5 | Indicators colour by pH through curated bands; a titration's unknown is hidden until the student answers | 2026-12-09 |
+| 2.3 | Gases leave by the vessel's mouth: into the air, down a delivery tube, or held behind a stopper with the sealed-vessel hazard (`docs/STAGE_2_3_DESIGN.md`) | 2026-12-14 |
+| 2.4 | Separations only move what is in a vessel: filter, boil down, crystallise, distil, separating funnel (`docs/STAGE_2_4_DESIGN.md`) | 2026-12-14 |
+| 2.5 | No random variation in readings; the student reads a burette or cylinder and types it, checked against the instrument's precision (`docs/STAGE_2_5_DESIGN.md`) | 2026-12-14 |
+| 2.6 | Technique hazards, traces in unrinsed glassware, the safety check, and undo in Free Lab only (`docs/STAGE_2_6_DESIGN.md`) | 2026-12-14 |
+| 2.7 | Realistic effects became the UI realism track (`BUILD_UI.md`); sound is synthesised in the app and off by default | 2026-11-10, 2026-11-21 |
+| 2.9 | The practical exam out of 30 (pass 10), observations picked from curated statements, the notebook held back until hand-in; viva questions not scored; lock steps means the teacher moves the class on (`docs/STAGE_2_9_DESIGN.md`) | 2026-12-15 |
+
+**Still the owner's, before v2 is called finished:** the hardware test and student sessions
+(2.10.1, 2.10.2), acting on what they find (2.10.3), and checking the viva questions and the
+unsettled audit questions (`batch.md` §14) against the printed textbook and practical notebook.
+
 ---
 
 ## 9. Working conventions for Claude Code

@@ -1,6 +1,6 @@
 {
   "name": "chemlab",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Offline virtual chemistry lab for Pakistani school and college students",
   "author": "Rayyan Taimoor",
   "main": "main.js",

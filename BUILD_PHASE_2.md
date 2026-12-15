@@ -824,9 +824,10 @@ Fill this in as each decision is made, then copy it into `CLAUDE.md` §8.
 |---|---|---|---|
 | 2.1.5 | Replace the teacher review with a self-review against opened web sources | Yes (owner) | 2026-11-10 |
 | 2.7 | Fold realistic effects into a full UI realism track (`BUILD_UI.md`) | Yes (owner) | 2026-11-10 |
-| 2.2 | Add amounts (moles) to the engine | | |
-| 2.2 | How pH after partial neutralisation is found | | |
-| 2.3 | Gases can leave a vessel and travel | | |
+| 2.2 | Add amounts (moles) to the engine: `concentrationM`, `acidBase` and a reaction's `coefficients` (`docs/STAGE_2_2_SCHEMA.md`) | Yes (owner) | 2026-11-22 |
+| 2.2 | How pH after partial neutralisation is found: worked out from the moles of a curated strong acid or base left in excess; every other pH stays curated | Yes (owner) | 2026-11-22 |
+| 2.2.5 | An indicator's colour follows the vessel's pH through curated bands; a titration's unknown is picked from curated molarities and hidden until the answer is given | Yes (owner) | 2026-12-09 |
+| 2.3 | Gases can leave a vessel and travel: out of an open mouth into the air, down a delivery tube into another vessel, or held behind a stopper with the sealed-vessel hazard (`docs/STAGE_2_3_DESIGN.md`) | Yes (owner) | 2026-12-14 |
 | 2.4 | "Separate" action family | Yes (owner) | 2026-12-14 |
 | 2.5 | Seeded variation in instrument readings: none; any error comes from technique (`docs/STAGE_2_5_DESIGN.md`) | No (owner) | 2026-12-14 |
 | 2.5 | The student reads the meniscus and types it; the titration's titres become checked burette readings | Yes (owner) | 2026-12-14 |
@@ -836,6 +837,8 @@ Fill this in as each decision is made, then copy it into `CLAUDE.md` §8.
 | 2.9 | Practical-exam marking scheme: out of 30, pass 33%; procedure 12, observations 9, calculation 9; viva not scored (`docs/STAGE_2_9_DESIGN.md`) | Yes (owner) | 2026-12-15 |
 | 2.9 | Exam observations are marked by picking from curated statements; "lock steps" means the teacher moves the step on; viva questions and new experiments are sourced from web pages and await a check against the practical notebook | Yes (owner) | 2026-12-15 |
 | 2.9 | During an exam the notebook shows only what was done, and Compare with reference waits, until the exam is handed in | Yes (owner) | 2026-12-15 |
+| 2.1.5 | Six wordings changed where opened pages disagreed: soap scum is white; iron(III) hydroxide is orange-brown; carbon dioxide is dangerous where it builds up; the azo dye is not called a direct dye; the nickel test adds a little ammonia; boiling does not remove permanent hardness (`batch.md` §14) | Yes (owner) | 2026-12-15 |
+| 2.10 | The v2 installer is built (2.10.4) before the field test, because the hardware test (2.10.1) installs it; acting on the field data (2.10.3) waits for the school's notes | Claude, from the plan's order | 2026-12-15 |
 
 ---
 

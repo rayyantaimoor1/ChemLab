@@ -7,9 +7,9 @@
 > to do. Update it at the end of every batch — do not let it drift out of
 > date the way a comment would.
 >
-> Snapshot as of 2026-11-17: **379 chemicals, 394 reactions
-> (73 of them `noReaction`, 84 with an opened `sources` entry), 18 guided
-> experiments, 745 tests passing.**
+> Snapshot as of 2026-12-15 (v2.0.0): **382 chemicals, 405 reactions
+> (78 of them `noReaction`, 149 with an opened `sources` entry), 27 guided
+> experiments with 78 viva questions, 1,032 tests passing.**
 
 ---
 
