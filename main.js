@@ -9,11 +9,10 @@
 // main/storage.js does the actual writing.
 
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import chemicals from './src/data/chemicals.json' with { type: 'json' };
-import reactions from './src/data/reactions.json' with { type: 'json' };
 import { registerBridge } from './main/ipc.js';
 import { installMenu } from './main/menu.js';
 import { ABOUT } from './main/about.js';
@@ -52,7 +51,22 @@ function createWindow() {
   mainWindow.loadFile(indexPath);
 }
 
+/**
+ * Every chemical id and reaction id, for checking what the page sends
+ * (main/validate.js). Read once the window is already opening (stage
+ * 2.8.2): a megabyte of JSON parsed before the window was created used to
+ * hold up the whole start. Synchronous, so the ids are ready before the
+ * page can send its first message.
+ */
+function readKnownIds(file) {
+  const records = JSON.parse(readFileSync(path.join(__dirname, 'src', 'data', file), 'utf8'));
+  return new Set(records.map((record) => record.id));
+}
+
 app.whenReady().then(() => {
+  // The window first, so its page starts loading at once.
+  createWindow();
+
   registerBridge({
     ipcMain,
     dialog,
@@ -60,8 +74,8 @@ app.whenReady().then(() => {
     getDocumentsFolder: () => app.getPath('documents'),
     getWindow: () => mainWindow,
     indexUrl: pathToFileURL(indexPath).href,
-    knownChemicalIds: new Set(chemicals.map((chemical) => chemical.id)),
-    knownReactionIds: new Set(reactions.map((reaction) => reaction.id)),
+    knownChemicalIds: readKnownIds('chemicals.json'),
+    knownReactionIds: readKnownIds('reactions.json'),
     getAppVersion: () => app.getVersion(),
   });
   // What Help > About shows (main/about.js; the version is the installer's).
@@ -72,8 +86,6 @@ app.whenReady().then(() => {
     credits: ABOUT.credits,
   });
   installMenu({ getDataFolder: () => app.getPath('userData') });
-
-  createWindow();
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

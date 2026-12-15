@@ -5184,3 +5184,23 @@ html.reduce-motion .endpoint-flash {
   opacity: 0.4;
   cursor: default;
 }
+
+/* ------------------------------------------------------------------ *
+ * Stage 2.8.2: the browser lays out and paints only what is on screen.
+ * The shelf holds 182 bottles and a long session's notebook hundreds of
+ * entries, but only a handful of either are visible at once. With
+ * content-visibility: auto the rest are skipped until scrolled to; they
+ * stay in the page, so Tab, find and screen readers still reach them.
+ * 'auto' in contain-intrinsic-size remembers each one's real height once
+ * it has been drawn, so the scroll bar does not jump.
+ * ------------------------------------------------------------------ */
+
+.reagent-bottle {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
+}
+
+.notebook-entry {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 90px;
+}

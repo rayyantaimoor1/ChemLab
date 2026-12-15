@@ -74,7 +74,7 @@ chemlab/
 ├── BUILD_PROMPTS.md          ← build sequence (v1)
 ├── BUILD_PHASE_2.md          ← v2 plan: accuracy, amounts, gases, separation, technique
 ├── BUILD_UI.md               ← UI realism track (Phase 9)
-├── PERFORMANCE.md            ← the busy-bench frame-time baseline per machine (`npm run perf`)
+├── PERFORMANCE.md            ← the busy-bench frame-time baseline per machine (`npm run perf`), start-up, memory, installer size
 ├── package.json
 ├── main.js                   ← Electron main process (window, menu, file paths)
 ├── main/                     ← main-process helpers: IPC switchboard, argument checks, file writing, the menu and Help > About (about.js)
@@ -138,6 +138,7 @@ chemlab/
 │   │   ├── perf.js           ← frame-rate meter, and when to drop to the low effects tier
 │   │   ├── molecular.js      ← 2D reaction animations
 │   │   ├── molecular3d.js    ← 3D ball-and-stick viewer
+│   │   ├── lazy-viewers.js   ← loads both molecular viewers just after the first screen is drawn (2.8)
 │   │   ├── notebook-storage.js ← the page's side of the save/load/report bridge
 │   │   ├── notebook-export.js  ← the notebook as plain text for Export
 │   │   ├── problem-report.js   ← builds a "This looks wrong" report
@@ -153,6 +154,7 @@ chemlab/
 │   ├── perf-bench.mjs        ← `npm run perf`: times a busy bench, fails if 20% slower than PERFORMANCE.md
 │   ├── check-access.mjs      ← `npm run access`: keyboard, focus rings, contrast, 125% text, Reduce animation, 40×40 click targets
 │   ├── smoke-packaged.mjs    ← `npm run smoke`: runs the BUILT app (after `npm run dist`) and checks it opens, reacts, and stays offline
+│   ├── measure-startup.mjs   ← `npm run startup`: the BUILT app's cold start and its memory after a session of use (2.8)
 │   └── lib/                  ← the checkers these use, the golden-sentence builder, and bench-helpers.mjs (a student's mouse, for the capture and perf scripts)
 ├── tests/
 │   └── golden/               ← notebook-sentences.json: the approved sentence for every reaction

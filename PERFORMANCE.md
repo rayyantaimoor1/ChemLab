@@ -87,6 +87,70 @@ Check whether the machine has changed before blaming the change. Run the committ
 On 2026-11-21, after dozens of test runs, the development laptop read about 6.5 ms for UI.10.3's
 code and 7.09 ms for UI.10.2's. That is the same, so the baseline was left alone.
 
+## Start-up and memory (BUILD_PHASE_2.md stage 2.8)
+
+```
+npm run dist
+npm run startup                       five cold starts
+npm run startup -- --runs 3 --soak 10 three starts, then ten minutes of use
+```
+
+This runs the **built** app, not the development copy. Each start uses a fresh, empty profile, as
+on a PC where the app has never run. The time runs from launching the `.exe` to the moment the lab
+is drawn and answers the mouse. app.js marks that moment after its first paint. The soak then
+drives the bench the way a class would, round after round: take glassware, add reagents, heat,
+empty, reset. It reports the app's memory, counted the way Windows counts it, after one minute and
+after ten.
+
+**On the development PC** (13th Gen Intel Core i7-1355U, Intel UHD Graphics), 2026-12-15:
+
+| | Before stage 2.8 | After stage 2.8 |
+|---|---|---|
+| Cold start to interactive (median) | 522 ms (5 runs) | 511 ms (7 runs) |
+| The page's own share of that | 316 ms | 316 ms |
+| Memory at start (working set) | 440 MB | 437 MB |
+| After 1 minute of use | 496 MB (JS heap 10 MB) | 506 MB (JS heap 10 MB) |
+| After 10 minutes of use | 559 MB (JS heap 10 MB) | 567 MB (JS heap 10 MB) |
+| Busy bench (`npm run perf`, Full) | 3.45 ms a frame | 3.17 ms a frame |
+
+**Start-up did not get measurably faster here.** The difference is smaller than the spread between
+runs, which is about 60 ms. Of the half second:
+- about 200 ms is Electron and Chromium starting, before the page exists;
+- about 180 ms is loading and running the page's code, of which the app's own JavaScript is only
+  about 50 ms;
+- about 120 ms is drawing the first frame.
+
+No single piece of the app's own work stands out. The stage 2.8 changes are still in, because
+each one takes work off a slow PC's critical path:
+- the molecular viewers and their half a megabyte of data now load just after the first screen;
+- main.js opens the window before it reads the chemical and reaction lists;
+- the shelf's 182 bottles and the notebook's entries are laid out only when scrolled into view.
+
+Two things were tried and left out:
+- **Building a reaction lookup index.** A look-up already takes about 2 µs across all 405 rules.
+- **Keeping compiled code between launches.** A page loaded from `file://` keeps no V8 code
+  cache. A custom scheme with the cache saved about 20 ms on repeat launches, and its first launch
+  was far slower, so it was not worth changing how the app loads.
+
+**Memory:** the JavaScript heap stays at 10 MB from the first minute to the tenth, so the app's
+own objects are not leaking. The app as a whole grows by about 7 MB a minute while the notebook
+fills: 550 entries in ten busy minutes, each one kept on purpose as the student's record. On an
+8 GB lab PC, a two-hour lesson at that rate would still be under 1.5 GB.
+
+## Installer size (stage 2.8.3)
+
+| | Before | After |
+|---|---|---|
+| Installer (`build/Virtual Chemistry Lab Setup 1.0.0.exe`) | 116.6 MB | 108.3 MB |
+| Installed folder | 361 MB | 313 MB |
+| Chromium language packs | 55 (49 MB) | 1: en-US |
+
+`electronLanguages` in package.json keeps only en-US. These packs hold only Chromium's own words,
+such as a text box's right-click menu. The app's text is its own, and on a PC set to another
+language Chromium falls back to English. `files` also leaves out three files the app never loads:
+`.gitkeep`, the 256 px `icon.png` (the window uses `icon.ico`) and the fonts' README. The font
+licences stay with the fonts. Most of what remains is Electron itself: the 239 MB executable.
+
 ## Not yet measured
 
 **The lab PC itself** (i5 5th gen, Intel HD integrated graphics) has no row yet. That measurement

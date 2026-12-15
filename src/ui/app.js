@@ -46,8 +46,8 @@ import { heatLookFor, waterBathTarget } from './heat-look.js';
 import { electrodeStreams } from './gas-bubbles.js';
 import { STAND, CLAMPED_TYPES, OVER_A_VESSEL, basePosition, clampPosition } from './stand.js';
 import { layersIn } from '../core/separation.js';
-import { mountMolecularView } from './molecular.js';
-import { mountMolecular3DView } from './molecular3d.js';
+// The molecular viewers load after the first paint (stage 2.8.2).
+import { loadViewers } from './lazy-viewers.js';
 import { mountGuidedBar, mountGuidedStepCard, mountGuidedSummary } from './guided.js';
 import { setReduceAnimation, setEffectsTier } from './effects.js';
 // Frame rate, and when to lighten the effects (BUILD_UI.md UI.10.1).
@@ -969,6 +969,25 @@ let safetyCheckOn = safetyCheckEnabled();
 const frameMeter = createFrameMeter(1000);
 const tierGovernor = createTierGovernor();
 let effectsTier = 'full';
+
+// A teacher's Effects choice is kept on this PC (stage 2.8.4), so a slow
+// lab machine set to Low stays on Low from one lesson to the next.
+const EFFECTS_KEY = 'chemlab.effects';
+function savedEffectsMode() {
+  try {
+    return globalThis.localStorage?.getItem(EFFECTS_KEY) || 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+function saveEffectsMode(mode) {
+  try {
+    globalThis.localStorage?.setItem(EFFECTS_KEY, mode);
+  } catch {
+    // A PC that keeps nothing simply starts on Auto.
+  }
+}
+tierGovernor.setMode(savedEffectsMode());
 
 // The shelf's DISPENSE strip: 'ask' opens the amount panel every time (the
 // long-standing default, and the only way to add a solid's exact grams);
@@ -1971,6 +1990,7 @@ const dispatch = {
   // The top bar's Effects setting (UI.10.1): auto, full or low.
   setEffectsMode: wrap((mode) => {
     tierGovernor.setMode(mode);
+    saveEffectsMode(tierGovernor.mode());
     useEffectsTier(tierGovernor.update(performance.now(), frameMeter.fps()));
   }, null, 'setEffectsMode'),
 
@@ -2265,22 +2285,27 @@ mountPropertiesCard({
   dispatch,
   subscribe,
 });
-mountMolecularView({
-  root: document.getElementById('molecular-view'),
-  getState,
-  dispatch,
-  subscribe,
-  // The same read-only engine access every other zone gets. molecular.js
-  // needs the reaction to find its molecularAnimation id and its equation.
-  getReaction: engine.getReaction,
-});
-mountMolecular3DView({
-  root: document.getElementById('molecular-3d-view'),
-  getState,
-  dispatch,
-  subscribe,
-  getChemical: engine.getChemical,
-});
+// The molecular viewers, and their half a megabyte of data, are not on the
+// first screen: they load straight after it is drawn (lazy-viewers.js).
+const viewerOptions = {
+  molecular: {
+    root: document.getElementById('molecular-view'),
+    getState,
+    dispatch,
+    subscribe,
+    // The same read-only engine access every other zone gets. molecular.js
+    // needs the reaction to find its molecularAnimation id and its equation.
+    getReaction: engine.getReaction,
+  },
+  molecular3d: {
+    root: document.getElementById('molecular-3d-view'),
+    getState,
+    dispatch,
+    subscribe,
+    getChemical: engine.getChemical,
+  },
+  onLoaded: () => notify(),
+};
 
 /* ------------------------------------------------------------------ *
  * The burner tick.
@@ -2524,6 +2549,9 @@ function useEffectsTier(tier) {
   notify();
 }
 
+// A saved Full or Low applies from the first frame; Auto measures first.
+useEffectsTier(tierGovernor.update(performance.now(), null));
+
 const measureFrom = performance.now() + 3000;
 const perfOverlay = document.createElement('div');
 perfOverlay.className = 'perf-overlay';
@@ -2541,7 +2569,10 @@ function onFrame(now) {
     overlayUpdatedAt = now;
     const fps = frameMeter.fps();
     const ms = frameMeter.frameMs();
-    perfOverlay.textContent = `${fps === null ? '--' : Math.round(fps)} fps · ${ms === null ? '--' : ms.toFixed(1)} ms · effects ${effectsTier}${tierGovernor.mode() === 'auto' ? ' (auto)' : ''}`;
+    // The page's JavaScript memory (stage 2.8.1). Chromium's own figure;
+    // left out where a browser does not give it.
+    const heapMb = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
+    perfOverlay.textContent = `${fps === null ? '--' : Math.round(fps)} fps · ${ms === null ? '--' : ms.toFixed(1)} ms · effects ${effectsTier}${tierGovernor.mode() === 'auto' ? ' (auto)' : ''}${heapMb === null ? '' : ` · JS memory ${heapMb} MB`}`;
   }
   requestAnimationFrame(onFrame);
 }
@@ -2552,7 +2583,7 @@ document.addEventListener('visibilitychange', () => {
   tierGovernor.pause();
 });
 
-// Ctrl+Shift+F: the frame-rate overlay, for a teacher checking a machine.
+// Ctrl+Shift+F: the frame-rate and memory overlay, for a teacher checking a machine.
 document.addEventListener('keydown', (event) => {
   if (event.ctrlKey && event.shiftKey && (event.key === 'F' || event.key === 'f')) {
     event.preventDefault();
@@ -2597,3 +2628,12 @@ subscribe(() => {
 });
 
 notify();
+
+// Start-up timing (stage 2.8.1): the lab is drawn and answers the mouse and
+// keyboard once the frame after this first paint has gone. Read by
+// scripts/measure-startup.mjs; it costs nothing and sends nothing anywhere.
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  performance.mark('chemlab-interactive');
+  // Then what the first screen did not need (stage 2.8.2).
+  loadViewers(viewerOptions);
+}));

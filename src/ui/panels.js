@@ -26,7 +26,8 @@ import { engine } from '../core/engine.js';
 
 // Only used to check whether a 3D model exists, so the "View in 3D" button
 // can be left out honestly rather than opening a viewer with nothing in it.
-import { getMolecule3D } from './molecular3d.js';
+// Loaded after the first paint (stage 2.8.2): null until then.
+import { molecule3DFor as getMolecule3D } from './lazy-viewers.js';
 // The hazard alert's tone, when sound is on (UI.9).
 import { playSound } from './sound.js';
 // The reagent's bottle with its printed label and GHS pictograms (UI.8.2).

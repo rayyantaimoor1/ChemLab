@@ -706,6 +706,22 @@ as much as frame rate.
 ✅ **Check:** start-up and installer size are both measurably smaller than the baseline; a busy
 bench holds 30 fps on the reference hardware.
 
+> **Done (2026-12-15), with one part of the check not met.** The numbers are in PERFORMANCE.md.
+> - **2.8.1:** `npm run startup` times the built app's cold start and its memory after ten
+>   minutes of use. The Ctrl+Shift+F overlay now shows memory too.
+> - **2.8.2:** three changes took work off the first screen:
+>   - the molecular viewers load just after it is drawn;
+>   - main.js opens the window before reading its id lists;
+>   - off-screen shelf and notebook rows are not laid out.
+>
+>   Start-up went from 522 ms to 511 ms, within the noise, so it is **not measurably
+>   smaller** on the development PC. About 200 ms is Electron starting and the app's own
+>   JavaScript is about 50 ms. A reaction index was not needed: a look-up takes 2 µs.
+> - **2.8.3:** installer 116.6 → 108.3 MB, installed folder 361 → 313 MB.
+> - **2.8.4 and 2.8.5:** done earlier as BUILD_UI.md UI.10. A teacher's Effects choice is now
+>   remembered on the PC.
+> - **Not done:** 30 fps on the reference hardware needs the lab PC (Phase 10, the owner's step).
+
 ---
 
 ## Stage 2.9 — Guided mode depth

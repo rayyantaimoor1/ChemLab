@@ -14,7 +14,8 @@
     "golden:update": "node scripts/update-golden.mjs",
     "perf": "electron scripts/perf-bench.mjs",
     "access": "electron scripts/check-access.mjs",
-    "smoke": "node scripts/smoke-packaged.mjs"
+    "smoke": "node scripts/smoke-packaged.mjs",
+    "startup": "node scripts/measure-startup.mjs"
   },
   "devDependencies": {
     "electron": "^45.2.1",
@@ -31,7 +32,13 @@
       "main.js",
       "main/**/*",
       "preload.cjs",
-      "src/**/*"
+      "src/**/*",
+      "!src/assets/.gitkeep",
+      "!src/assets/icon.png",
+      "!src/assets/fonts/README.md"
+    ],
+    "electronLanguages": [
+      "en-US"
     ],
     "icon": "src/assets/icon.ico",
     "win": {
