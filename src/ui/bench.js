@@ -146,6 +146,16 @@ export function mountBench({ root, getState, dispatch, subscribe }) {
   undoButton.textContent = 'Undo';
   root.appendChild(undoButton);
 
+  // In projector mode the notebook is folded away (stage 2.9.3); this
+  // brings it back. app.js wires it and shows it only in projector mode.
+  const notebookToggle = document.createElement('button');
+  notebookToggle.type = 'button';
+  notebookToggle.id = 'notebook-toggle';
+  notebookToggle.className = 'bench-notebook-toggle';
+  notebookToggle.textContent = 'Show notebook';
+  notebookToggle.hidden = true;
+  root.appendChild(notebookToggle);
+
   // The bench top itself. Everything on it is absolutely positioned, so
   // this is the coordinate space every x/y in app.js is measured in.
   const canvas = document.createElement('div');

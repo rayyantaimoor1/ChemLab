@@ -208,3 +208,8 @@ export function appendProblemReport(folder, report, { now = Date.now, onDamaged,
 export function writeExport(filePath, text) {
   return writeFile(filePath, text, 'utf-8');
 }
+
+/** Writes the printed results (a PDF the main process made) where the student chose. */
+export function writePdf(filePath, bytes) {
+  return writeFile(filePath, bytes);
+}

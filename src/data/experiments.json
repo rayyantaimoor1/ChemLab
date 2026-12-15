@@ -135,7 +135,51 @@
       "readings": "every burette reading written to two decimal places, to the nearest 0.05 mL, read at eye level with the bottom of the meniscus"
     },
     "theory": "Hydrochloric acid and sodium hydroxide react one mole to one mole: HCl + NaOH → NaCl + H₂O. The acid's concentration is known accurately - it is a standard solution - so the volume of it needed to use up exactly all the alkali (the titre) gives the moles of acid, and therefore the moles of sodium hydroxide in the 25 mL sample. Dividing by the sample's volume gives its concentration. For a strong acid and a strong alkali the pH stays high until the alkali is almost used up and then plunges through 7 in a drop or two, so phenolphthalein, which is pink above about pH 8.3 and colourless below it, shows the end point sharply.",
-    "source": "Jim Clark, chemguide — pH (titration) curves and Acid-base indicators; Wikipedia — Titration (method, swirling, dropwise addition near the end point); Punjab Curriculum and Textbook Board, Chemistry 11 practical — acid-base titration"
+    "source": "Jim Clark, chemguide — pH (titration) curves and Acid-base indicators; Wikipedia — Titration (method, swirling, dropwise addition near the end point); Punjab Curriculum and Textbook Board, Chemistry 11 practical — acid-base titration",
+    "viva": [
+      {
+        "question": "What colour is phenolphthalein in acid, and in alkali?",
+        "choices": ["Colourless in acid, pink in alkali", "Pink in acid, colourless in alkali", "Red in acid, blue in alkali", "Yellow in acid, green in alkali"],
+        "answer": "Colourless in acid, pink in alkali",
+        "explanation": "Phenolphthalein is colourless below about pH 8.3 and pink above about pH 10, so the first lasting pink marks the end point.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide - Acid-base indicators", "url": "https://www.chemguide.co.uk/physical/acidbaseeqia/indicators.html", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Titration", "url": "https://en.wikipedia.org/wiki/Titration", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why does phenolphthalein work for a strong acid against a strong base?",
+        "choices": ["It reacts with the acid before the base does", "The pH changes very steeply near the equivalence point, so the indicator changes with a drop", "It makes the reaction go faster", "It changes colour at exactly pH 7 and nowhere else"],
+        "answer": "The pH changes very steeply near the equivalence point, so the indicator changes with a drop",
+        "explanation": "For a strong acid and a strong base the pH curve is very steep near the equivalence point, so many indicators, phenolphthalein among them, give the same end point.",
+        "sources": [
+          {"ref": "Wikipedia - Titration", "url": "https://en.wikipedia.org/wiki/Titration", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Jim Clark, chemguide - Acid-base indicators", "url": "https://www.chemguide.co.uk/physical/acidbaseeqia/indicators.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Near the end point, how is the acid run in from the burette?",
+        "choices": ["In one quick rush", "Without swirling, so the colour is not disturbed", "A drop at a time, swirling the flask", "After the indicator has been rinsed out"],
+        "answer": "A drop at a time, swirling the flask",
+        "explanation": "Close to the end point a single drop, or less, can make the difference, and the mixture is kept stirred or swirled.",
+        "sources": [
+          {"ref": "Wikipedia - Titration", "url": "https://en.wikipedia.org/wiki/Titration", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What is a burette rinsed with before it is filled?",
+        "choices": ["Nothing: it is filled while still wet", "The indicator", "The solution in the conical flask", "Laboratory water, then the solution it will hold"],
+        "answer": "Laboratory water, then the solution it will hold",
+        "explanation": "A burette is rinsed with laboratory water and with the solution being titrated with, so what runs out of it is that solution and nothing else.",
+        "sources": [
+          {"ref": "LibreTexts, Los Medanos College lab manual - Buret use", "url": "https://chem.libretexts.org/Courses/Los_Medanos_College/General_College_Chemistry_Lab_Manual_(Semester_1)/02%3A_Part_2_Techniques/2.07%3A_G_Buret_use", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_neutralisation_ph_paper",
@@ -203,6 +247,7 @@
         "n": 7,
         "instruction": "Write down what you observed in the lab notebook.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_neutralisation_hcl_naoh" },
         "hint": "Type what you saw into the notebook box and press Record. Mention the pH before and after, and whether the beaker felt warmer.",
         "onWrongAction": "Finish by recording your own observation in the notebook, then compare it with the reference answer."
       }
@@ -215,7 +260,39 @@
     },
     "theory": "An acid and an alkali neutralise each other. The H⁺ ions from the hydrochloric acid and the OH⁻ ions from the sodium hydroxide join to form water, while the Na⁺ and Cl⁻ ions stay dissolved as spectator ions, leaving ordinary salt water behind. Because bonds are formed as the water is made, the reaction gives out heat, which is why the beaker warms up. The end point is where neither acid nor alkali is left in excess, and for a strong acid with a strong alkali that point is at pH 7.",
     "note": "Equal volumes of the two 1 M solutions neutralise each other exactly, so the mixture reads pH 7. The lab counts amounts, so a few mL more of either leaves it acidic or alkaline - which is why a real titration adds the acid a drop at a time from a burette, with an indicator to show the end point. The FSc experiment 'Acid–base titration' does exactly that, and uses it to find an unknown concentration.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — acids, bases and salts; reaction data from rxn_neutralisation_hcl_naoh in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — acids, bases and salts; reaction data from rxn_neutralisation_hcl_naoh in reactions.json",
+    "viva": [
+      {
+        "question": "What does an acid neutralising an alkali give?",
+        "choices": ["Hydrogen and a salt", "A salt and water", "Carbon dioxide and water", "Only water"],
+        "answer": "A salt and water",
+        "explanation": "Acid + base (alkali) → salt + water.",
+        "sources": [
+          {"ref": "Wikipedia - Neutralization (chemistry)", "url": "https://en.wikipedia.org/wiki/Neutralization_(chemistry)", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Which ionic equation shows a strong acid neutralising a strong base?",
+        "choices": ["H⁺ + OH⁻ → H₂O", "Na⁺ + Cl⁻ → NaCl", "2H⁺ + 2e⁻ → H₂", "H₂O → H⁺ + OH⁻"],
+        "answer": "H⁺ + OH⁻ → H₂O",
+        "explanation": "For a strong acid and a strong base the reaction is simply hydrogen ions and hydroxide ions forming water; the other ions take no part.",
+        "sources": [
+          {"ref": "Wikipedia - Neutralization (chemistry)", "url": "https://en.wikipedia.org/wiki/Neutralization_(chemistry)", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What colour is universal indicator in a neutral solution?",
+        "choices": ["Red", "Purple", "Green", "Colourless"],
+        "answer": "Green",
+        "explanation": "Universal indicator is green at pH 7, the neutral point.",
+        "sources": [
+          {"ref": "Wikipedia - Universal indicator", "url": "https://en.wikipedia.org/wiki/Universal_indicator", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_precipitation_lead_iodide",
@@ -242,6 +319,7 @@
         "n": 2,
         "instruction": "Write down what the lead(II) nitrate solution looks like before you mix anything.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "chemical": "pbno3_0_1m" },
         "hint": "Record what you can see now, while there is only one solution in the tube. Having the 'before' written down is what makes the 'after' mean something.",
         "onWrongAction": "Record your observation of the starting solution first. A precipitation experiment only proves something if you noted that both solutions were clear beforehand."
       },
@@ -276,6 +354,7 @@
         "n": 6,
         "instruction": "Write down what you observed after mixing.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_precipitation_pbno3_ki" },
         "hint": "Describe the colour of the solid and say whether the liquid above it is still clear. Then compare your words with the reference answer.",
         "onWrongAction": "Finish by recording what you saw after mixing, so you can compare your own description with the reference one."
       }
@@ -289,7 +368,41 @@
     },
     "theory": "This is a double displacement reaction. The lead(II) nitrate provides Pb²⁺ ions and the potassium iodide provides I⁻ ions. Lead(II) iodide is insoluble in cold water, so as soon as those two ions meet they join and drop out of the solution as a bright yellow solid. The K⁺ and NO₃⁻ ions are spectators — they were dissolved before and stay dissolved afterwards, which is why the liquid still conducts electricity. Warming the tube and letting it cool slowly makes the solid reappear as glittering flakes, which is where the name golden rain comes from.",
     "safety": "Lead compounds are cumulative poisons: the body stores them rather than clearing them out, so even small repeated exposures matter. Do not touch the solutions or the yellow solid with bare hands, never taste anything, and put all lead waste in the labelled heavy-metal waste container rather than down the sink.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — solubility rules and double displacement reactions; reaction data from rxn_precipitation_pbno3_ki in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — solubility rules and double displacement reactions; reaction data from rxn_precipitation_pbno3_ki in reactions.json",
+    "viva": [
+      {
+        "question": "What is the yellow solid that forms?",
+        "choices": ["Potassium nitrate", "Lead(II) iodide", "Lead(II) nitrate", "Iodine"],
+        "answer": "Lead(II) iodide",
+        "explanation": "Lead(II) nitrate and potassium iodide solutions immediately give a bright yellow precipitate of lead(II) iodide.",
+        "sources": [
+          {"ref": "Compound Interest - Golden rain", "url": "https://www.compoundchem.com/2015/04/23/golden-rain/", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Lead(II) iodide", "url": "https://en.wikipedia.org/wiki/Lead(II)_iodide", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What are the two products of the reaction?",
+        "choices": ["Lead and potassium iodate", "Lead(II) oxide and nitrogen dioxide", "Potassium and lead(II) nitrate", "Lead(II) iodide and potassium nitrate"],
+        "answer": "Lead(II) iodide and potassium nitrate",
+        "explanation": "Pb(NO₃)₂ + 2KI → PbI₂ + 2KNO₃. The potassium nitrate stays dissolved, which is why the liquid above the solid still conducts.",
+        "sources": [
+          {"ref": "Compound Interest - Golden rain", "url": "https://www.compoundchem.com/2015/04/23/golden-rain/", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why does the \"golden rain\" form when a hot solution of lead(II) iodide cools?",
+        "choices": ["Lead(II) iodide is more soluble in hot water, so it crystallises as the water cools", "Cooling makes the lead(II) iodide react with the air", "The potassium nitrate turns yellow when cold", "Cold water dissolves more lead(II) iodide"],
+        "answer": "Lead(II) iodide is more soluble in hot water, so it crystallises as the water cools",
+        "explanation": "Lead(II) iodide dissolves several times better in boiling water than at 20 °C, and comes out on cooling as glittering yellow flakes.",
+        "sources": [
+          {"ref": "Wikipedia - Lead(II) iodide", "url": "https://en.wikipedia.org/wiki/Lead(II)_iodide", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Compound Interest - Golden rain", "url": "https://www.compoundchem.com/2015/04/23/golden-rain/", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_reactivity_metal_dilute_acid",
@@ -329,6 +442,7 @@
         "n": 3,
         "instruction": "Write down what happened in the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_displacement_zn_hcl" },
         "hint": "Describe the bubbling and note whether the beaker feels warmer.",
         "onWrongAction": "Record what the zinc and acid did before moving on to the second metal — otherwise there is nothing to compare the next tube against."
       },
@@ -362,6 +476,7 @@
         "n": 6,
         "instruction": "Write down what happened in the test tube, and compare it with the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_none_cu_hcl" },
         "hint": "Say plainly whether anything happened this time, and what that difference tells you about which metal is more reactive.",
         "onWrongAction": "Finish by recording the copper tube's result and comparing it with the zinc tube's — that comparison is the whole point of the experiment."
       }
@@ -372,7 +487,39 @@
       "observation": "Zinc reacts with dilute hydrochloric acid, giving off hydrogen gas and warming the mixture. Copper does nothing at all with the same acid. Zinc is above hydrogen in the reactivity series and can displace it; copper is below hydrogen and cannot."
     },
     "theory": "A metal above hydrogen in the reactivity series will displace hydrogen from a dilute acid, forming a salt and releasing hydrogen gas. Zinc is well above hydrogen, so the reaction is brisk. Copper is below hydrogen, so no reaction happens at all — not a slow one, none. Running the two side by side with everything else held constant is what makes the comparison trustworthy: the acid, the amount, and the vessel size are the same, so the only variable left is which metal was used.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — the reactivity series; reaction data from rxn_displacement_zn_hcl and rxn_none_cu_hcl in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — the reactivity series; reaction data from rxn_displacement_zn_hcl and rxn_none_cu_hcl in reactions.json",
+    "viva": [
+      {
+        "question": "A lit splint is held at the mouth of a tube of the gas from the zinc. What shows the gas is hydrogen?",
+        "choices": ["The splint relights", "A squeaky pop", "The splint goes out with no sound", "Damp red litmus turns blue"],
+        "answer": "A squeaky pop",
+        "explanation": "Hydrogen gives a squeaky pop with a lighted splint. A glowing splint relighting is the test for oxygen.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide 14-16 - Testing for gases", "url": "https://www.chemguide.co.uk/14to16/analysis/gases.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Metals in the middle of the reactivity series react with dilute acids. What do they give?",
+        "choices": ["Oxygen and water", "Carbon dioxide and a salt", "Hydrogen and a salt of the metal", "Chlorine and the metal oxide"],
+        "answer": "Hydrogen and a salt of the metal",
+        "explanation": "Metals in the middle of the reactivity series react with acids such as sulfuric acid to give hydrogen and a metal salt.",
+        "sources": [
+          {"ref": "Wikipedia - Reactivity series", "url": "https://en.wikipedia.org/wiki/Reactivity_series", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Where is copper in the reactivity series compared with hydrogen?",
+        "choices": ["Below hydrogen", "Above hydrogen", "Level with hydrogen", "Copper is not in the series"],
+        "answer": "Below hydrogen",
+        "explanation": "Copper's electrode potential (+0.34 V) is more positive than hydrogen's (0.00 V), placing it below hydrogen. In this lab the copper gave no bubbles with the acid.",
+        "sources": [
+          {"ref": "Wikipedia - Reactivity series", "url": "https://en.wikipedia.org/wiki/Reactivity_series", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_displacement_copper_from_sulfate",
@@ -399,6 +546,7 @@
         "n": 2,
         "instruction": "Write down what the solution looks like before you add anything else.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "chemical": "cuso4_0_5m" },
         "hint": "Note the colour of the solution now, while it is still just copper(II) sulfate.",
         "onWrongAction": "Record the blue starting colour before the zinc goes in — that is the 'before' the rest of the experiment is measured against."
       },
@@ -426,6 +574,7 @@
         "n": 5,
         "instruction": "Write down what you see now.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_displacement_zn_cuso4" },
         "hint": "Describe what has appeared on the zinc and what has happened to the blue colour of the solution.",
         "onWrongAction": "Finish by recording the result — a reddish deposit and a fading blue colour — and compare it with what you wrote down before the zinc went in."
       }
@@ -438,7 +587,30 @@
       "observation": "A reddish brown deposit of copper appears on the zinc and the blue colour of the solution fades almost to nothing, because the copper(II) ions that gave it its colour have been displaced out of solution as metal. The tube also warms slightly."
     },
     "theory": "Zinc is more reactive than copper, so it will push copper out of a solution of its salt: zinc atoms give up electrons to become Zn²⁺ ions and go into solution, while Cu²⁺ ions in the solution take those electrons and come out as solid copper metal. This is a single displacement reaction, and the fading blue colour is the direct evidence that copper(II) ions are being removed from the solution one by one as the reaction proceeds.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — the reactivity series and displacement reactions; reaction data from rxn_displacement_zn_cuso4 in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — the reactivity series and displacement reactions; reaction data from rxn_displacement_zn_cuso4 in reactions.json",
+    "viva": [
+      {
+        "question": "Why can zinc take the copper out of copper(II) sulfate solution?",
+        "choices": ["Copper is more reactive than zinc", "Zinc is heavier than copper", "Zinc is more reactive than copper", "Sulfate ions are attracted to zinc metal"],
+        "answer": "Zinc is more reactive than copper",
+        "explanation": "In a displacement, a more reactive metal displaces a less reactive one from its compound, and zinc is above copper in the reactivity series.",
+        "sources": [
+          {"ref": "Wikipedia - Single displacement reaction", "url": "https://en.wikipedia.org/wiki/Single_displacement_reaction", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Reactivity series", "url": "https://en.wikipedia.org/wiki/Reactivity_series", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What do zinc and copper(II) sulfate give?",
+        "choices": ["Zinc sulfate and copper", "Zinc oxide and sulfur", "Copper(II) sulfate and zinc oxide", "Zinc and copper sulfide"],
+        "answer": "Zinc sulfate and copper",
+        "explanation": "Zn + CuSO₄ → ZnSO₄ + Cu. Copper(II) sulfate was once called blue vitriol and zinc sulfate white vitriol.",
+        "sources": [
+          {"ref": "Wikipedia - Single displacement reaction", "url": "https://en.wikipedia.org/wiki/Single_displacement_reaction", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_rusting_needs_water",
@@ -491,6 +663,7 @@
         "n": 4,
         "instruction": "Write down what the beaker looks like.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_corrosion_iron_rusting" },
         "hint": "Describe the colour that has appeared on the iron.",
         "onWrongAction": "Record what the iron looks like now that it has both water and oxygen, before moving on to the dry comparison."
       },
@@ -524,6 +697,7 @@
         "n": 7,
         "instruction": "Write down what the test tube looks like, and compare it with the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_none_fe_o2_dry" },
         "hint": "Say whether the dry iron changed at all, and what that tells you about what rusting actually needs.",
         "onWrongAction": "Finish by recording the dry tube's result — nothing happening is itself the answer, so it is worth writing down as carefully as a colour change would be."
       }
@@ -534,7 +708,39 @@
       "observation": "Iron given both water and oxygen rusts. The same iron given oxygen alone, with no water, does not rust at all. Both are needed together — oxygen or water on its own is not enough."
     },
     "theory": "Rusting is the oxidation of iron to hydrated iron(III) oxide, and it needs both oxygen AND water to happen — neither one alone will do it. That is why a dry nail in a sealed jar of oxygen stays bright, and why iron submerged in water with no air dissolved in it also stays largely unrusted. Painting, oiling or galvanising a piece of iron works by keeping one of those two things away from its surface, which is why either coating is enough to protect it even though rusting needs both.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — corrosion of metals; reaction data from rxn_corrosion_iron_rusting and rxn_none_fe_o2_dry in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — corrosion of metals; reaction data from rxn_corrosion_iron_rusting and rxn_none_fe_o2_dry in reactions.json",
+    "viva": [
+      {
+        "question": "What does iron need in order to rust?",
+        "choices": ["Oxygen only", "Water only", "Both water and oxygen", "Neither: iron rusts on its own"],
+        "answer": "Both water and oxygen",
+        "explanation": "When iron is in contact with water and oxygen, it rusts.",
+        "sources": [
+          {"ref": "Wikipedia - Rust", "url": "https://en.wikipedia.org/wiki/Rust", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What is rust?",
+        "choices": ["A mixture of iron oxides, such as hydrated iron(III) oxide", "Iron carbonate", "Iron sulfate", "Pure iron coated with dust"],
+        "answer": "A mixture of iron oxides, such as hydrated iron(III) oxide",
+        "explanation": "Rust is a mixture of iron oxides, including hydrated iron(III) oxide, Fe₂O₃·nH₂O, and iron(III) oxide-hydroxide.",
+        "sources": [
+          {"ref": "Wikipedia - Rust", "url": "https://en.wikipedia.org/wiki/Rust", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What happens to iron kept in dry oxygen?",
+        "choices": ["It rusts faster than in water", "It is relatively unaffected", "It turns green", "It catches fire"],
+        "answer": "It is relatively unaffected",
+        "explanation": "Iron metal is relatively unaffected by pure water or by dry oxygen on its own: rusting needs both.",
+        "sources": [
+          {"ref": "Wikipedia - Rust", "url": "https://en.wikipedia.org/wiki/Rust", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_hard_water_softening",
@@ -581,6 +787,7 @@
         "n": 4,
         "instruction": "Write down what you observe.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_hardness_washing_soda" },
         "hint": "Describe the solid that has formed and say what has happened to the clarity of the water.",
         "onWrongAction": "Finish by recording the white solid that has formed — that solid is the calcium leaving the water, which is the whole point of softening it."
       }
@@ -591,7 +798,39 @@
       "observation": "A white precipitate of calcium carbonate forms and settles, and the water that remains no longer contains the calcium ions that made it hard."
     },
     "theory": "Permanent hardness is caused by dissolved calcium (and magnesium) sulfate, which will not be removed by boiling. Adding sodium carbonate solution provides carbonate ions, which combine with the calcium ions to form calcium carbonate — a solid that is insoluble in water and drops out of solution. Once the calcium is gone, soap can lather properly in the water again instead of forming scum.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — hardness of water and its removal; reaction data from rxn_hardness_washing_soda in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — hardness of water and its removal; reaction data from rxn_hardness_washing_soda in reactions.json",
+    "viva": [
+      {
+        "question": "Which ions make water hard?",
+        "choices": ["Sodium and potassium ions", "Calcium and magnesium ions", "Chloride and nitrate ions", "Hydrogen and hydroxide ions"],
+        "answer": "Calcium and magnesium ions",
+        "explanation": "Water hardness is the total of the dissolved calcium and magnesium ions.",
+        "sources": [
+          {"ref": "Wikipedia - Hard water", "url": "https://en.wikipedia.org/wiki/Hard_water", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why is permanent hardness not removed by boiling?",
+        "choices": ["Boiling adds more calcium", "It comes from dissolved carbon dioxide", "Hard water cannot be boiled", "It comes from sulfates and chlorides, which boiling does not take out"],
+        "answer": "It comes from sulfates and chlorides, which boiling does not take out",
+        "explanation": "Temporary hardness can be reduced by boiling; permanent hardness, from sulfate and chloride compounds, is generally difficult to remove by boiling.",
+        "sources": [
+          {"ref": "Wikipedia - Hard water", "url": "https://en.wikipedia.org/wiki/Hard_water", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "How does washing soda soften the water?",
+        "choices": ["It turns the calcium and magnesium into carbonates that precipitate", "It makes the calcium ions evaporate", "It turns the calcium into a gas", "It adds more calcium, so soap works better"],
+        "answer": "It turns the calcium and magnesium into carbonates that precipitate",
+        "explanation": "Sodium carbonate converts the chlorides and sulfates of calcium and magnesium into their carbonates, which precipitate: CaCl₂ + Na₂CO₃ → CaCO₃ + 2NaCl.",
+        "sources": [
+          {"ref": "Wikipedia - Water softening", "url": "https://en.wikipedia.org/wiki/Water_softening", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_ammonium_salt_test",
@@ -652,6 +891,7 @@
         "n": 6,
         "instruction": "Write down what you observed.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_gastest_nh4cl_naoh" },
         "hint": "Note the smell, the colour the litmus turned, and what both of those tell you about the gas.",
         "onWrongAction": "Finish by recording your observations — the smell of ammonia and the litmus turning blue are both part of a positive result."
       }
@@ -663,7 +903,40 @@
     },
     "theory": "Warming any ammonium salt with an alkali releases ammonia gas: the hydroxide ion takes a hydrogen ion from the ammonium ion, leaving NH₃ to escape as a gas. Ammonia is the only common gas that turns damp red litmus blue, which is what makes this a reliable test for the ammonium ion in an unknown salt, whatever the salt's other ion turns out to be.",
     "safety": "Ammonia gas is choking and irritates the eyes and lungs. Work in a well-ventilated area, do not put your face over the mouth of the tube, and waft the smell towards you instead.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for common ions; reaction data from rxn_gastest_nh4cl_naoh in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry 10 — tests for common ions; reaction data from rxn_gastest_nh4cl_naoh in reactions.json",
+    "viva": [
+      {
+        "question": "How is a salt tested for the ammonium ion?",
+        "choices": ["Add silver nitrate solution", "Warm it with sodium hydroxide solution and test the gas", "Add barium chloride solution", "Hold it in a flame"],
+        "answer": "Warm it with sodium hydroxide solution and test the gas",
+        "explanation": "Ammonium ions are found by adding sodium hydroxide solution and warming gently; ammonia gas is given off.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide 14-16 - Testing for positive ions", "url": "https://www.chemguide.co.uk/14to16/analysis/cations.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What does ammonia do to damp red litmus paper?",
+        "choices": ["Bleaches it white", "Turns it darker red", "Nothing", "Turns it blue"],
+        "answer": "Turns it blue",
+        "explanation": "Ammonia gas, which is alkaline, turns damp red litmus paper blue.",
+        "sources": [
+          {"ref": "Wikipedia - Litmus", "url": "https://en.wikipedia.org/wiki/Litmus", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Jim Clark, chemguide 14-16 - Testing for positive ions", "url": "https://www.chemguide.co.uk/14to16/analysis/cations.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "How does ammonia smell?",
+        "choices": ["Pungent", "It has no smell", "Of rotten eggs", "Sweet and fruity"],
+        "answer": "Pungent",
+        "explanation": "Ammonia is a colourless gas with a distinctive pungent smell. Never sniff a gas directly: waft it towards you.",
+        "sources": [
+          {"ref": "Wikipedia - Ammonia", "url": "https://en.wikipedia.org/wiki/Ammonia", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_iron3_thiocyanate_test",
@@ -690,6 +963,7 @@
         "n": 2,
         "instruction": "Write down the colour of the solution before you add anything else.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "chemical": "fecl3_0_1m" },
         "hint": "Note the pale yellow-brown colour now, so you have something to compare the result against.",
         "onWrongAction": "Record the starting colour first. A test is only convincing if you wrote down what things looked like before the change."
       },
@@ -717,6 +991,7 @@
         "n": 5,
         "instruction": "Write down what colour the solution has become.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_test_fe3_thiocyanate" },
         "hint": "Describe the intense colour that has appeared, and compare it with the pale colour you recorded before.",
         "onWrongAction": "Finish by recording the colour change — it is what makes this test so sensitive and so widely used."
       }
@@ -726,7 +1001,41 @@
       "observation": "The pale yellow-brown solution turns an intense blood red the instant the thiocyanate is added. This colour is unmistakable and appears even at very low concentrations of iron(III)."
     },
     "theory": "Fe³⁺ ions and thiocyanate ions (SCN⁻) combine to form the deep red thiocyanatoiron(III) complex, [Fe(SCN)]²⁺. The colour is so intense that this reaction can detect iron(III) at concentrations too low for almost any other test to notice, which is why it remains a standard confirmatory test. Iron(II) gives no such colour, so this test tells the two oxidation states of iron apart as well as confirming iron is present at all.",
-    "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — the thiocyanate test for iron(III); reaction data from rxn_test_fe3_thiocyanate in reactions.json"
+    "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — the thiocyanate test for iron(III); reaction data from rxn_test_fe3_thiocyanate in reactions.json",
+    "viva": [
+      {
+        "question": "What colour do thiocyanate ions give with iron(III) ions?",
+        "choices": ["Deep blue", "Blood-red", "Pale green", "A brick-red precipitate"],
+        "answer": "Blood-red",
+        "explanation": "Thiocyanate ions with iron(III) ions give an intense blood-red solution.",
+        "sources": [
+          {"ref": "Wikipedia - Thiocyanate", "url": "https://en.wikipedia.org/wiki/Thiocyanate", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Jim Clark, chemguide - Iron", "url": "https://www.chemguide.co.uk/inorganic/transition/iron.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What causes the red colour?",
+        "choices": ["Iron metal forming", "Rust settling out", "Thiocyanate ions on their own", "A complex ion of iron(III) with thiocyanate, such as [Fe(SCN)(H₂O)₅]²⁺"],
+        "answer": "A complex ion of iron(III) with thiocyanate, such as [Fe(SCN)(H₂O)₅]²⁺",
+        "explanation": "One thiocyanate ion replaces a water molecule around the iron(III) ion, giving the blood-red complex.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide - Iron", "url": "https://www.chemguide.co.uk/inorganic/transition/iron.html", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Thiocyanate", "url": "https://en.wikipedia.org/wiki/Thiocyanate", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What is the thiocyanate test used for?",
+        "choices": ["Detecting iron(III) ions in solution", "Detecting chloride ions", "Measuring pH", "Detecting starch"],
+        "answer": "Detecting iron(III) ions in solution",
+        "explanation": "It is an extremely sensitive test for iron(III) ions in solution.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide - Iron", "url": "https://www.chemguide.co.uk/inorganic/transition/iron.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_starch_iodine_vs_glucose",
@@ -773,6 +1082,7 @@
         "n": 4,
         "instruction": "Write down what colour the beaker has become.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_starch_iodine" },
         "hint": "Describe the striking colour that has appeared with the starch.",
         "onWrongAction": "Record the beaker's colour before moving on to the glucose comparison."
       },
@@ -813,6 +1123,7 @@
         "n": 8,
         "instruction": "Write down what the test tube looks like, and compare it with the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_none_iodine_glucose" },
         "hint": "Say whether the glucose tube changed colour at all, and what that tells you about what the iodine test is actually detecting.",
         "onWrongAction": "Finish by recording the glucose tube's result. No colour change here, next to a dramatic one in the beaker, is the whole point of running both."
       }
@@ -823,7 +1134,39 @@
       "observation": "Iodine turns starch blue-black but does nothing visible to glucose. The test is specific to the long coiled starch molecule, not to sugar or carbohydrate in general."
     },
     "theory": "Starch is a long chain of glucose units that coils into a helix, and iodine molecules slot into the middle of that helix — it is this trapping, not a chemical bond, that produces the intense blue-black colour. Glucose is a single small sugar molecule with no helix for the iodine to sit inside, so nothing happens. That is why this test tells you specifically whether starch is present, rather than merely whether some kind of sugar is present.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — the iodine test for starch; reaction data from rxn_starch_iodine and rxn_none_iodine_glucose in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — the iodine test for starch; reaction data from rxn_starch_iodine and rxn_none_iodine_glucose in reactions.json",
+    "viva": [
+      {
+        "question": "What colour does iodine solution give with starch?",
+        "choices": ["Brick-red", "Blue-black", "Violet", "Milky white"],
+        "answer": "Blue-black",
+        "explanation": "The combination of starch and iodine is intensely blue-black.",
+        "sources": [
+          {"ref": "Wikipedia - Iodine-starch test", "url": "https://en.wikipedia.org/wiki/Iodine%E2%80%93starch_test", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why does starch turn iodine blue-black?",
+        "choices": ["Starch oxidises the iodine to iodate", "Iodine burns the starch", "Iodine, as polyiodide chains, sits inside the coil of amylose in starch", "Starch is acidic"],
+        "answer": "Iodine, as polyiodide chains, sits inside the coil of amylose in starch",
+        "explanation": "The colour comes from polyiodide (triiodide) chains held inside the coil of amylose.",
+        "sources": [
+          {"ref": "Wikipedia - Iodine-starch test", "url": "https://en.wikipedia.org/wiki/Iodine%E2%80%93starch_test", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Does iodine solution turn blue-black with no starch present?",
+        "choices": ["No: the complex is not formed without starch", "Yes, always", "Only if it is heated", "Only with glucose"],
+        "answer": "No: the complex is not formed without starch",
+        "explanation": "The blue-black complex does not form if only iodine or iodide is present, so the glucose tube keeps the iodine's own colour.",
+        "sources": [
+          {"ref": "Wikipedia - Iodine-starch test", "url": "https://en.wikipedia.org/wiki/Iodine%E2%80%93starch_test", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_fehlings_glucose_vs_starch",
@@ -870,6 +1213,7 @@
         "n": 4,
         "instruction": "Write down what happened in the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_fehlings_glucose" },
         "hint": "Describe the colour of the solid that has formed and what happened to the deep blue colour.",
         "onWrongAction": "Record the beaker's result before moving on to the starch comparison."
       },
@@ -910,6 +1254,7 @@
         "n": 8,
         "instruction": "Write down what the test tube looks like, and compare it with the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_none_fehlings_starch" },
         "hint": "Say whether the starch tube changed at all, and what that tells you about the two kinds of carbohydrate.",
         "onWrongAction": "Finish by recording the starch tube's result. Staying blue, next to a brick-red result in the beaker, is exactly the comparison this experiment is built to show."
       }
@@ -920,7 +1265,40 @@
       "observation": "Glucose reduces the copper(II) in Fehling's solution to brick red copper(I) oxide on warming. Starch does not react at all, even under identical conditions."
     },
     "theory": "Glucose has a free aldehyde group and is a reducing sugar: it reduces the blue copper(II) in Fehling's solution to a brick red precipitate of copper(I) oxide as it is itself oxidised. Starch is hundreds of glucose units joined end to end, and every one of those links uses up the very carbon that would otherwise be free to reduce anything — so starch gives a completely negative result. The same test that identifies one carbohydrate can therefore also rule another one out.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — reducing and non-reducing sugars; reaction data from rxn_fehlings_glucose and rxn_none_fehlings_starch in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — reducing and non-reducing sugars; reaction data from rxn_fehlings_glucose and rxn_none_fehlings_starch in reactions.json",
+    "viva": [
+      {
+        "question": "What does a reducing sugar give when heated with Fehling's solution?",
+        "choices": ["A blue-black colour", "A silver mirror", "A brick-red precipitate of copper(I) oxide", "A white precipitate of copper sulfate"],
+        "answer": "A brick-red precipitate of copper(I) oxide",
+        "explanation": "The sugar reduces the copper(II) to copper(I), which precipitates as brick-red copper(I) oxide.",
+        "sources": [
+          {"ref": "Wikipedia - Reducing sugar", "url": "https://en.wikipedia.org/wiki/Reducing_sugar", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Fehling's solution", "url": "https://en.wikipedia.org/wiki/Fehling%27s_solution", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What gives Fehling's A its deep blue colour?",
+        "choices": ["Copper(II) sulfate", "Sodium hydroxide", "Potassium sodium tartrate", "Iodine"],
+        "answer": "Copper(II) sulfate",
+        "explanation": "Fehling's A is a deep blue aqueous solution of copper(II) sulfate; Fehling's B is the alkaline tartrate solution.",
+        "sources": [
+          {"ref": "Wikipedia - Fehling's solution", "url": "https://en.wikipedia.org/wiki/Fehling%27s_solution", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why does glucose give a positive Fehling's test?",
+        "choices": ["It is a protein", "It is a reducing sugar: as a monosaccharide it has, or can form, an aldehyde group", "It contains iron", "It is an acid"],
+        "answer": "It is a reducing sugar: as a monosaccharide it has, or can form, an aldehyde group",
+        "explanation": "All monosaccharides, glucose among them, are reducing sugars because they have, or can form, an aldehyde or ketone group.",
+        "sources": [
+          {"ref": "Wikipedia - Reducing sugar", "url": "https://en.wikipedia.org/wiki/Reducing_sugar", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_soap_vs_detergent_hard_water",
@@ -967,6 +1345,7 @@
         "n": 4,
         "instruction": "Write down what happened in the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_soap_hard_water" },
         "hint": "Describe what formed instead of a lather.",
         "onWrongAction": "Record the beaker's result before moving on to the detergent comparison."
       },
@@ -1007,6 +1386,7 @@
         "n": 8,
         "instruction": "Write down what the test tube looks like, and compare it with the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_none_detergent_hard_water" },
         "hint": "Say whether the detergent tube produced any scum, and what that difference explains.",
         "onWrongAction": "Finish by recording the detergent tube's result — no scum, next to the soap tube's scum, is the entire reason synthetic detergents exist."
       }
@@ -1017,7 +1397,30 @@
       "observation": "Soap forms scum with permanent hard water because calcium ions grip two soap molecules at once and the result will not dissolve. The synthetic detergent does not, because its sulfonate head forms a calcium salt that stays dissolved."
     },
     "theory": "Soap is the sodium salt of a long fatty acid, and calcium ions in hard water bind two soap molecules at once, forming an insoluble grey scum instead of a lather — every scrap of soap turned into scum is soap that did no washing. Synthetic detergents are built the same way, with a water-loving head and a grease-loving tail, but the head is a sulfonate rather than a carboxylate, and the calcium salt of a sulfonate stays dissolved. That single difference is why detergents lather in hard water where soap only makes scum.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — soaps and detergents compared; reaction data from rxn_soap_hard_water and rxn_none_detergent_hard_water in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — soaps and detergents compared; reaction data from rxn_soap_hard_water and rxn_none_detergent_hard_water in reactions.json",
+    "viva": [
+      {
+        "question": "What is the scum that soap forms in hard water?",
+        "choices": ["Undissolved soap powder", "Calcium and magnesium stearate, from the hardness ions and the soap", "Calcium carbonate from the air", "Grease washed off the glass"],
+        "answer": "Calcium and magnesium stearate, from the hardness ions and the soap",
+        "explanation": "Soap scum is mainly calcium stearate and magnesium stearate: the calcium and magnesium ions in hard water react with the soap.",
+        "sources": [
+          {"ref": "Wikipedia - Soap scum", "url": "https://en.wikipedia.org/wiki/Soap_scum", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why does a synthetic detergent work better than soap in hard water?",
+        "choices": ["It is less affected by hard water and less likely to form scum", "It boils the calcium off", "It is a stronger acid", "It contains more calcium"],
+        "answer": "It is less affected by hard water and less likely to form scum",
+        "explanation": "Synthetic detergents are less susceptible to hard water: their sulfonate group binds calcium less than the carboxylate of soap does.",
+        "sources": [
+          {"ref": "Wikipedia - Soap scum", "url": "https://en.wikipedia.org/wiki/Soap_scum", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Detergent", "url": "https://en.wikipedia.org/wiki/Detergent", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_bromine_water_unsaturation_test",
@@ -1064,6 +1467,7 @@
         "n": 4,
         "instruction": "Write down what happened to the colour of the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_addition_ethene_bromine" },
         "hint": "Describe what happened to the orange-brown colour.",
         "onWrongAction": "Record the beaker's result before moving on to the ethane comparison."
       },
@@ -1104,6 +1508,7 @@
         "n": 8,
         "instruction": "Write down what the test tube looks like, and compare it with the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_none_ethane_bromine" },
         "hint": "Say whether the bromine water's colour survived this time, and what that tells you about ethane's structure.",
         "onWrongAction": "Finish by recording the test tube's result. Bromine water staying coloured with ethane, next to it losing its colour with ethene, is exactly what this test is designed to show."
       }
@@ -1115,7 +1520,29 @@
     },
     "theory": "Bromine adds across a carbon-to-carbon double bond in an addition reaction, and as it does so the orange-brown colour of bromine water disappears — a fast, unmistakable, room-temperature test for unsaturation. Ethane has no double bond for the bromine to add across, so the two simply sit together with no reaction at all under these conditions. This is the standard laboratory test for telling an alkene from an alkane.",
     "safety": "Bromine water is corrosive and its vapour irritates the eyes and lungs. Work with good ventilation and avoid breathing in the fumes.",
-    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — addition reactions of alkenes; reaction data from rxn_addition_ethene_bromine and rxn_none_ethane_bromine in reactions.json"
+    "source": "Punjab Curriculum and Textbook Board, Chemistry XII — addition reactions of alkenes; reaction data from rxn_addition_ethene_bromine and rxn_none_ethane_bromine in reactions.json",
+    "viva": [
+      {
+        "question": "What does an alkene do to bromine water?",
+        "choices": ["Turns it blue-black", "Decolourises it", "Turns it pink", "Gives a yellow precipitate"],
+        "answer": "Decolourises it",
+        "explanation": "Alkenes decolourise bromine water: the reddish-brown bromine is used up as it reacts with the alkene.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide - Halogenation of alkenes", "url": "https://www.chemguide.co.uk/organicprops/alkenes/halogenation.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What type of reaction is it?",
+        "choices": ["Substitution of a hydrogen", "Neutralisation", "Combustion", "Addition, across the carbon–carbon double bond"],
+        "answer": "Addition, across the carbon–carbon double bond",
+        "explanation": "Bromine adds across the C=C double bond, giving a dibromo compound: an addition reaction.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide - Halogenation of alkenes", "url": "https://www.chemguide.co.uk/organicprops/alkenes/halogenation.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_biuret_protein_test",
@@ -1162,6 +1589,7 @@
         "n": 4,
         "instruction": "Write down what colour the tube has become.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_biuret_protein" },
         "hint": "Describe the colour the pale blue reagent has turned.",
         "onWrongAction": "Finish by recording the colour change — it is the whole result of this test."
       }
@@ -1171,7 +1599,39 @@
       "observation": "The pale blue biuret reagent turns violet in the presence of the protein."
     },
     "theory": "Biuret reagent is copper(II) sulfate in strong alkali, pale blue on its own. It turns violet when it meets a protein because the copper(II) ion is gripped by the nitrogen atoms of several peptide links at once, and that grip shifts its colour. The test detects the peptide link itself rather than any one amino acid, so a single free amino acid gives no colour at all — at least three linked together are needed before the test turns positive.",
-    "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — the biuret test for proteins; reaction data from rxn_biuret_protein in reactions.json"
+    "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — the biuret test for proteins; reaction data from rxn_biuret_protein in reactions.json",
+    "viva": [
+      {
+        "question": "What colour shows that protein is present in the biuret test?",
+        "choices": ["Brick-red", "Blue-black", "Purple (violet)", "Yellow"],
+        "answer": "Purple (violet)",
+        "explanation": "If the solution turns purple, it contains protein.",
+        "sources": [
+          {"ref": "Wikipedia - Biuret test", "url": "https://en.wikipedia.org/wiki/Biuret_test", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What does the biuret test detect?",
+        "choices": ["Peptide bonds (at least two in a molecule)", "Starch", "Reducing sugars", "Fats"],
+        "answer": "Peptide bonds (at least two in a molecule)",
+        "explanation": "The test detects molecules with at least two peptide bonds, which is why it shows proteins.",
+        "sources": [
+          {"ref": "Wikipedia - Biuret test", "url": "https://en.wikipedia.org/wiki/Biuret_test", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What is biuret reagent made from?",
+        "choices": ["Iodine and potassium iodide", "Silver nitrate and ammonia", "Hydrochloric acid and zinc", "Sodium hydroxide and copper(II) sulfate"],
+        "answer": "Sodium hydroxide and copper(II) sulfate",
+        "explanation": "Biuret reagent is sodium (or potassium) hydroxide with hydrated copper(II) sulfate, often with potassium sodium tartrate.",
+        "sources": [
+          {"ref": "Wikipedia - Biuret test", "url": "https://en.wikipedia.org/wiki/Biuret_test", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_qa_group1_silver_chloride",
@@ -1218,6 +1678,7 @@
         "n": 4,
         "instruction": "Write down what you observe.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_qa_group1_silver" },
         "hint": "Describe the solid that has formed and its texture.",
         "onWrongAction": "Finish by recording the white precipitate — identifying it correctly is the point of the test."
       }
@@ -1228,7 +1689,39 @@
       "observation": "A white curdy precipitate of silver chloride forms at once."
     },
     "theory": "Dilute hydrochloric acid is added to an unknown solution first in the systematic cation scheme, because only three common cations give an insoluble chloride: silver, lead and mercury(I). Whatever precipitates here belongs to that small group and can be identified further from there; whatever stays dissolved is ruled out immediately. Silver chloride's curdy white texture, and the way it darkens in sunlight, are both characteristic enough to be diagnostic on their own.",
-    "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — Group I, the chloride group; reaction data from rxn_qa_group1_silver in reactions.json"
+    "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — Group I, the chloride group; reaction data from rxn_qa_group1_silver in reactions.json",
+    "viva": [
+      {
+        "question": "What colour is silver chloride?",
+        "choices": ["Yellow", "White", "Brown", "Blue"],
+        "answer": "White",
+        "explanation": "A chloride added to silver nitrate solution gives an opaque white precipitate of silver chloride.",
+        "sources": [
+          {"ref": "Wikipedia - Silver chloride", "url": "https://en.wikipedia.org/wiki/Silver_chloride", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What happens to silver chloride in ammonia solution?",
+        "choices": ["It dissolves, forming the [Ag(NH₃)₂]⁺ ion", "It turns yellow", "It gives off chlorine", "Nothing"],
+        "answer": "It dissolves, forming the [Ag(NH₃)₂]⁺ ion",
+        "explanation": "AgCl dissolves in solutions of ligands such as ammonia: AgCl + 2NH₃ → [Ag(NH₃)₂]⁺ + Cl⁻.",
+        "sources": [
+          {"ref": "Wikipedia - Silver chloride", "url": "https://en.wikipedia.org/wiki/Silver_chloride", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why does silver chloride darken when left in light?",
+        "choices": ["It absorbs water from the air", "It reacts with nitrogen", "Light breaks it down, giving silver metal", "It melts"],
+        "answer": "Light breaks it down, giving silver metal",
+        "explanation": "Silver chloride is light-sensitive: it quickly darkens as light breaks it down to silver and chlorine.",
+        "sources": [
+          {"ref": "Wikipedia - Silver chloride", "url": "https://en.wikipedia.org/wiki/Silver_chloride", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_qa_iron3_hydroxide",
@@ -1275,6 +1768,7 @@
         "n": 4,
         "instruction": "Write down what you observe.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_qa_group3_iron" },
         "hint": "Describe the colour and texture of the precipitate.",
         "onWrongAction": "Finish by recording the reddish brown precipitate — its colour alone is often enough to identify it."
       }
@@ -1285,7 +1779,40 @@
       "observation": "A reddish brown gelatinous precipitate of iron(III) hydroxide forms."
     },
     "theory": "Ammonia is used rather than sodium hydroxide at this stage of the scheme deliberately: it is a weak base, so it precipitates iron(III), aluminium and chromium(III) hydroxides without then dissolving the amphoteric ones the way excess sodium hydroxide would. Iron(III) hydroxide's reddish brown colour is distinctive enough that this group is often identifiable by colour alone, before any confirmatory test is run.",
-    "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — Group III, the ammonia group; reaction data from rxn_qa_group3_iron in reactions.json"
+    "source": "Vogel's Textbook of Qualitative Inorganic Analysis 5th ed. — Group III, the ammonia group; reaction data from rxn_qa_group3_iron in reactions.json",
+    "viva": [
+      {
+        "question": "What forms when ammonia solution is added to iron(III) ions?",
+        "choices": ["A white precipitate", "An orange-brown precipitate", "A green precipitate", "A deep blue solution"],
+        "answer": "An orange-brown precipitate",
+        "explanation": "Iron(III) ions give an orange-brown precipitate of iron(III) hydroxide with ammonia solution, as with sodium hydroxide.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide 14-16 - Testing for positive ions", "url": "https://www.chemguide.co.uk/14to16/analysis/cations.html", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Jim Clark, chemguide - Iron", "url": "https://www.chemguide.co.uk/inorganic/transition/iron.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What happens to that precipitate in excess ammonia solution?",
+        "choices": ["It dissolves to a deep blue solution", "It turns white", "It gives off hydrogen", "Nothing: it does not dissolve"],
+        "answer": "Nothing: it does not dissolve",
+        "explanation": "Adding excess ammonia solution makes no change to the iron(III) hydroxide precipitate.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide 14-16 - Testing for positive ions", "url": "https://www.chemguide.co.uk/14to16/analysis/cations.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "An iron(II) hydroxide precipitate darkens when left in air. Why?",
+        "choices": ["Air oxidises it to iron(III) hydroxide", "It dries out", "It absorbs light", "It turns into iron metal"],
+        "answer": "Air oxidises it to iron(III) hydroxide",
+        "explanation": "Oxygen in the air oxidises iron(II) hydroxide to iron(III) hydroxide, darkening the precipitate.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide - Iron", "url": "https://www.chemguide.co.uk/inorganic/transition/iron.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_amphoteric_aluminium_hydroxide",
@@ -1332,6 +1859,7 @@
         "n": 4,
         "instruction": "Write down what happened in the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_amphoteric_aloh3_naoh" },
         "hint": "Describe what happened to the white solid.",
         "onWrongAction": "Record the beaker's result before moving on to the ammonia comparison."
       },
@@ -1372,6 +1900,7 @@
         "n": 8,
         "instruction": "Write down what the test tube looks like, and compare it with the beaker.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_none_aloh3_ammonia" },
         "hint": "Say whether the solid dissolved this time, and what that tells you about the difference between the two reagents.",
         "onWrongAction": "Finish by recording the test tube's result — the solid staying put here, after dissolving in the beaker, is exactly what amphoteric means."
       }
@@ -1382,7 +1911,40 @@
       "observation": "Aluminium hydroxide dissolves in excess sodium hydroxide but not in ammonia. Dissolving in alkali, on top of also dissolving in acid, is what makes it amphoteric."
     },
     "theory": "Aluminium hydroxide is amphoteric: it dissolves in acid like an ordinary base, and it also dissolves in excess sodium hydroxide, behaving as though it were an acid. Ammonia is also an alkali, so it might seem as though it should dissolve the hydroxide too — but ammonia acts here as a weak base rather than a strong source of hydroxide ions, and it is too weak to redissolve the aluminium hydroxide once formed. This is also how aluminium hydroxide is told apart from zinc hydroxide, which looks identical but dissolves readily in ammonia.",
-    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — amphoteric hydroxides; reaction data from rxn_amphoteric_aloh3_naoh and rxn_none_aloh3_ammonia in reactions.json"
+    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — amphoteric hydroxides; reaction data from rxn_amphoteric_aloh3_naoh and rxn_none_aloh3_ammonia in reactions.json",
+    "viva": [
+      {
+        "question": "What does \"amphoteric\" mean?",
+        "choices": ["It dissolves in water", "It can react both as an acid and as a base", "It conducts electricity", "It changes colour with pH"],
+        "answer": "It can react both as an acid and as a base",
+        "explanation": "An amphoteric substance can react both as an acid and as a base.",
+        "sources": [
+          {"ref": "Wikipedia - Amphoterism", "url": "https://en.wikipedia.org/wiki/Amphoterism", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What does aluminium hydroxide do in excess sodium hydroxide solution?",
+        "choices": ["Turns orange-brown", "Gives off ammonia", "Nothing", "Dissolves to give a colourless solution of sodium tetrahydroxoaluminate"],
+        "answer": "Dissolves to give a colourless solution of sodium tetrahydroxoaluminate",
+        "explanation": "Al(OH)₃ + NaOH → NaAl(OH)₄: aluminium hydroxide reacts with the alkali as an acid would.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide - Period 3 hydroxides", "url": "https://www.chemguide.co.uk/inorganic/period3/hydroxides.html", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Aluminium hydroxide", "url": "https://en.wikipedia.org/wiki/Aluminium_hydroxide", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What does aluminium hydroxide do in excess ammonia solution?",
+        "choices": ["Nothing: the white precipitate stays", "Dissolves to a colourless solution", "Dissolves to a deep blue solution", "Turns green"],
+        "answer": "Nothing: the white precipitate stays",
+        "explanation": "With ammonia solution aluminium ions give a white precipitate, and excess ammonia makes no change.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide 14-16 - Testing for positive ions", "url": "https://www.chemguide.co.uk/14to16/analysis/cations.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_cobalt_chloride_equilibrium",
@@ -1422,6 +1984,7 @@
         "n": 3,
         "instruction": "Write down what colour the tube has become.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_ligand_exchange_cobalt_to_blue" },
         "hint": "Describe the colour the pink solid has turned into.",
         "onWrongAction": "Record the blue result before moving the equilibrium back the other way."
       },
@@ -1442,6 +2005,7 @@
         "n": 5,
         "instruction": "Write down what colour the tube has become now.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_ligand_exchange_cobalt_to_pink" },
         "hint": "Describe the colour it has turned back into, and compare it with your first observation.",
         "onWrongAction": "Finish by recording the colour reversing back to pink — that reversal is what proves this is a genuine equilibrium rather than a one-way reaction."
       }
@@ -1453,7 +2017,41 @@
     },
     "theory": "Cobalt(II) exists as the pale pink hexaaqua complex [Co(H₂O)₆]²⁺ in dilute solution, and as the deep blue tetrachloro complex [CoCl₄]²⁻ when chloride is concentrated enough to displace the water ligands. Nothing is created or destroyed in either direction — the same cobalt ion simply swaps which ligands surround it, and adding more of one ligand (chloride from the acid, or water from dilution) shifts the equilibrium towards the complex that uses it. This reversible colour change is the standard classroom demonstration of Le Chatelier's principle.",
     "safety": "Concentrated hydrochloric acid is corrosive to skin and eyes and releases irritating fumes. Work with gloves and eye protection and keep the tube away from your face.",
-    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — the cobalt(II) chloride equilibrium; reaction data from rxn_ligand_exchange_cobalt_to_blue and rxn_ligand_exchange_cobalt_to_pink in reactions.json"
+    "source": "Housecroft & Sharpe, Inorganic Chemistry 4th ed. — the cobalt(II) chloride equilibrium; reaction data from rxn_ligand_exchange_cobalt_to_blue and rxn_ligand_exchange_cobalt_to_pink in reactions.json",
+    "viva": [
+      {
+        "question": "Which ion makes a dilute cobalt(II) chloride solution pink?",
+        "choices": ["[CoCl₄]²⁻", "[Co(H₂O)₆]²⁺", "Co³⁺", "Cl⁻"],
+        "answer": "[Co(H₂O)₆]²⁺",
+        "explanation": "Dilute solutions of cobalt(II) chloride contain the pink hexaaquacobalt(II) ion.",
+        "sources": [
+          {"ref": "Wikipedia - Cobalt(II) chloride", "url": "https://en.wikipedia.org/wiki/Cobalt(II)_chloride", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Jim Clark, chemguide - Ligand exchange reactions", "url": "https://www.chemguide.co.uk/inorganic/complexions/ligandexch.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why does adding concentrated hydrochloric acid turn it blue?",
+        "choices": ["The acid oxidises the cobalt", "The acid boils the water away", "The high chloride concentration replaces the water ligands, forming [CoCl₄]²⁻", "Hydrogen ions are blue"],
+        "answer": "The high chloride concentration replaces the water ligands, forming [CoCl₄]²⁻",
+        "explanation": "Six water molecules are replaced by four chloride ions; the very high chloride concentration pushes the equilibrium to the blue ion.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide - Ligand exchange reactions", "url": "https://www.chemguide.co.uk/inorganic/complexions/ligandexch.html", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Cobalt(II) chloride", "url": "https://en.wikipedia.org/wiki/Cobalt(II)_chloride", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What happens when water is added to the blue solution?",
+        "choices": ["It turns pink again", "It stays blue", "It turns colourless", "A precipitate forms"],
+        "answer": "It turns pink again",
+        "explanation": "The reaction is easily reversed by adding water, which shifts the equilibrium back to the pink ion.",
+        "sources": [
+          {"ref": "Jim Clark, chemguide - Ligand exchange reactions", "url": "https://www.chemguide.co.uk/inorganic/complexions/ligandexch.html", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_iodoform_test_propanone",
@@ -1513,6 +2111,7 @@
         "n": 5,
         "instruction": "Write down what you observe.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_iodoform_propanone" },
         "hint": "Describe the colour of the precipitate and its smell.",
         "onWrongAction": "Finish by recording the pale yellow precipitate and its sharp smell — both are characteristic of a positive result."
       }
@@ -1523,7 +2122,41 @@
       "observation": "Pale yellow crystals with a sharp antiseptic smell form."
     },
     "theory": "The iodoform test is positive for any compound carrying a CH₃CO- group directly on a carbon, or an alcohol that oxidises to give one, and propanone is the simplest example. Iodine and alkali together convert that methyl group step by step into triiodomethane, which is far less soluble than anything else in the mixture and drops out as a distinctive pale yellow solid. Because the test responds to one specific structural fragment rather than a whole family of compounds, a positive result is unusually informative about a molecule's structure.",
-    "source": "Clayden, Greeves & Warren, Organic Chemistry 2nd ed. — the haloform reaction; reaction data from rxn_iodoform_propanone in reactions.json"
+    "source": "Clayden, Greeves & Warren, Organic Chemistry 2nd ed. — the haloform reaction; reaction data from rxn_iodoform_propanone in reactions.json",
+    "viva": [
+      {
+        "question": "What is the pale yellow precipitate in the iodoform test?",
+        "choices": ["Lead(II) iodide", "Triiodomethane (iodoform), CHI₃", "Iodine", "Sodium iodide"],
+        "answer": "Triiodomethane (iodoform), CHI₃",
+        "explanation": "Iodoform, CHI₃, is a pale yellow solid that precipitates from the solution.",
+        "sources": [
+          {"ref": "Wikipedia - Iodoform", "url": "https://en.wikipedia.org/wiki/Iodoform", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Haloform reaction", "url": "https://en.wikipedia.org/wiki/Haloform_reaction", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Which kind of compound does a positive iodoform test show?",
+        "choices": ["Any alcohol", "A carboxylic acid", "An alkene", "A methyl ketone, with a CH₃CO– group"],
+        "answer": "A methyl ketone, with a CH₃CO– group",
+        "explanation": "The test probes for a methyl ketone. Propanone, CH₃COCH₃, is one.",
+        "sources": [
+          {"ref": "Wikipedia - Iodoform", "url": "https://en.wikipedia.org/wiki/Iodoform", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Haloform reaction", "url": "https://en.wikipedia.org/wiki/Haloform_reaction", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Which primary alcohol also gives a positive iodoform test?",
+        "choices": ["Ethanol", "Methanol", "Propan-1-ol", "None"],
+        "answer": "Ethanol",
+        "explanation": "The only primary alcohol to undergo the reaction is ethanol.",
+        "sources": [
+          {"ref": "Wikipedia - Haloform reaction", "url": "https://en.wikipedia.org/wiki/Haloform_reaction", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_separate_sand_salt",
@@ -1595,7 +2228,40 @@
     },
     "theory": "A mixture can be separated by a difference in a physical property, and no chemical change is needed. Salt is soluble in water and sand, which is mostly silica, is not, so water dissolves one and leaves the other. Filtration then parts a solid from a liquid: the paper's pores let the water and everything dissolved in it through, and hold back the solid grains. Evaporation finishes the job, because the salt cannot boil away with the water. As the water goes, the solution becomes saturated and the salt comes out as crystals, first at the edge where the liquid is thinnest.",
     "safety": "The evaporating dish and the salt in it get very hot, and dry salt can spit when it is heated hard. Turn the heat down as the last of the water goes, and leave the dish to cool before you touch it.",
-    "source": "Separation by solubility, filtration and evaporation: Wikipedia — Silicon dioxide, Sand, Sodium chloride and Solubility table (opened 2026-12-14); reaction data from rxn_period3_nacl_water and the sand-and-salt rules in reactions.json"
+    "source": "Separation by solubility, filtration and evaporation: Wikipedia — Silicon dioxide, Sand, Sodium chloride and Solubility table (opened 2026-12-14); reaction data from rxn_period3_nacl_water and the sand-and-salt rules in reactions.json",
+    "viva": [
+      {
+        "question": "Why is water added to the sand and salt?",
+        "choices": ["Sand dissolves but salt does not", "Salt dissolves in water but sand hardly does", "To make the sand float away", "To turn the salt into a gas"],
+        "answer": "Salt dissolves in water but sand hardly does",
+        "explanation": "About 360 g of salt dissolves in a litre of water at 25 °C, while silica (sand) is only very poorly soluble.",
+        "sources": [
+          {"ref": "Wikipedia - Sodium chloride", "url": "https://en.wikipedia.org/wiki/Sodium_chloride", "checked": "2026-12-15", "covers": ["viva"]},
+          {"ref": "Wikipedia - Silicon dioxide", "url": "https://en.wikipedia.org/wiki/Silicon_dioxide", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "In filtering, what are the liquid that passes through and the solid kept back called?",
+        "choices": ["The residue and the filtrate", "The solvent and the solute", "The filtrate and the residue", "The distillate and the precipitate"],
+        "answer": "The filtrate and the residue",
+        "explanation": "The fluid that passes through is the filtrate; the solid held back on the filter is the residue.",
+        "sources": [
+          {"ref": "Wikipedia - Filtration", "url": "https://en.wikipedia.org/wiki/Filtration", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "How is the salt got back from the filtrate?",
+        "choices": ["By filtering it again", "By adding more sand", "By cooling it in ice", "By evaporating the water"],
+        "answer": "By evaporating the water",
+        "explanation": "Evaporation is used for recovering salts from solutions.",
+        "sources": [
+          {"ref": "Wikipedia - Evaporation", "url": "https://en.wikipedia.org/wiki/Evaporation", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_copper_sulfate_crystals",
@@ -1630,6 +2296,7 @@
         "n": 4,
         "instruction": "Write down what the mixture looks like now.",
         "requiredAction": { "type": "recordObservation" },
+        "observe": { "reaction": "rxn_neutralisation_cuo_h2so4" },
         "hint": "Look at the colour of the solution and at what is left at the bottom.",
         "onWrongAction": "Record what you see before you filter: the colour of the liquid, and the solid left over."
       },
@@ -1660,7 +2327,39 @@
     },
     "theory": "Copper(II) oxide is a base, and it neutralises sulfuric acid to make the salt copper(II) sulfate and water: CuO + H₂SO₄ → CuSO₄ + H₂O. Adding the oxide in excess makes sure every bit of acid is used up, and the leftover oxide is easy to remove because it is insoluble: filtering takes it out. Boiling off some of the water makes the solution more concentrated until it can hold no more, and then crystals form. More copper(II) sulfate dissolves in hot water than in cold, so cooling the concentrated solution grows more crystals. The crystals are blue because water is locked into them as water of crystallisation, CuSO₄·5H₂O; heated strongly they lose it and turn white.",
     "safety": "Dilute sulfuric acid irritates the skin and eyes; wear eye protection. Copper(II) sulfate is harmful if swallowed and toxic to aquatic life, so it does not go down the sink. Do not boil the dish dry: hot solution spits, and the crystals decompose.",
-    "source": "Wikipedia — Copper(II) sulfate (made from copper oxides and dilute sulfuric acid; produced by crystallisation from solution) and Copper(II) oxide (opened 2026-12-14); reaction data from rxn_neutralisation_cuo_h2so4 in reactions.json"
+    "source": "Wikipedia — Copper(II) sulfate (made from copper oxides and dilute sulfuric acid; produced by crystallisation from solution) and Copper(II) oxide (opened 2026-12-14); reaction data from rxn_neutralisation_cuo_h2so4 in reactions.json",
+    "viva": [
+      {
+        "question": "What do copper(II) oxide and sulfuric acid give?",
+        "choices": ["Copper(II) sulfate and water", "Copper and sulfur dioxide", "Copper(II) oxide and hydrogen", "Copper sulfide and oxygen"],
+        "answer": "Copper(II) sulfate and water",
+        "explanation": "CuO + H₂SO₄ → CuSO₄ + H₂O.",
+        "sources": [
+          {"ref": "Wikipedia - Copper(II) oxide", "url": "https://en.wikipedia.org/wiki/Copper(II)_oxide", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why can the leftover copper(II) oxide be filtered off?",
+        "choices": ["It floats on the solution", "It is a black solid that does not dissolve in water", "It dissolves and passes through", "It evaporates when heated"],
+        "answer": "It is a black solid that does not dissolve in water",
+        "explanation": "Copper(II) oxide is a black solid, insoluble in water, so the excess stays on the filter paper.",
+        "sources": [
+          {"ref": "Wikipedia - Copper(II) oxide", "url": "https://en.wikipedia.org/wiki/Copper(II)_oxide", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What colour are the crystals that form, and what colour is the anhydrous salt?",
+        "choices": ["White crystals; the anhydrous salt is blue", "Green crystals; the anhydrous salt is black", "Blue crystals; the anhydrous salt is white", "Colourless crystals; the anhydrous salt is pink"],
+        "answer": "Blue crystals; the anhydrous salt is white",
+        "explanation": "Copper(II) sulfate crystallises from solution as the bright blue pentahydrate, CuSO₄·5H₂O; its anhydrous form is white.",
+        "sources": [
+          {"ref": "Wikipedia - Copper(II) sulfate", "url": "https://en.wikipedia.org/wiki/Copper(II)_sulfate", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
   },
   {
     "id": "exp_distil_ethanol_water",
@@ -1711,6 +2410,849 @@
     },
     "theory": "Distillation separates liquids that mix by their boiling points. The mixture is heated, the liquid with the lower boiling point boils off first, and the condenser cools its vapour back to a liquid in the receiver. The thermometer's bulb sits at the side arm, so it reads the temperature of the vapour leaving: it holds steady at the boiling point of whatever is coming over, here ethanol at 78 °C. Simple distillation does not give a pure product when the liquids mix: the vapour always carries some of the other liquid, and ethanol and water can never be distilled past about 95.6% ethanol, a mixture that boils without changing composition (an azeotrope).",
     "safety": "Ethanol is highly flammable and its vapour can catch fire from a flame some distance away. Heat it only in a water bath or with an electric heater, never over a Bunsen burner, and keep the receiver away from any flame.",
-    "source": "Wikipedia — Distillation, Azeotrope and Ethanol (opened 2026-12-14); the caveat in src/data/separation.json and rxn_none_ethanol_water in reactions.json"
+    "source": "Wikipedia — Distillation, Azeotrope and Ethanol (opened 2026-12-14); the caveat in src/data/separation.json and rxn_none_ethanol_water in reactions.json",
+    "viva": [
+      {
+        "question": "Why does ethanol collect first?",
+        "choices": ["It is heavier than water", "It boils at about 78 °C, below water", "It is more soluble than water", "It boils at a higher temperature than water"],
+        "answer": "It boils at about 78 °C, below water",
+        "explanation": "Ethanol boils at 78.4 °C and water at 100 °C, so the first liquid to condense is mostly the lower-boiling ethanol.",
+        "sources": [
+          {"ref": "Wikipedia - Fractional distillation", "url": "https://en.wikipedia.org/wiki/Fractional_distillation", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Can ordinary distillation give pure ethanol from ethanol and water?",
+        "choices": ["Yes, if heated slowly", "Yes, at exactly 100 °C", "No: they form an azeotrope of about 95.6% ethanol", "No, because ethanol does not boil"],
+        "answer": "No: they form an azeotrope of about 95.6% ethanol",
+        "explanation": "Ethanol and water form an azeotrope of 95.63% ethanol by mass, boiling at 78.2 °C, and distillation cannot separate an azeotrope.",
+        "sources": [
+          {"ref": "Wikipedia - Azeotrope", "url": "https://en.wikipedia.org/wiki/Azeotrope", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What does the condenser do?",
+        "choices": ["Turns the vapour back into a liquid", "Heats the mixture", "Measures the boiling point", "Stops the mixture from boiling"],
+        "answer": "Turns the vapour back into a liquid",
+        "explanation": "Distillation separates by selective boiling of the mixture and condensation of the vapours.",
+        "sources": [
+          {"ref": "Wikipedia - Distillation", "url": "https://en.wikipedia.org/wiki/Distillation", "checked": "2026-12-15", "covers": ["viva"]}
+        ],
+        "notebookChecked": false
+      }
+    ]
+  },
+  {
+    "id": "exp_gas_prep_hydrogen",
+    "title": "Preparing and testing hydrogen",
+    "level": "matric",
+    "objective": "Make hydrogen from zinc and dilute hydrochloric acid, and identify it with a lighted splint.",
+    "apparatus": [
+      "test_tube",
+      "lit_splint"
+    ],
+    "reagents": [
+      "zn_metal",
+      "hcl_1m"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Put a little zinc into the test tube.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "test_tube",
+          "chemicalId": "zn_metal"
+        },
+        "hint": "Take zinc from the shelf and drop it into the test tube. A few granules are enough.",
+        "onWrongAction": "Start with the zinc in the test tube: it is the metal that will give the gas."
+      },
+      {
+        "n": 2,
+        "instruction": "Add about 3 mL of dilute hydrochloric acid to the test tube.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "test_tube",
+          "chemicalId": "hcl_1m",
+          "minAmountMl": 2,
+          "maxAmountMl": 5
+        },
+        "hint": "Dispense dilute hydrochloric acid onto the zinc.",
+        "onWrongAction": "Add the dilute hydrochloric acid to the zinc in the same test tube."
+      },
+      {
+        "n": 3,
+        "instruction": "Write down what you see in the test tube.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Look at the surface of the zinc and say what comes off it.",
+        "onWrongAction": "Record what the zinc does in the acid before you test the gas.",
+        "observe": {
+          "reaction": "rxn_displacement_zn_hcl"
+        }
+      },
+      {
+        "n": 4,
+        "instruction": "Hold a lighted splint at the mouth of the test tube.",
+        "requiredAction": {
+          "type": "dipTool",
+          "toolId": "lit_splint",
+          "containerType": "test_tube"
+        },
+        "hint": "Pick up the lighted splint and hold it at the mouth of the tube while the gas is still coming off.",
+        "onWrongAction": "Test the gas with a lighted splint - a glowing one is the test for a different gas."
+      },
+      {
+        "n": 5,
+        "instruction": "Write down what happened to the splint, and name the gas.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Say what you heard when the flame met the gas, and which gas that shows.",
+        "onWrongAction": "Record the splint test: it is the proof of which gas was made."
+      }
+    ],
+    "expectedResult": {
+      "gasGiven": "hydrogen",
+      "splintTest": "squeaky pop",
+      "observation": "Bubbles of gas came off the zinc and it slowly dissolved. A lighted splint held at the mouth of the tube burned with a squeaky pop, which shows the gas is hydrogen."
+    },
+    "theory": "Zinc is above hydrogen in the reactivity series, so it takes the place of hydrogen in the acid: Zn + 2HCl → ZnCl₂ + H₂. The zinc chloride stays dissolved and the hydrogen bubbles off. Hydrogen is identified by the squeaky pop it gives with a lighted splint.",
+    "safety": "Test only the small amount of gas in the tube, and keep other flames away from it. Dilute hydrochloric acid irritates skin and eyes: wear goggles.",
+    "source": "Jim Clark, chemguide (Core Chemistry 14-16) - Testing for gases (hydrogen: a squeaky pop), opened 2026-12-15; reaction data from rxn_displacement_zn_hcl in reactions.json",
+    "viva": [
+      {
+        "question": "What does a lighted splint do in hydrogen?",
+        "choices": [
+          "It relights",
+          "It burns with a squeaky pop",
+          "It goes out quietly",
+          "It turns green"
+        ],
+        "answer": "It burns with a squeaky pop",
+        "explanation": "Hydrogen gives a squeaky pop if a lighted splint is put into it.",
+        "sources": [
+          {
+            "ref": "Jim Clark, chemguide 14-16 - Testing for gases",
+            "url": "https://www.chemguide.co.uk/14to16/analysis/gases.html",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What do metals in the middle of the reactivity series give with dilute acids?",
+        "choices": [
+          "Oxygen and water",
+          "Carbon dioxide and a salt",
+          "Chlorine and the metal oxide",
+          "Hydrogen and a salt of the metal"
+        ],
+        "answer": "Hydrogen and a salt of the metal",
+        "explanation": "Metals in the middle of the reactivity series react with acids to give hydrogen and a metal salt; here, zinc chloride.",
+        "sources": [
+          {
+            "ref": "Wikipedia - Reactivity series",
+            "url": "https://en.wikipedia.org/wiki/Reactivity_series",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      }
+    ]
+  },
+  {
+    "id": "exp_gas_prep_oxygen",
+    "title": "Preparing and testing oxygen",
+    "level": "matric",
+    "objective": "Make oxygen by decomposing hydrogen peroxide with a manganese(IV) oxide catalyst, and identify it with a glowing splint.",
+    "apparatus": [
+      "test_tube",
+      "glowing_splint"
+    ],
+    "reagents": [
+      "h2o2_aq",
+      "mno2_s"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Put about 3 mL of hydrogen peroxide solution into the test tube.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "test_tube",
+          "chemicalId": "h2o2_aq",
+          "minAmountMl": 2,
+          "maxAmountMl": 5
+        },
+        "hint": "Dispense hydrogen peroxide solution into the test tube.",
+        "onWrongAction": "Start with the hydrogen peroxide in the test tube: it is what gives the oxygen."
+      },
+      {
+        "n": 2,
+        "instruction": "Add a little manganese(IV) oxide to the test tube.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "test_tube",
+          "chemicalId": "mno2_s"
+        },
+        "hint": "Take manganese(IV) oxide from the shelf and add a small amount to the peroxide.",
+        "onWrongAction": "Add the black manganese(IV) oxide to the hydrogen peroxide. It is the catalyst."
+      },
+      {
+        "n": 3,
+        "instruction": "Write down what you see in the test tube.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Look at the liquid around the black powder.",
+        "onWrongAction": "Record what happens when the catalyst meets the peroxide before you test the gas.",
+        "observe": {
+          "reaction": "rxn_catalysis_h2o2_mno2"
+        }
+      },
+      {
+        "n": 4,
+        "instruction": "Hold a glowing splint in the mouth of the test tube.",
+        "requiredAction": {
+          "type": "dipTool",
+          "toolId": "glowing_splint",
+          "containerType": "test_tube"
+        },
+        "hint": "Pick up the glowing splint - lit, then blown out so it only glows - and hold it in the mouth of the tube.",
+        "onWrongAction": "Test the gas with a glowing splint, not a lighted one."
+      },
+      {
+        "n": 5,
+        "instruction": "Write down what happened to the splint, and name the gas.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Say what the glowing splint did and which gas that shows.",
+        "onWrongAction": "Record the splint test: it is the proof of which gas was made."
+      }
+    ],
+    "expectedResult": {
+      "gasGiven": "oxygen",
+      "splintTest": "glowing splint relights",
+      "observation": "The hydrogen peroxide fizzed as soon as the black manganese(IV) oxide was added. A glowing splint held in the mouth of the tube relit, which shows the gas is oxygen. The black powder was still there at the end."
+    },
+    "theory": "Hydrogen peroxide breaks down into water and oxygen: 2H₂O₂ → 2H₂O + O₂. On its own this is slow; manganese(IV) oxide (manganese dioxide) is a catalyst that makes it go much faster and is not used up. Oxygen is identified by relighting a glowing splint.",
+    "safety": "Hydrogen peroxide irritates the eyes and skin: wear goggles. Do not stopper the tube while it is giving off gas.",
+    "source": "Wikipedia - Catalysis (manganese dioxide speeds up the decomposition of hydrogen peroxide) and Jim Clark, chemguide (Core Chemistry 14-16) - Testing for gases (oxygen relights a glowing splint), opened 2026-12-15; reaction data from rxn_catalysis_h2o2_mno2 in reactions.json",
+    "viva": [
+      {
+        "question": "What does a glowing splint do in oxygen?",
+        "choices": [
+          "It relights",
+          "It burns with a squeaky pop",
+          "It goes out",
+          "Nothing"
+        ],
+        "answer": "It relights",
+        "explanation": "If you put a glowing wooden splint into oxygen, the splint relights.",
+        "sources": [
+          {
+            "ref": "Jim Clark, chemguide 14-16 - Testing for gases",
+            "url": "https://www.chemguide.co.uk/14to16/analysis/gases.html",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What does hydrogen peroxide break down into?",
+        "choices": [
+          "Hydrogen and oxygen",
+          "Water and hydrogen",
+          "Water and oxygen",
+          "Water and carbon dioxide"
+        ],
+        "answer": "Water and oxygen",
+        "explanation": "Hydrogen peroxide decomposes into water and oxygen: slowly on its own, much faster with a catalyst.",
+        "sources": [
+          {
+            "ref": "Wikipedia - Hydrogen peroxide",
+            "url": "https://en.wikipedia.org/wiki/Hydrogen_peroxide",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          },
+          {
+            "ref": "Wikipedia - Catalysis",
+            "url": "https://en.wikipedia.org/wiki/Catalysis",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What happens to the manganese(IV) oxide in the reaction?",
+        "choices": [
+          "It is used up",
+          "It turns into oxygen",
+          "It dissolves to a pink solution",
+          "It is not used up: it is a catalyst"
+        ],
+        "answer": "It is not used up: it is a catalyst",
+        "explanation": "Manganese dioxide makes the decomposition go much faster, and catalysts are not consumed by the reaction they speed up.",
+        "sources": [
+          {
+            "ref": "Wikipedia - Catalysis",
+            "url": "https://en.wikipedia.org/wiki/Catalysis",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      }
+    ]
+  },
+  {
+    "id": "exp_gas_prep_carbon_dioxide",
+    "title": "Preparing carbon dioxide and testing it with limewater",
+    "level": "matric",
+    "objective": "Make carbon dioxide from marble chips and dilute hydrochloric acid, and lead it through limewater to identify it.",
+    "apparatus": [
+      "boiling_tube",
+      "test_tube"
+    ],
+    "reagents": [
+      "caco3_s",
+      "hcl_1m",
+      "caoh2_aq"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Put about 5 mL of limewater into the test tube.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "test_tube",
+          "chemicalId": "caoh2_aq",
+          "minAmountMl": 3,
+          "maxAmountMl": 8
+        },
+        "hint": "Dispense limewater (calcium hydroxide solution) into the test tube. This is where the gas will be tested.",
+        "onWrongAction": "The limewater goes in the test tube, ready for the gas."
+      },
+      {
+        "n": 2,
+        "instruction": "Put some marble chips into the boiling tube.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "boiling_tube",
+          "chemicalId": "caco3_s"
+        },
+        "hint": "Take calcium carbonate (marble chips) from the shelf and put them into the boiling tube.",
+        "onWrongAction": "The marble chips go into the boiling tube, where the gas will be made."
+      },
+      {
+        "n": 3,
+        "instruction": "Fit a delivery tube from the boiling tube into the limewater.",
+        "requiredAction": {
+          "type": "fitDeliveryTube",
+          "containerType": "boiling_tube"
+        },
+        "hint": "Select the boiling tube, press Delivery tube to… and choose the test tube.",
+        "onWrongAction": "Fit the delivery tube to the boiling tube, leading into the test tube of limewater."
+      },
+      {
+        "n": 4,
+        "instruction": "Add about 5 mL of dilute hydrochloric acid to the marble chips.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "boiling_tube",
+          "chemicalId": "hcl_1m",
+          "minAmountMl": 3,
+          "maxAmountMl": 10
+        },
+        "hint": "Dispense dilute hydrochloric acid into the boiling tube.",
+        "onWrongAction": "Add the acid to the marble chips in the boiling tube, not to the limewater."
+      },
+      {
+        "n": 5,
+        "instruction": "Write down what happens to the limewater.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Watch the limewater as the gas bubbles through it.",
+        "onWrongAction": "Record what the gas does to the limewater: that is the test.",
+        "observe": {
+          "reaction": "rxn_gastest_co2_limewater"
+        }
+      }
+    ],
+    "expectedResult": {
+      "gasGiven": "carbon dioxide",
+      "limewaterTest": "turns milky",
+      "observation": "The marble chips fizzed in the acid. The gas bubbled through the limewater, which turned milky as a white precipitate of calcium carbonate formed. If the gas keeps coming, the milkiness can clear again."
+    },
+    "theory": "Calcium carbonate reacts with acids, giving off carbon dioxide: CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂. Limewater is a solution of calcium hydroxide; carbon dioxide turns it milky by forming a precipitate of insoluble calcium carbonate: Ca(OH)₂ + CO₂ → CaCO₃ + H₂O.",
+    "safety": "Dilute hydrochloric acid irritates skin and eyes: wear goggles. Never stopper the boiling tube without a delivery tube, or the gas has nowhere to go.",
+    "source": "Jim Clark, chemguide (Core Chemistry 14-16) - Testing for gases (limewater turns milky: a precipitate of calcium carbonate) and Wikipedia - Calcium carbonate, opened 2026-12-15; reaction data from rxn_carbonate_caco3_hcl and rxn_gastest_co2_limewater in reactions.json",
+    "viva": [
+      {
+        "question": "What does carbon dioxide do to limewater?",
+        "choices": [
+          "Turns it pink",
+          "Turns it milky",
+          "Makes it boil",
+          "Nothing"
+        ],
+        "answer": "Turns it milky",
+        "explanation": "When carbon dioxide is passed through limewater, it turns milky.",
+        "sources": [
+          {
+            "ref": "Jim Clark, chemguide 14-16 - Testing for gases",
+            "url": "https://www.chemguide.co.uk/14to16/analysis/gases.html",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          },
+          {
+            "ref": "Wikipedia - Calcium hydroxide (limewater)",
+            "url": "https://en.wikipedia.org/wiki/Limewater",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What makes the limewater milky?",
+        "choices": [
+          "Tiny bubbles of gas",
+          "Dissolved marble chips",
+          "A precipitate of calcium carbonate",
+          "Hydrochloric acid carried over"
+        ],
+        "answer": "A precipitate of calcium carbonate",
+        "explanation": "Ca(OH)₂ + CO₂ → CaCO₃ + H₂O: the calcium carbonate is insoluble and forms a white precipitate.",
+        "sources": [
+          {
+            "ref": "Jim Clark, chemguide 14-16 - Testing for gases",
+            "url": "https://www.chemguide.co.uk/14to16/analysis/gases.html",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What is limewater?",
+        "choices": [
+          "A solution of calcium hydroxide",
+          "Lemon juice in water",
+          "A solution of calcium chloride",
+          "Water that has been boiled"
+        ],
+        "answer": "A solution of calcium hydroxide",
+        "explanation": "Limewater is the common name for a saturated solution of calcium hydroxide.",
+        "sources": [
+          {
+            "ref": "Wikipedia - Calcium hydroxide (limewater)",
+            "url": "https://en.wikipedia.org/wiki/Limewater",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      }
+    ]
+  },
+  {
+    "id": "exp_salt_analysis_sodium_carbonate",
+    "title": "Salt analysis - identifying sodium carbonate",
+    "level": "matric",
+    "objective": "Identify both ions in a white salt: the metal ion by a flame test, and the carbonate ion by the gas it gives with acid.",
+    "apparatus": [
+      "boiling_tube",
+      "test_tube",
+      "flame_test"
+    ],
+    "reagents": [
+      "na2co3_s",
+      "hcl_1m",
+      "caoh2_aq"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Put a little of the salt into the boiling tube.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "boiling_tube",
+          "chemicalId": "na2co3_s"
+        },
+        "hint": "Take sodium carbonate (the salt being analysed) from the shelf and put a little into the boiling tube.",
+        "onWrongAction": "The salt goes into the boiling tube."
+      },
+      {
+        "n": 2,
+        "instruction": "Write down what the salt looks like.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Describe its colour and whether it is a powder or crystals. The colour of a salt is the first clue in an analysis.",
+        "onWrongAction": "Record what the salt looks like before you test it.",
+        "observe": {
+          "chemical": "na2co3_s"
+        }
+      },
+      {
+        "n": 3,
+        "instruction": "Do a flame test on the salt.",
+        "requiredAction": {
+          "type": "dipTool",
+          "toolId": "flame_test",
+          "containerType": "boiling_tube"
+        },
+        "hint": "Pick up the flame test wire and dip it into the boiling tube, then read the flame colour.",
+        "onWrongAction": "Use the flame test wire on the salt: it tells you the metal ion."
+      },
+      {
+        "n": 4,
+        "instruction": "Write down the flame colour and the metal ion it shows.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Name the colour and the metal it points to.",
+        "onWrongAction": "Record the flame colour before going on to the carbonate test."
+      },
+      {
+        "n": 5,
+        "instruction": "Put about 5 mL of limewater into the test tube.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "test_tube",
+          "chemicalId": "caoh2_aq",
+          "minAmountMl": 3,
+          "maxAmountMl": 8
+        },
+        "hint": "Dispense limewater into the test tube, ready for the gas.",
+        "onWrongAction": "The limewater goes in the test tube."
+      },
+      {
+        "n": 6,
+        "instruction": "Fit a delivery tube from the boiling tube into the limewater.",
+        "requiredAction": {
+          "type": "fitDeliveryTube",
+          "containerType": "boiling_tube"
+        },
+        "hint": "Select the boiling tube, press Delivery tube to… and choose the test tube.",
+        "onWrongAction": "Fit the delivery tube to the boiling tube, leading into the limewater."
+      },
+      {
+        "n": 7,
+        "instruction": "Add about 5 mL of dilute hydrochloric acid to the salt.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "boiling_tube",
+          "chemicalId": "hcl_1m",
+          "minAmountMl": 3,
+          "maxAmountMl": 10
+        },
+        "hint": "Dispense dilute hydrochloric acid into the boiling tube.",
+        "onWrongAction": "Add the acid to the salt in the boiling tube, not to the limewater."
+      },
+      {
+        "n": 8,
+        "instruction": "Write down what happens to the limewater, and name the salt.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Watch the limewater, then put the two results together: metal ion and carbonate ion.",
+        "onWrongAction": "Record the limewater test: it identifies the carbonate ion.",
+        "observe": {
+          "reaction": "rxn_gastest_co2_limewater"
+        }
+      }
+    ],
+    "expectedResult": {
+      "flameColour": "golden yellow (sodium)",
+      "gasGiven": "carbon dioxide (carbonate)",
+      "salt": "sodium carbonate",
+      "observation": "A white powder. It gave a golden yellow flame, so the metal ion is sodium. With dilute hydrochloric acid it fizzed, and the gas turned limewater milky, so the salt is a carbonate. The salt is sodium carbonate."
+    },
+    "theory": "A salt has a metal ion and a non-metal ion, and an analysis finds each in turn. Sodium compounds colour a flame bright golden yellow. A carbonate fizzes with dilute acid, giving carbon dioxide (Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂), and carbon dioxide turns limewater milky.",
+    "safety": "Dilute hydrochloric acid irritates skin and eyes: wear goggles. Keep hair and sleeves away from the flame.",
+    "source": "Wikipedia - Flame test (sodium: bright yellow) and Jim Clark, chemguide (Core Chemistry 14-16) - Testing for gases (limewater turns milky), opened 2026-12-15; reaction data from rxn_qa_carbonate_acid and rxn_gastest_co2_limewater in reactions.json, flame colour from flame-tests.json",
+    "viva": [
+      {
+        "question": "What flame colour do sodium compounds give?",
+        "choices": [
+          "Lilac",
+          "Brick red",
+          "Bright golden yellow",
+          "Blue-green"
+        ],
+        "answer": "Bright golden yellow",
+        "explanation": "Sodium gives a bright, golden yellow flame.",
+        "sources": [
+          {
+            "ref": "Wikipedia - Flame test",
+            "url": "https://en.wikipedia.org/wiki/Flame_test",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Why is sodium's flame colour a problem when looking for other metals?",
+        "choices": [
+          "It is so strong it dominates other flame colours",
+          "It puts the flame out",
+          "It only shows in sunlight",
+          "It turns every flame green"
+        ],
+        "answer": "It is so strong it dominates other flame colours",
+        "explanation": "Sodium's yellow tends to dominate many other flame tests, which is why cobalt-blue glass is used to filter it out.",
+        "sources": [
+          {
+            "ref": "Wikipedia - Flame test",
+            "url": "https://en.wikipedia.org/wiki/Flame_test",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "Which gas, from a salt and dilute acid, turns limewater milky?",
+        "choices": [
+          "Hydrogen",
+          "Oxygen",
+          "Carbon dioxide",
+          "Ammonia"
+        ],
+        "answer": "Carbon dioxide",
+        "explanation": "Carbon dioxide turns limewater milky, which is how a carbonate is identified.",
+        "sources": [
+          {
+            "ref": "Jim Clark, chemguide 14-16 - Testing for gases",
+            "url": "https://www.chemguide.co.uk/14to16/analysis/gases.html",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      }
+    ]
+  },
+  {
+    "id": "exp_pure_salt_sodium_chloride",
+    "title": "Preparing a pure salt - sodium chloride from an acid and an alkali",
+    "level": "matric",
+    "objective": "Neutralise sodium hydroxide exactly with hydrochloric acid, check the result is neutral, and evaporate the solution to get sodium chloride crystals.",
+    "apparatus": [
+      "beaker",
+      "stirring_rod",
+      "ph_paper",
+      "dish",
+      "burner"
+    ],
+    "reagents": [
+      "naoh_1m",
+      "hcl_1m"
+    ],
+    "steps": [
+      {
+        "n": 1,
+        "instruction": "Put 10 mL of sodium hydroxide solution into the beaker.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "beaker",
+          "chemicalId": "naoh_1m",
+          "minAmountMl": 10,
+          "maxAmountMl": 10
+        },
+        "hint": "Set the auto-pour amount to 10 mL and dispense sodium hydroxide into the beaker.",
+        "onWrongAction": "Start with exactly 10 mL of sodium hydroxide in the beaker: the acid must match it."
+      },
+      {
+        "n": 2,
+        "instruction": "Add 10 mL of hydrochloric acid of the same concentration.",
+        "requiredAction": {
+          "type": "addChemical",
+          "containerType": "beaker",
+          "chemicalId": "hcl_1m",
+          "minAmountMl": 10,
+          "maxAmountMl": 10
+        },
+        "hint": "Dispense exactly 10 mL of dilute hydrochloric acid. Both are 1 M, so equal volumes neutralise each other exactly.",
+        "onWrongAction": "Add exactly 10 mL of the hydrochloric acid to the beaker. Any more or less leaves acid or alkali mixed with the salt."
+      },
+      {
+        "n": 3,
+        "instruction": "Stir the beaker.",
+        "requiredAction": {
+          "type": "stir",
+          "containerType": "beaker"
+        },
+        "hint": "Press Stir so the acid and alkali mix completely.",
+        "onWrongAction": "Stir the beaker before you test it."
+      },
+      {
+        "n": 4,
+        "instruction": "Test the solution with pH paper.",
+        "requiredAction": {
+          "type": "dipTool",
+          "toolId": "ph_paper",
+          "containerType": "beaker"
+        },
+        "hint": "Dip pH paper into the beaker and read the colour.",
+        "onWrongAction": "Check the solution is neutral with pH paper before you evaporate it."
+      },
+      {
+        "n": 5,
+        "instruction": "Write down the pH, and what the solution looks like.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Record the pH paper's colour and the pH it shows.",
+        "onWrongAction": "Record whether the solution is neutral: a pure salt needs neither acid nor alkali left over.",
+        "observe": {
+          "reaction": "rxn_neutralisation_hcl_naoh"
+        }
+      },
+      {
+        "n": 6,
+        "instruction": "Pour the solution into the evaporating dish.",
+        "requiredAction": {
+          "type": "pour",
+          "containerType": "dish"
+        },
+        "hint": "Select the beaker, press Pour into… and choose the evaporating dish.",
+        "onWrongAction": "Pour the neutral solution into the evaporating dish."
+      },
+      {
+        "n": 7,
+        "instruction": "Stand the evaporating dish on the burner and heat it.",
+        "requiredAction": {
+          "type": "setHeat",
+          "containerType": "dish"
+        },
+        "hint": "Drag the evaporating dish onto the burner and turn the gas up to boil off the water.",
+        "onWrongAction": "Heat the evaporating dish to boil the water off."
+      },
+      {
+        "n": 8,
+        "instruction": "Write down what is left in the dish.",
+        "requiredAction": {
+          "type": "recordObservation"
+        },
+        "hint": "Look at what appears as the water goes. In a real lab the crystals are then dried between filter papers.",
+        "onWrongAction": "Record what is left in the dish: it is the salt you made."
+      }
+    ],
+    "expectedResult": {
+      "endpointPH": 7,
+      "product": "sodium chloride",
+      "observation": "Equal volumes of 1 M sodium hydroxide and 1 M hydrochloric acid gave a neutral solution (pH 7, green on pH paper). Boiling off the water left white crystals of sodium chloride."
+    },
+    "theory": "An acid and a base neutralise each other to give a salt and water: NaOH + HCl → NaCl + H₂O. With exactly matching amounts nothing else is left, so evaporating the water leaves the pure salt. That is why no indicator is added here: it would stay behind with the crystals. In a real lab the amounts are first found by a titration with an indicator, then the reaction is repeated without it.",
+    "safety": "Sodium hydroxide is corrosive and hydrochloric acid irritates: wear goggles. Turn the heat down as the last of the water goes, and do not lean over the dish.",
+    "source": "Wikipedia - Salt (chemistry) (NaOH + HCl → NaCl + H₂O) and Evaporation (recovering salts from solutions), opened 2026-12-15; reaction data from rxn_neutralisation_hcl_naoh in reactions.json, crystals from nacl_aq's crystallisesAs in chemicals.json",
+    "viva": [
+      {
+        "question": "What do an acid and a base give when they neutralise each other?",
+        "choices": [
+          "A salt and water",
+          "Hydrogen and a salt",
+          "Only water",
+          "Carbon dioxide and water"
+        ],
+        "answer": "A salt and water",
+        "explanation": "A base and an acid give a salt and water, for example NaOH + HCl → NaCl + H₂O.",
+        "sources": [
+          {
+            "ref": "Wikipedia - Salt (chemistry)",
+            "url": "https://en.wikipedia.org/wiki/Salt_(chemistry)",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "What colour is universal indicator in a neutral solution?",
+        "choices": [
+          "Red",
+          "Green",
+          "Purple",
+          "Orange"
+        ],
+        "answer": "Green",
+        "explanation": "Universal indicator is green at pH 7, the neutral point.",
+        "sources": [
+          {
+            "ref": "Wikipedia - Universal indicator",
+            "url": "https://en.wikipedia.org/wiki/Universal_indicator",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      },
+      {
+        "question": "How is the salt got back from its solution?",
+        "choices": [
+          "By filtering",
+          "By adding more acid",
+          "By evaporating the water",
+          "By cooling it in ice"
+        ],
+        "answer": "By evaporating the water",
+        "explanation": "Evaporation is used for recovering salts from solutions.",
+        "sources": [
+          {
+            "ref": "Wikipedia - Evaporation",
+            "url": "https://en.wikipedia.org/wiki/Evaporation",
+            "checked": "2026-12-15",
+            "covers": [
+              "viva"
+            ]
+          }
+        ],
+        "notebookChecked": false
+      }
+    ]
   }
 ]

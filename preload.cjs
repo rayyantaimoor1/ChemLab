@@ -9,12 +9,12 @@
 // module.
 //
 // WHAT THE PAGE GETS
-// Exactly five functions on window.chemlab, each sending one fixed message.
+// Exactly six functions on window.chemlab, each sending one fixed message.
 // ipcRenderer itself is never handed over - with it, the page could send any
 // message it liked. Everything sent is checked again in main/validate.js;
 // nothing here is trusted on its own.
 //
-// The five message names must match main/channels.js. They are repeated here
+// The six message names must match main/channels.js. They are repeated here
 // because this file cannot load that one; tests/bridge.test.js checks the two
 // copies agree.
 
@@ -26,6 +26,7 @@ const CHANNELS = {
   LOG_UNKNOWN: 'chemlab:unknown-log',
   EXPORT_NOTEBOOK: 'chemlab:notebook-export',
   REPORT_PROBLEM: 'chemlab:problem-report',
+  PRINT_RESULTS: 'chemlab:results-print',
 };
 
 contextBridge.exposeInMainWorld('chemlab', {
@@ -43,4 +44,11 @@ contextBridge.exposeInMainWorld('chemlab', {
 
   /** Adds a student's "This looks wrong" report to reports.json (BUILD_PHASE_2.md 2.1.4). */
   reportProblem: (report) => ipcRenderer.invoke(CHANNELS.REPORT_PROBLEM, report),
+
+  /**
+   * Saves the results page as a PDF (BUILD_PHASE_2.md 2.9.4). It sends
+   * nothing: the main process prints the window as it stands, through the
+   * page's print styles. @returns {Promise<{ saved: boolean, fileName?: string }>}
+   */
+  printResults: () => ipcRenderer.invoke(CHANNELS.PRINT_RESULTS),
 });

@@ -456,8 +456,10 @@ test('every id the real experiments name actually resolves', () => {
     // Separations (stage 2.4).
     'filter', 'fitCondenser', 'runOff',
     // A reading the student types (stage 2.5).
-    'enterReading']);
-  const knownTypes = new Set(['beaker', 'test_tube', 'conical_flask', 'flask', 'burette',
+    'enterReading',
+    // A delivery tube, for the gas experiments (stage 2.9.5).
+    'fitDeliveryTube']);
+  const knownTypes = new Set(['beaker', 'test_tube', 'boiling_tube', 'conical_flask', 'flask', 'burette',
     'dish', 'filter_funnel', 'separating_funnel', 'round_flask']);
 
   for (const experiment of experimentData) {

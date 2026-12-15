@@ -55,22 +55,47 @@
       </select>
     </label>
     <!--
-      "Contract trace" - a developer-facing strip (see .trace-strip in
-      bench.js) showing which dispatch call last ran. Not a chemistry
-      feature; off by default, the same way it is in the mockup.
+      The Teacher menu (stage 2.9.3): the switches a teacher sets once for a
+      class, kept out of the students' way and off the crowded top bar.
     -->
-    <label class="topbar__reduce-motion">
-      <input type="checkbox" id="contract-trace" />
-      Contract trace
-    </label>
-    <!--
-      Safety check (stage 2.6.3): goggles, coat and hair, ticked before Free
-      Lab starts. A teacher can turn it off here; the choice stays on this PC.
-    -->
-    <label class="topbar__reduce-motion" title="Ask for goggles, a lab coat and tied-back hair when the lab opens">
-      <input type="checkbox" id="safety-check-on" />
-      Safety check
-    </label>
+    <details class="topbar__teacher" id="teacher-menu">
+      <summary>Teacher</summary>
+      <div class="teacher-menu">
+        <!--
+          Safety check (stage 2.6.3): goggles, coat and hair, ticked before
+          Free Lab starts. The choice stays on this PC.
+        -->
+        <label class="teacher-menu__item" title="Ask for goggles, a lab coat and tied-back hair when the lab opens">
+          <input type="checkbox" id="safety-check-on" />
+          Safety check when the lab opens
+        </label>
+        <!--
+          Projector mode (stage 2.9.3): larger text and controls, the
+          notebook folded away, the current step in large type.
+        -->
+        <label class="teacher-menu__item" title="Larger text and controls for a projector, with the notebook folded away">
+          <input type="checkbox" id="projector-on" />
+          Projector mode
+        </label>
+        <!--
+          Lock steps (stage 2.9.3): a finished step waits for the teacher's
+          Next, so the class moves on together.
+        -->
+        <label class="teacher-menu__item" title="A finished step waits until you press Next step, so the class moves on together">
+          <input type="checkbox" id="lock-steps" />
+          Lock steps: I move the class on
+        </label>
+        <!--
+          "Contract trace" - a developer-facing strip (see .trace-strip in
+          bench.js) showing which dispatch call last ran. Not a chemistry
+          feature; off by default.
+        -->
+        <label class="teacher-menu__item">
+          <input type="checkbox" id="contract-trace" />
+          Contract trace (for developers)
+        </label>
+      </div>
+    </details>
     <button id="reset-bench" type="button">Reset bench</button>
   </header>
   <div id="safety-check" hidden></div>

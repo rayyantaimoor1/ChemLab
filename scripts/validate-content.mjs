@@ -94,6 +94,9 @@ const SOURCE_COVERS = new Set([
   'temperature', 'pH', 'hazard', 'explanation', 'noReaction', 'gasRate',
 ]);
 
+// What a viva question's source may say it confirms (stage 2.9.2).
+const VIVA_SOURCE_COVERS = new Set(['viva']);
+
 // How fast a gas comes off, for the bench's bubbles (BUILD_UI.md UI.5,
 // owner approved 2026-11-20). Curated, never inferred - a formula says
 // nothing about whether a metal fizzes or barely bubbles.
@@ -445,6 +448,33 @@ const experiments = readJson('experiments.json') ?? [];
       if (!chemicalsById.has(reagentId)) problems.push(`${id}: unknown reagent "${reagentId}"`);
     }
 
+    // Viva questions (stage 2.9.2): multiple choice, the answer one of the
+    // choices, an explanation always, and a web source that covers it.
+    // notebookChecked says whether someone has checked it against the
+    // printed practical notebook, which Claude cannot open.
+    if ('viva' in experiment) {
+      if (!Array.isArray(experiment.viva) || experiment.viva.length === 0) {
+        problems.push(`${id}: viva must be a non-empty list when present`);
+      } else {
+        experiment.viva.forEach((q, index) => {
+          const where = `${id} viva ${index + 1}`;
+          if (!nonEmptyString(q.question)) problems.push(`${where}: missing question`);
+          if (!Array.isArray(q.choices) || q.choices.length < 2 || q.choices.length > 5
+            || !q.choices.every(nonEmptyString) || new Set(q.choices).size !== q.choices.length) {
+            problems.push(`${where}: choices must be 2 to 5 different pieces of text`);
+          } else if (!q.choices.includes(q.answer)) {
+            problems.push(`${where}: the answer must be one of the choices`);
+          }
+          if (!nonEmptyString(q.explanation)) problems.push(`${where}: missing explanation`);
+          if (typeof q.notebookChecked !== 'boolean') problems.push(`${where}: notebookChecked must be true or false`);
+          checkSources(where, q.sources, VIVA_SOURCE_COVERS);
+          if (!(q.sources || []).some((s) => (s.covers || []).includes('viva'))) {
+            problems.push(`${where}: needs a source that covers viva`);
+          }
+        });
+      }
+    }
+
     const declaredReagents = new Set(experiment.reagents || []);
     let previousN = 0;
     for (const step of experiment.steps || []) {
@@ -464,6 +494,19 @@ const experiments = readJson('experiments.json') ?? [];
           problems.push(`${id} step ${step.n}: unknown chemical "${required.chemicalId}"`);
         } else if (!declaredReagents.has(required.chemicalId)) {
           problems.push(`${id} step ${step.n}: uses "${required.chemicalId}" but it is not declared in reagents`);
+        }
+      }
+
+      // The exam's curated truth for an observation step (stage 2.9.1).
+      if (step.observe) {
+        const keys = Object.keys(step.observe);
+        if (required.type !== 'recordObservation') problems.push(`${id} step ${step.n}: "observe" belongs only on a recordObservation step`);
+        if (keys.length !== 1 || !['reaction', 'chemical'].includes(keys[0])) {
+          problems.push(`${id} step ${step.n}: "observe" names one reaction or one chemical`);
+        } else if (step.observe.reaction && !reactions.some((r) => r.id === step.observe.reaction)) {
+          problems.push(`${id} step ${step.n}: observe names unknown reaction "${step.observe.reaction}"`);
+        } else if (step.observe.chemical && !chemicalsById.get(step.observe.chemical)?.colorName) {
+          problems.push(`${id} step ${step.n}: observe names "${step.observe.chemical}", which has no curated colour`);
         }
       }
     }

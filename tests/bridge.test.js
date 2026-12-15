@@ -292,14 +292,14 @@ const indexUrl = pathToFileURL(path.join(projectRoot, 'src', 'index.html')).href
 const fromApp = { senderFrame: { url: `${indexUrl}#bench` } };
 const fromElsewhere = { senderFrame: { url: 'https://example.com/' } };
 
-function fakeBridge(folder, { dialogResult = { canceled: true } } = {}) {
+function fakeBridge(folder, { dialogResult = { canceled: true }, window = null } = {}) {
   const handlers = new Map();
   registerBridge({
     ipcMain: { handle: (channel, fn) => handlers.set(channel, fn) },
     dialog: { showSaveDialog: async () => dialogResult },
     getDataFolder: () => folder,
     getDocumentsFolder: () => folder,
-    getWindow: () => null,
+    getWindow: () => window,
     indexUrl,
     knownChemicalIds: knownIds,
     knownReactionIds,
@@ -348,6 +348,23 @@ test('an export goes only where the Save dialog points, and only the file name c
     const saving = fakeBridge(folder, { dialogResult: { canceled: false, filePath: chosen } });
     assert.deepEqual(await saving(CHANNELS.EXPORT_NOTEBOOK, fromApp, 'Notebook'), { saved: true, fileName: 'my notebook.txt' });
     assert.equal(await readFile(chosen, 'utf-8'), 'Notebook');
+  });
+});
+
+test('printing the results asks where first, takes nothing from the page, and writes the PDF there', async () => {
+  await withTempFolder(async (folder) => {
+    let printed = 0;
+    const window = { webContents: { printToPDF: async () => { printed += 1; return Buffer.from('%PDF-1.4 results'); } } };
+    const cancelled = fakeBridge(folder, { window });
+    assert.deepEqual(await cancelled(CHANNELS.PRINT_RESULTS, fromApp), { saved: false });
+    assert.equal(printed, 0, 'a cancelled dialog prints nothing');
+    assert.deepEqual(await readdir(folder), []);
+
+    const chosen = path.join(folder, 'results.pdf');
+    const saving = fakeBridge(folder, { dialogResult: { canceled: false, filePath: chosen }, window });
+    // Anything the page tries to send along is ignored.
+    assert.deepEqual(await saving(CHANNELS.PRINT_RESULTS, fromApp, '<script>'), { saved: true, fileName: 'results.pdf' });
+    assert.equal(await readFile(chosen, 'utf-8'), '%PDF-1.4 results');
   });
 });
 

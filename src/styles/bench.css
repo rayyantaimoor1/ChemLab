@@ -180,6 +180,7 @@ button {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
+summary:focus-visible,
 [tabindex]:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
@@ -5203,4 +5204,366 @@ html.reduce-motion .endpoint-flash {
 .notebook-entry {
   content-visibility: auto;
   contain-intrinsic-size: auto 90px;
+}
+
+/* ------------------------------------------------------------------ *
+ * Stage 2.9.1: the practical exam.
+ * ------------------------------------------------------------------ */
+
+/* The guided bar's "Exam" switch, for the next experiment started. */
+.guided-bar__exam {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  font-size: 13.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.guided-stepcard__hand-in {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--ink);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-sm);
+}
+
+/* "Which of these did you see?" - one per observation step done. */
+.guided-stepcard__question {
+  margin: 8px 16px 10px;
+  padding: 8px 10px 6px;
+  border: 1.5px solid var(--ink-18);
+  border-radius: var(--radius-sm);
+}
+
+.guided-stepcard__question legend {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.guided-stepcard__choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.guided-stepcard__choice input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+}
+
+/* A notebook line held back until the exam is handed in. */
+.notebook-entry__held {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--ink-70);
+}
+
+/* The marks, on the summary. */
+.exam-marks {
+  margin: 0 0 16px;
+}
+
+.exam-marks__total {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-weight: 700;
+  border-left: 3px solid var(--ink);
+  background: #FFFFFF;
+}
+
+.exam-marks__total--pass {
+  background: rgba(39, 174, 96, 0.16);
+  border-left-color: #27AE60;
+}
+
+.exam-marks__total--fail {
+  background: rgba(230, 126, 34, 0.14);
+  border-left-color: #B35C00;
+}
+
+.exam-marks__heading {
+  margin: 12px 0 4px;
+  font-size: 14px;
+}
+
+.exam-marks__lines {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ *
+ * Stage 2.9.3: the Teacher menu, projector mode and lock steps.
+ * ------------------------------------------------------------------ */
+
+.topbar__teacher {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  border-right: 1px solid var(--ink-18);
+}
+
+.topbar__teacher > summary {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+  outline-offset: -4px;
+}
+
+.topbar__teacher > summary::-webkit-details-marker {
+  display: none;
+}
+
+.topbar__teacher > summary::after {
+  content: '▾';
+  margin-left: 6px;
+  font-size: 11px;
+}
+
+.teacher-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 290px;
+  padding: 6px 0;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1.5px solid var(--ink-45, rgba(22, 26, 25, 0.4));
+  border-radius: var(--radius-sm);
+}
+
+.teacher-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Projector mode: everything larger, the notebook folded away. 1.15
+   keeps the bench big enough to work on at 1366×768; the step itself is
+   set much larger below. The top bar drops what the step card already
+   shows, so it stays one row. */
+html.projector {
+  zoom: 1.15;
+}
+
+html.projector .topbar__brand-name,
+html.projector .guided-bar__mode-group,
+html.projector .guided-bar__leave {
+  display: none;
+}
+
+html.projector:not(.notebook-open) #notebook {
+  display: none;
+}
+
+html.projector .guided-stepcard__instruction {
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.bench-notebook-toggle {
+  position: absolute;
+  top: 0;
+  right: 72px;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--panel-90);
+  border: none;
+  border-left: 1px solid var(--glass-16);
+}
+
+/* Lock steps: a finished step waiting for the teacher. */
+.guided-stepcard__next {
+  min-height: 40px;
+  margin: 0 16px 12px;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--ink);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-sm);
+}
+
+/* ------------------------------------------------------------------ *
+ * Stage 2.9.4: the results page saved as a PDF. The main process prints
+ * the window as it stands; these rules leave only the results on paper.
+ * ------------------------------------------------------------------ */
+
+.guided-summary-panel__paper-head {
+  display: none;
+}
+
+.guided-summary-panel__print-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.guided-summary-panel__print {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.guided-summary-panel__print-status {
+  font-size: 13.5px;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  html.projector {
+    zoom: 1;
+  }
+
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #FFFFFF;
+  }
+
+  body > *:not(#guided-summary) {
+    display: none !important;
+  }
+
+  .guided-summary-overlay {
+    position: static;
+    display: block;
+    padding: 0;
+  }
+
+  .guided-summary-backdrop,
+  .guided-summary-panel__close,
+  .guided-summary-panel__print-row {
+    display: none;
+  }
+
+  .guided-summary-panel {
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background: #FFFFFF;
+    border: none;
+    box-shadow: none;
+  }
+
+  .guided-summary-panel__paper-head {
+    display: block;
+    margin: 0 0 12px;
+    font-size: 12px;
+  }
+
+  .exam-marks,
+  .guided-summary-panel__column,
+  .guided-summary-panel__viva-question {
+    break-inside: avoid;
+  }
+}
+
+/* Stage 2.9.2: viva questions on the results page, not marked. */
+.guided-viva {
+  margin: 18px 0 4px;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--ink-18);
+}
+
+.guided-viva__title {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.guided-summary-panel__viva-question {
+  margin: 0 0 12px;
+  padding: 8px 12px 10px;
+  border: 1px solid var(--ink-18);
+  border-radius: var(--radius-sm);
+}
+
+.guided-summary-panel__viva-question > legend {
+  padding: 0 4px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.guided-viva__choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.guided-viva__verdict {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+}
+
+.guided-viva__verdict:empty {
+  display: none;
+}
+
+.guided-viva__verdict--ok {
+  padding: 6px 10px;
+  background: rgba(46, 125, 50, 0.12);
+}
+
+.guided-viva__verdict--off {
+  padding: 6px 10px;
+  background: rgba(178, 106, 0, 0.14);
+}
+
+.guided-viva__unchecked {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ink-60);
 }

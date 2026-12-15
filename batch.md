@@ -2327,3 +2327,89 @@ how much clings to glass.
   available yet".
 - The safety check covers goggles, coat and hair only. Where none of those protects (a gas
   breathed in), the alert says a fume hood does.
+
+## 27. Viva questions and new experiments (BUILD_PHASE_2.md stage 2.9)
+
+Owner approved 2026-12-15 (`docs/STAGE_2_9_DESIGN.md`): viva questions and new experiments come
+from web pages actually opened, and each is marked `notebookChecked: false` until a person checks
+it against the Punjab/FBISE practical notebook.
+
+**How each was checked:** every intended answer was read against the page itself, not against a
+summary of it. An answer the page did not state was dropped or reworded to say only what the
+page says. All pages were opened on 2026-12-15.
+
+**Pages used:**
+- **Wikipedia:**
+  - Titration
+  - Neutralization (chemistry)
+  - Universal indicator
+  - Lead(II) iodide
+  - Reactivity series
+  - Single displacement reaction
+  - Rust
+  - Hard water
+  - Water softening
+  - Litmus
+  - Ammonia
+  - Thiocyanate
+  - Iodine–starch test
+  - Fehling's solution
+  - Reducing sugar
+  - Biuret test
+  - Soap scum
+  - Detergent
+  - Haloform reaction
+  - Iodoform
+  - Fractional distillation
+  - Azeotrope
+  - Distillation
+  - Silver chloride
+  - Amphoterism
+  - Aluminium hydroxide
+  - Cobalt(II) chloride
+  - Sodium chloride
+  - Silicon dioxide
+  - Filtration
+  - Evaporation
+  - Copper(II) oxide
+  - Copper(II) sulfate
+  - Hydrogen peroxide
+  - Catalysis
+  - Calcium hydroxide (limewater)
+  - Calcium carbonate
+  - Flame test
+  - Salt (chemistry)
+- **chemguide:**
+  - acid-base indicators
+  - iron
+  - halogenation of alkenes
+  - period 3 hydroxides
+  - ligand exchange
+  - 14-16 testing for positive ions
+  - 14-16 testing for gases
+- **Others:**
+  - Compound Interest, Golden rain
+  - LibreTexts (Los Medanos College lab manual), Buret use
+
+**Dropped or reworded because the page did not say it:**
+- **Dropped:**
+  - why a burette is rinsed (the page says what with, not why);
+  - that iron(II) gives no colour with thiocyanate;
+  - that starch is non-reducing;
+  - that an alkane leaves bromine water orange;
+  - that soap lathers only once the hardness is used up;
+  - which way a condenser's water flows;
+  - that the blue of copper sulfate fades as zinc takes the copper.
+- **Reworded:**
+  - rust is "a mixture of iron oxides";
+  - sand is "very poorly soluble", not insoluble;
+  - iron is "relatively unaffected" by dry oxygen.
+
+**Pages that could not be used:**
+- Save My Exams revision notes (the article text did not come through).
+- University of Oregon CIDER (it redirected to a different page).
+- Two chemguide 14-16 pages, on alkenes and on metals with acids (the fetch was refused).
+
+**New experiments:** five, built only from reactions already in reactions.json, so no new
+chemistry entered the data. Their theory and viva rest on the pages above, and their reactions
+on the sources those rules already carry.

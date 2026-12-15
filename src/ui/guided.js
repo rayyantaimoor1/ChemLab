@@ -39,6 +39,7 @@
 import { engine } from '../core/engine.js';
 // The bar and step card keep the keyboard's place when redrawn (UI.10.3).
 import { keepFocus } from './keep-focus.js';
+import { printResultsPdf } from './notebook-storage.js';
 
 /** "temperatureRiseC" -> "Temperature rise c", "endpointPH" -> "Endpoint pH".
  *  Purely cosmetic, data-driven - "pH" keeps the capital H used everywhere
@@ -95,7 +96,8 @@ export function mountGuidedBar({ root, getState, dispatch, subscribe }) {
     modeCaption.textContent = 'MODE';
     const modeValue = document.createElement('span');
     modeValue.className = 'guided-bar__mode-value';
-    modeValue.textContent = isGuided ? 'Guided' : 'Free Lab';
+    const examOn = isGuided && !!state.guided.exam;
+    modeValue.textContent = examOn ? 'Exam' : isGuided ? 'Guided' : 'Free Lab';
     modeGroup.append(modeCaption, modeValue);
     root.appendChild(modeGroup);
 
@@ -116,6 +118,9 @@ export function mountGuidedBar({ root, getState, dispatch, subscribe }) {
     }
 
     picker.value = isGuided ? state.guided.experimentId : '';
+    // An exam under way is handed in, not swapped for another (stage 2.9.1).
+    picker.disabled = !!state.examRunning;
+    if (state.examRunning) picker.title = 'Hand in the exam first';
 
     picker.addEventListener('change', () => {
       if (picker.value === '') {
@@ -127,7 +132,22 @@ export function mountGuidedBar({ root, getState, dispatch, subscribe }) {
 
     root.appendChild(picker);
 
-    if (isGuided) {
+    // The practical exam (stage 2.9.1): no hints, no undo, and a score. It
+    // applies when the next experiment starts, so it is offered in Free Lab,
+    // where it takes the place of the Leave button and the bar keeps its width.
+    if (!isGuided) {
+      const examLabel = document.createElement('label');
+      examLabel.className = 'guided-bar__exam';
+      examLabel.title = 'Practical exam: no hints and no undo, marked out of 30 when you hand in';
+      const examBox = document.createElement('input');
+      examBox.type = 'checkbox';
+      examBox.checked = !!state.examChosen;
+      examBox.addEventListener('change', () => dispatch.setExamChoice(examBox.checked));
+      examLabel.append(examBox, document.createTextNode(' Exam'));
+      root.appendChild(examLabel);
+    }
+
+    if (isGuided && !state.examRunning) {
       const leaveButton = document.createElement('button');
       leaveButton.type = 'button';
       leaveButton.className = 'guided-bar__leave';
@@ -185,7 +205,15 @@ export function mountGuidedStepCard({ root, getState, dispatch, subscribe }) {
 
     // Nothing to show in Free Lab, and nothing to show once the experiment
     // is complete - the completion summary takes over at that point.
-    if (state.mode !== 'guided' || !state.guided || state.guided.status !== 'in_progress') {
+    // An exam stays on screen after its last step until it is handed in,
+    // so the last observation question can still be answered (2.9.1).
+    const examWaiting = state.guided?.exam && !state.guided.exam.handedIn;
+    // So does a step the class has not moved on from yet (lock steps, 2.9.3).
+    if (state.mode !== 'guided' || !state.guided || (state.guided.status !== 'in_progress' && !examWaiting && !state.guided.waitingForNext)) {
+      root.hidden = true;
+      return;
+    }
+    if (state.guided.exam?.handedIn) {
       root.hidden = true;
       return;
     }
@@ -211,7 +239,11 @@ export function mountGuidedStepCard({ root, getState, dispatch, subscribe }) {
     heading.className = 'guided-stepcard__heading';
     const progressText = document.createElement('span');
     progressText.className = 'guided-stepcard__progress';
-    progressText.textContent = `STEP ${guided.stepIndex + 1} / ${guided.totalSteps}`;
+    // With lock steps on, the card shows the step the class is on (2.9.3).
+    const shownIndex = guided.shownStepIndex ?? guided.stepIndex;
+    const waiting = !!guided.waitingForNext;
+    const finished = guided.status !== 'in_progress' && !waiting;
+    progressText.textContent = `${guided.exam ? 'EXAM · ' : ''}${finished ? `ALL ${guided.totalSteps} STEPS DONE` : `STEP ${shownIndex + 1} / ${guided.totalSteps}`}`;
     const titleText = document.createElement('span');
     titleText.className = 'guided-stepcard__title';
     titleText.textContent = guided.title;
@@ -221,7 +253,7 @@ export function mountGuidedStepCard({ root, getState, dispatch, subscribe }) {
     const headerControls = document.createElement('div');
     headerControls.className = 'guided-stepcard__header-controls';
 
-    if (guided.hint) {
+    if (guided.hint && !waiting) {
       const hintToggle = document.createElement('button');
       hintToggle.type = 'button';
       hintToggle.className = 'guided-stepcard__hint-toggle';
@@ -233,13 +265,26 @@ export function mountGuidedStepCard({ root, getState, dispatch, subscribe }) {
       headerControls.appendChild(hintToggle);
     }
 
-    const leaveButton = document.createElement('button');
-    leaveButton.type = 'button';
-    leaveButton.className = 'guided-stepcard__leave';
-    leaveButton.textContent = '×';
-    leaveButton.setAttribute('aria-label', 'Leave guided mode');
-    leaveButton.addEventListener('click', () => dispatch.stopExperiment());
-    headerControls.appendChild(leaveButton);
+    if (guided.exam) {
+      // An exam ends by handing it in, finished or not.
+      const handIn = document.createElement('button');
+      handIn.type = 'button';
+      handIn.className = 'guided-stepcard__hand-in';
+      handIn.textContent = 'Hand in';
+      handIn.title = finished ? 'Hand in the exam and see your marks' : 'Hand in now: steps not done score nothing';
+      handIn.addEventListener('click', () => {
+        if (finished || window.confirm('Hand in now? Steps you have not done score nothing.')) dispatch.handInExam();
+      });
+      headerControls.appendChild(handIn);
+    } else {
+      const leaveButton = document.createElement('button');
+      leaveButton.type = 'button';
+      leaveButton.className = 'guided-stepcard__leave';
+      leaveButton.textContent = '×';
+      leaveButton.setAttribute('aria-label', 'Leave guided mode');
+      leaveButton.addEventListener('click', () => dispatch.stopExperiment());
+      headerControls.appendChild(leaveButton);
+    }
 
     header.appendChild(headerControls);
     card.appendChild(header);
@@ -252,20 +297,39 @@ export function mountGuidedStepCard({ root, getState, dispatch, subscribe }) {
     pips.setAttribute('role', 'progressbar');
     pips.setAttribute('aria-valuemin', '0');
     pips.setAttribute('aria-valuemax', String(guided.totalSteps));
-    pips.setAttribute('aria-valuenow', String(guided.stepIndex));
+    pips.setAttribute('aria-valuenow', String(shownIndex));
     for (let i = 0; i < guided.totalSteps; i += 1) {
       const pip = document.createElement('span');
       pip.className = 'guided-progress__pip';
-      if (i < guided.stepIndex) pip.classList.add('guided-progress__pip--done');
-      else if (i === guided.stepIndex) pip.classList.add('guided-progress__pip--current');
+      if (i < shownIndex || (waiting && i === shownIndex)) pip.classList.add('guided-progress__pip--done');
+      else if (i === shownIndex) pip.classList.add('guided-progress__pip--current');
       pips.appendChild(pip);
     }
     card.appendChild(pips);
 
     const instruction = document.createElement('p');
     instruction.className = 'guided-stepcard__instruction';
-    instruction.textContent = guided.instruction;
+    instruction.textContent = finished
+      ? 'Every step is done. Answer the observation questions below, then hand in.'
+      : guided.shownInstruction ?? guided.instruction;
     card.appendChild(instruction);
+
+    // Lock steps: the step is done, and the class moves on when the teacher
+    // says so (stage 2.9.3).
+    if (waiting) {
+      const done = document.createElement('p');
+      done.className = 'guided-stepcard__feedback guided-stepcard__feedback--ok';
+      done.textContent = `Step ${shownIndex + 1} done. Press Next step when the class is ready.`;
+      card.appendChild(done);
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'guided-stepcard__next';
+      next.textContent = 'Next step';
+      next.addEventListener('click', () => dispatch.nextShownStep());
+      card.appendChild(next);
+      root.appendChild(card);
+      return;
+    }
 
     if (guided.hint && hintOpen) {
       const hintText = document.createElement('p');
@@ -277,7 +341,13 @@ export function mountGuidedStepCard({ root, getState, dispatch, subscribe }) {
     // A step that asks for the student's own calculated answer (stage
     // 2.2.5): a number box and a button. The runner compares the answer
     // with the true value and the notebook says how close it was.
-    if (guided.stepType === 'enterResult') card.appendChild(answerForm(guided.resultUnit));
+    if (!finished && guided.stepType === 'enterResult') card.appendChild(answerForm(guided.resultUnit));
+
+    // The exam's observation questions, one for each observation step done
+    // so far (stage 2.9.1). An answer can be changed until hand-in.
+    if (guided.exam) {
+      for (const question of guided.exam.questions) card.appendChild(observationQuestion(question));
+    }
 
     if (guided.feedback) {
       const onTrack = ON_TRACK_JUDGEMENTS.has(guided.feedback.judgement);
@@ -288,6 +358,27 @@ export function mountGuidedStepCard({ root, getState, dispatch, subscribe }) {
     }
 
     root.appendChild(card);
+  }
+
+  /** "Which of these did you see?" for one observation step. */
+  function observationQuestion(question) {
+    const fieldset = document.createElement('fieldset');
+    fieldset.className = 'guided-stepcard__question';
+    const legend = document.createElement('legend');
+    legend.textContent = `Step ${question.n}: which of these did you see?`;
+    fieldset.appendChild(legend);
+    question.statements.forEach((statement, index) => {
+      const label = document.createElement('label');
+      label.className = 'guided-stepcard__choice';
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = `exam-step-${question.n}`;
+      radio.checked = question.picked === index;
+      radio.addEventListener('change', () => dispatch.chooseObservation(question.stepIndex, index));
+      label.append(radio, document.createTextNode(` ${statement}`));
+      fieldset.appendChild(label);
+    });
+    return fieldset;
   }
 
   /** The answer box for an enterResult step. */
@@ -359,13 +450,38 @@ function describeContainer(container) {
  * views: backdrop click and Escape both close it, because reviewing your
  * own results is a voluntary look, not a warning that can be missed.
  */
+/** The marks of a handed-in exam: the total, then each section's lines. */
+function examMarks(marks) {
+  const block = document.createElement('section');
+  block.className = 'exam-marks';
+  const total = document.createElement('p');
+  total.className = `exam-marks__total exam-marks__total--${marks.passed ? 'pass' : 'fail'}`;
+  total.textContent = `${marks.total} out of ${marks.outOf}: ${marks.passed ? 'a pass' : 'not yet a pass'} (the pass mark is ${marks.passMark}).`;
+  block.appendChild(total);
+  for (const section of marks.sections) {
+    const heading = document.createElement('h3');
+    heading.className = 'exam-marks__heading';
+    heading.textContent = `${section.title}: ${section.got} of ${section.of}`;
+    const list = document.createElement('ul');
+    list.className = 'exam-marks__lines';
+    for (const line of section.lines) {
+      const item = document.createElement('li');
+      item.textContent = line;
+      list.appendChild(item);
+    }
+    block.append(heading, list);
+  }
+  return block;
+}
+
 export function mountGuidedSummary({ root, getState, dispatch, subscribe }) {
   let shown = false;
   let returnFocusTo = null;
 
   function render() {
     const state = getState();
-    const visible = state.mode === 'guided' && state.guided && state.guided.status === 'complete' && state.guided.summaryVisible;
+    // Shown when a run is complete, or when an exam is handed in early.
+    const visible = state.mode === 'guided' && state.guided && state.guided.summaryVisible;
 
     if (!visible) {
       if (shown) close();
@@ -436,8 +552,37 @@ export function mountGuidedSummary({ root, getState, dispatch, subscribe }) {
     const title = document.createElement('h2');
     title.id = 'guided-summary-title';
     title.className = 'guided-summary-panel__title';
-    title.textContent = `${guided.title} — complete`;
+    title.textContent = guided.exam ? `${guided.title} — practical exam` : `${guided.title} — complete`;
     panel.appendChild(title);
+
+    // Printing (stage 2.9.4). On paper the page carries the date and lines
+    // for a name and roll number, written by hand: the lab keeps no names.
+    const paperHead = document.createElement('p');
+    paperHead.className = 'guided-summary-panel__paper-head';
+    paperHead.textContent = `Virtual Chemistry Lab · ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · Name: ____________________  Roll no: __________`;
+    panel.appendChild(paperHead);
+
+    const printRow = document.createElement('div');
+    printRow.className = 'guided-summary-panel__print-row';
+    const printButton = document.createElement('button');
+    printButton.type = 'button';
+    printButton.className = 'guided-summary-panel__print';
+    printButton.textContent = 'Save as PDF to print';
+    const printStatus = document.createElement('span');
+    printStatus.className = 'guided-summary-panel__print-status';
+    printStatus.setAttribute('role', 'status');
+    printButton.addEventListener('click', async () => {
+      printButton.disabled = true;
+      printStatus.textContent = 'Saving…';
+      const message = await printResultsPdf();
+      printStatus.textContent = message ?? '';
+      printButton.disabled = false;
+    });
+    printRow.append(printButton, printStatus);
+    panel.appendChild(printRow);
+
+    // The exam's marks, each with its reason (stage 2.9.1).
+    if (guided.exam?.marks) panel.appendChild(examMarks(guided.exam.marks));
 
     // The student's own answer and how close it came (stage 2.2.5) - the
     // one thing here that IS checked, against the true value. First, so it
@@ -511,11 +656,16 @@ export function mountGuidedSummary({ root, getState, dispatch, subscribe }) {
 
     panel.appendChild(columns);
 
+    // The viva (stage 2.9.2): after the result, and not scored.
+    if (guided.viva?.length) panel.appendChild(vivaSection(guided.viva));
+
     // A human — student or teacher — makes the actual comparison; see the
     // file header on why nothing here computes a verdict.
     const note = document.createElement('p');
     note.className = 'guided-summary-panel__note';
-    note.textContent = guided.result
+    note.textContent = guided.exam?.marks
+      ? 'Apart from the marks above, compare the two columns yourself.'
+      : guided.result
       ? 'Apart from your answer above, compare the two columns yourself - nothing else here is marked.'
       : 'Compare the two columns yourself - nothing here is auto-marked.';
     panel.appendChild(note);
@@ -529,6 +679,63 @@ export function mountGuidedSummary({ root, getState, dispatch, subscribe }) {
   render();
 
   return { render };
+}
+
+/**
+ * The viva questions on the results page (BUILD_PHASE_2.md 2.9.2): the
+ * questions an examiner asks at the practical, each with curated choices.
+ * Picking one shows whether it was right and the sourced explanation. None
+ * of it is scored, and the page says when a question has not yet been
+ * checked against the printed practical notebook.
+ */
+function vivaSection(viva) {
+  const section = document.createElement('section');
+  section.className = 'guided-viva';
+
+  const heading = document.createElement('h3');
+  heading.className = 'guided-viva__title';
+  heading.textContent = 'Viva questions (not marked)';
+  section.appendChild(heading);
+
+  viva.forEach((q, index) => {
+    const fieldset = document.createElement('fieldset');
+    fieldset.className = 'guided-summary-panel__viva-question';
+    const legend = document.createElement('legend');
+    legend.textContent = `${index + 1}. ${q.question}`;
+    fieldset.appendChild(legend);
+
+    const verdict = document.createElement('p');
+    verdict.className = 'guided-viva__verdict';
+    verdict.setAttribute('role', 'status');
+
+    q.choices.forEach((choice) => {
+      const label = document.createElement('label');
+      label.className = 'guided-viva__choice';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = `viva-${index}`;
+      input.value = choice;
+      input.addEventListener('change', () => {
+        const right = choice === q.answer;
+        verdict.className = `guided-viva__verdict guided-viva__verdict--${right ? 'ok' : 'off'}`;
+        verdict.textContent = right
+          ? `Right. ${q.explanation}`
+          : `Not quite: the answer is "${q.answer}". ${q.explanation}`;
+      });
+      label.append(input, ` ${choice}`);
+      fieldset.appendChild(label);
+    });
+    fieldset.appendChild(verdict);
+
+    if (q.notebookChecked === false) {
+      const note = document.createElement('p');
+      note.className = 'guided-viva__unchecked';
+      note.textContent = 'Not yet checked against the Punjab/FBISE practical notebook.';
+      fieldset.appendChild(note);
+    }
+    section.appendChild(fieldset);
+  });
+  return section;
 }
 
 export default { mountGuidedBar, mountGuidedStepCard, mountGuidedSummary };

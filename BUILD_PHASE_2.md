@@ -755,6 +755,24 @@ board practical exam will assess them, and teachers need a mode for a projector.
 ✅ **Check:** a teacher runs a whole class period in projector mode; a student completes a scored
 practical-exam run and prints the result.
 
+> **Done (2026-12-15), with the class period left to the owner.** The design and the owner's five
+> decisions are in `docs/STAGE_2_9_DESIGN.md`.
+> - **2.9.1:** an "Exam" switch on the guided bar starts any experiment as a practical exam: no
+>   hints, no undo, no Reset, neutral feedback, and the notebook shows only what was done until
+>   hand-in. The marks are out of 30 (`src/core/exam.js`). Observations are marked by picking from
+>   curated statements, set by an `observe` field on 30 observation steps.
+> - **2.9.2:** 64 viva questions across all 22 experiments, plus 14 for the five new ones. They
+>   are multiple choice, follow the result and are not scored. Each has a web source opened on
+>   2026-12-15, and every one says it is not yet checked against the practical notebook.
+> - **2.9.3:** a Teacher menu with projector mode (larger, notebook folded away, the step in large
+>   type) and lock steps (a finished step waits for the teacher's Next step).
+> - **2.9.4:** the result page saves as an A4 PDF through a sixth bridge function, `printResults`.
+> - **2.9.5:** five new experiments: preparing and testing hydrogen, oxygen and carbon dioxide;
+>   salt analysis of sodium carbonate; a pure salt, sodium chloride. All use reactions already
+>   in reactions.json. The titration with a calculation already existed.
+> - **Not done here:** a whole class period in projector mode is the owner's to run. Checking the
+>   viva and the new experiments against the Punjab/FBISE practical notebook needs the book.
+
 ---
 
 ## Stage 2.10 — Field test and ship v2
@@ -798,6 +816,9 @@ Fill this in as each decision is made, then copy it into `CLAUDE.md` §8.
 | 2.6 | Technique hazards: curated rules about how something was done, shown like hazard reactions (`docs/STAGE_2_6_DESIGN.md`) | Yes (owner) | 2026-12-14 |
 | 2.6 | An unrinsed vessel keeps a small estimated trace that reacts only through reactions.json; the reactive-metal hazard is too big a piece; a held tube's mouth is the student's choice | Yes (owner) | 2026-12-14 |
 | 2.7 | Sound in the app: yes, synthesised with Web Audio rather than bundled files, off by default (decided with BUILD_UI.md UI.9) | Yes (owner) | 2026-11-21 |
+| 2.9 | Practical-exam marking scheme: out of 30, pass 33%; procedure 12, observations 9, calculation 9; viva not scored (`docs/STAGE_2_9_DESIGN.md`) | Yes (owner) | 2026-12-15 |
+| 2.9 | Exam observations are marked by picking from curated statements; "lock steps" means the teacher moves the step on; viva questions and new experiments are sourced from web pages and await a check against the practical notebook | Yes (owner) | 2026-12-15 |
+| 2.9 | During an exam the notebook shows only what was done, and Compare with reference waits, until the exam is handed in | Yes (owner) | 2026-12-15 |
 
 ---
 

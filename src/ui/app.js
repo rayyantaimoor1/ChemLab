@@ -27,6 +27,7 @@ import { createActions } from '../core/actions.js';
 import { createNotebook } from '../core/notebook.js';
 import { createTools } from '../core/tools.js';
 import { createExperimentRunner, STATUS as EXPERIMENT_STATUS } from '../core/experiments.js';
+import { observationChoices, createExamSheet } from '../core/exam.js';
 import { mountShelf } from './shelf.js';
 import { mountBench } from './bench.js';
 import { mountPanels, mountHazardAlert, mountPropertiesCard, notebookTagLabel } from './panels.js';
@@ -1185,6 +1186,55 @@ let guidedFeedback = null;
 // the same "which overlay is open" pattern viewingChemicalId etc. use above.
 let guidedSummaryDismissed = false;
 
+/* ------------------------------------------------------------------ *
+ * The practical exam (BUILD_PHASE_2.md stage 2.9.1, docs/STAGE_2_9_DESIGN.md).
+ *
+ * An exam is a guided run with no hints, no undo and a score. exam.js holds
+ * the owner-approved marking; this is its record for the run in progress.
+ * While it runs, the notebook shows only what was DONE - every line is still
+ * recorded, but what was SEEN waits until the student hands in, or the
+ * observation choices would be answered by reading the notebook (owner's
+ * decision, 2026-12-15).
+ * ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ *
+ * Projector mode and lock steps (BUILD_PHASE_2.md stage 2.9.3).
+ *
+ * Projector mode is kept on the PC like the safety check: the projector PC
+ * stays a projector PC. Lock steps is for one lesson, so it starts off.
+ * With it on, a finished step does not move on by itself: the step card
+ * keeps showing it, marked done, until the teacher presses Next step, so a
+ * class working along on paper is not left behind. The run itself is not
+ * held back - the runner has already moved on - only what is shown.
+ * ------------------------------------------------------------------ */
+const PROJECTOR_KEY = 'chemlab.projector';
+function savedProjector() {
+  try {
+    return globalThis.localStorage?.getItem(PROJECTOR_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+let projectorOn = savedProjector();
+let lockSteps = false;
+let notebookOpen = false; // the folded notebook, opened in projector mode
+let shownStepIndex = 0; // with lock steps on: the step the class is on
+
+function applyProjector() {
+  document.documentElement.classList.toggle('projector', projectorOn);
+  document.documentElement.classList.toggle('notebook-open', notebookOpen);
+}
+applyProjector();
+
+let examChosen = false; // the guided bar's "Practical exam" switch, for the next start
+let exam = null; // { sheet, firstEntryId, handedIn, marks } while an exam is on
+
+const examRunning = () => !!exam && !exam.handedIn;
+
+/** The first sentence of a notebook line: what was done, not what was seen. */
+function firstSentence(text) {
+  return String(text || '').match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+}
+
 /**
  * Notes which vessel just ran a reaction worth animating.
  *
@@ -1227,7 +1277,7 @@ function notify() {
   for (const listener of listeners) listener();
 }
 
-// The six dispatch names a guided experiment's requiredAction can name (see
+// The dispatch names a guided experiment's requiredAction can name (see
 // experiments.json / experiments.js). Only these are ever handed to the
 // runner - things like selectTool or viewProperties are interface state
 // with nothing for a step to validate.
@@ -1235,7 +1285,9 @@ const GUIDED_ACTION_NAMES = new Set(['addChemical', 'pour', 'setHeat', 'setPower
   // Separations (stage 2.4).
   'filter', 'fitCondenser', 'runOff',
   // A reading typed in the close look (stage 2.5).
-  'readScale']);
+  'readScale',
+  // A delivery tube into another vessel, for the gas experiments (stage 2.9.5).
+  'fitDeliveryTube']);
 
 /**
  * Rebuilds the { action, ... } shape experiments.js expects, straight from
@@ -1270,6 +1322,9 @@ function guidedPayload(actionName, args, result = null) {
       return { action: 'fitCondenser', containerId: args[0], toId: args[1] };
     case 'runOff':
       return { action: 'runOff', containerId: args[0], toId: args[1], amountMl: args[2] };
+    // The vessel the gas is made in, with the tube leading to toId.
+    case 'fitDeliveryTube':
+      return { action: 'fitDeliveryTube', containerId: args[0], toId: args[1] };
     // A reading the student typed (stage 2.5): the runner needs how it
     // compared and where the titration stood, which only the result has.
     case 'readScale':
@@ -1364,10 +1419,24 @@ function wrap(fn, actionName = null, traceName = actionName) {
         }
       }
     }
+    // A technique hazard during an exam costs a mark (stage 2.9.1).
+    if (examRunning() && result?.hazard?.technique) exam.sheet.noteHazard(result.hazard);
     if (actionName && GUIDED_ACTION_NAMES.has(actionName) && experimentRunner.isRunning()) {
       const payload = guidedPayload(actionName, args, result);
+      const stepBefore = experimentRunner.getState().stepIndex;
       const judged = experimentRunner.recordAction(payload);
-      guidedFeedback = { judgement: judged.judgement, message: judged.message, hint: judged.hint };
+      if (examRunning()) {
+        exam.sheet.noteJudgement(stepBefore, judged.judgement);
+        if (payload.action === 'enterReading') exam.sheet.noteReading(payload.reading);
+        if (payload.action === 'enterResult') exam.sheet.noteResult(experimentRunner.getState().result);
+        // No explanations and no hints in an exam: only whether the step is done.
+        const stepN = stepBefore + 1;
+        guidedFeedback = judged.judgement === 'correct'
+          ? { judgement: 'correct', message: `Step ${stepN} done.`, hint: null }
+          : { judgement: 'wrong', message: `That does not complete step ${stepN}.`, hint: null };
+      } else {
+        guidedFeedback = { judgement: judged.judgement, message: judged.message, hint: judged.hint };
+      }
     }
     // A tick of gas leaving a vessel with nothing new to say redraws
     // nothing: gas can take minutes to leave, and the screen only changes
@@ -1481,12 +1550,15 @@ function guidedStateFor() {
     experimentId: runnerState.experimentId,
     stepIndex: runnerState.stepIndex,
     instruction: runnerState.instruction,
-    hint: runnerState.hint,
+    hint: exam ? null : runnerState.hint,
     title: runnerState.title,
     totalSteps: runnerState.totalSteps,
     objective: runnerState.objective,
     status: runnerState.status,
     expectedResult: runnerState.expectedResult,
+    // The viva questions (stage 2.9.2), shown on the results page and not
+    // scored. Read straight from the curated experiment.
+    viva: experimentRunner.getExperiment(runnerState.experimentId)?.viva ?? [],
     // What the current step asks for - the step card shows an answer box
     // when it is the student's own result (stage 2.2.5).
     stepType: runnerState.step?.requiredAction?.type ?? null,
@@ -1494,7 +1566,49 @@ function guidedStateFor() {
     // The student's answer compared with the truth, once given.
     result: runnerState.result,
     feedback: guidedFeedback,
-    summaryVisible: runnerState.status === EXPERIMENT_STATUS.COMPLETE && !guidedSummaryDismissed,
+    // Lock steps (stage 2.9.3): the step the class is shown, which may be
+    // behind the one the run has reached, until the teacher presses Next.
+    ...lockedView(runnerState),
+    // An exam's summary waits for Hand in, so the last observation can
+    // still be answered; handing in early shows it too.
+    summaryVisible: !guidedSummaryDismissed && (exam
+      ? exam.handedIn
+      : runnerState.status === EXPERIMENT_STATUS.COMPLETE && !(projectorOn && lockSteps && shownStepIndex < runnerState.totalSteps)),
+    exam: exam ? examView(runnerState) : null,
+  };
+}
+
+/** The step shown with lock steps on, and whether it waits for Next. */
+function lockedView(runnerState) {
+  const reached = runnerState.status === EXPERIMENT_STATUS.COMPLETE ? runnerState.totalSteps : runnerState.stepIndex;
+  if (!projectorOn || !lockSteps) {
+    shownStepIndex = reached;
+    return { shownStepIndex: reached, waitingForNext: false, shownInstruction: runnerState.instruction };
+  }
+  const shown = Math.min(shownStepIndex, reached);
+  const experiment = experimentRunner.getExperiment(runnerState.experimentId);
+  return {
+    shownStepIndex: shown,
+    waitingForNext: shown < reached,
+    shownInstruction: shown < reached ? experiment.steps[shown].instruction : runnerState.instruction,
+  };
+}
+
+/** What the step card and the summary show of the exam. */
+function examView(runnerState) {
+  const experiment = experimentRunner.getExperiment(runnerState.experimentId);
+  const doneUpTo = runnerState.status === EXPERIMENT_STATUS.COMPLETE ? experiment.steps.length : runnerState.stepIndex;
+  const questions = [];
+  experiment.steps.forEach((step, index) => {
+    const choice = exam.sheet.choicesFor(index);
+    if (!choice || index >= doneUpTo) return;
+    questions.push({ stepIndex: index, n: step.n, statements: choice.statements, picked: exam.sheet.picked(index) });
+  });
+  return {
+    handedIn: exam.handedIn,
+    finished: runnerState.status === EXPERIMENT_STATUS.COMPLETE,
+    questions,
+    marks: exam.marks,
   };
 }
 
@@ -1669,12 +1783,24 @@ function getState() {
     safetyKit,
     safetyCheckOn,
     activeHazard,
-    notebook: notebook.getEntries().map((entry) => ({
-      ...entry,
-      tag: notebookTagFor(entry),
-      // Whether this line can be flagged with "This looks wrong" (2.1.4).
-      reportable: reportContextByEntry.has(entry.id),
-    })),
+    notebook: notebook.getEntries().map((entry) => {
+      const view = {
+        ...entry,
+        tag: notebookTagFor(entry),
+        // Whether this line can be flagged with "This looks wrong" (2.1.4).
+        reportable: reportContextByEntry.has(entry.id),
+      };
+      // During an exam: what was done, not what was seen (stage 2.9.1).
+      if (examRunning() && entry.id >= exam.firstEntryId) {
+        view.reportable = false;
+        if (entry.type === 'observation') view.examLocked = true;
+        else if (entry.type === 'auto' && firstSentence(entry.text) !== entry.text) {
+          view.text = firstSentence(entry.text);
+          view.examHidden = true;
+        }
+      }
+      return view;
+    }),
     // The "This looks wrong" form: which line it is open on, and what
     // happened to each report already sent ({ ok, message } per entry id).
     problemReport: {
@@ -1695,6 +1821,14 @@ function getState() {
     traceLine,
     mode: guided ? 'guided' : 'free',
     guided,
+    // The practical exam (stage 2.9.1): the switch for the next start, and
+    // whether one is under way now.
+    examChosen,
+    examRunning: examRunning(),
+    // Projector mode and lock steps (stage 2.9.3).
+    projectorOn,
+    lockSteps,
+    notebookOpen,
     // The catalogue for the topbar's Experiment picker (UI.md section 3).
     // Read-only, the same way tools.listTools() below lists what the tool
     // tray can offer without the UI inventing the list itself.
@@ -1943,7 +2077,7 @@ const dispatch = {
   fitStopper: wrap(actions.fitStopper, null, 'fitStopper'),
   // Where a test tube held in the flame points (stage 2.6.2).
   pointMouth: wrap(actions.pointMouth, null, 'pointMouth'),
-  fitDeliveryTube: wrap(actions.fitDeliveryTube, null, 'fitDeliveryTube'),
+  fitDeliveryTube: wrap(actions.fitDeliveryTube, 'fitDeliveryTube'),
   setCollection: wrap(actions.setCollection, null, 'setCollection'),
   // Called by the clock below, never by a control: a portion of each gas
   // on the move leaves by the mouth. Through wrap so a gas meeting a liquid
@@ -2066,6 +2200,9 @@ const dispatch = {
     });
   }, null, 'recordEstimate'),
   resetBench: wrap(() => {
+    // An exam cannot be started over from the bench (stage 2.9.1): the
+    // button is disabled, and this holds even if it were not.
+    if (examRunning()) return;
     resetBenchState();
     writeToNotebook({
       text: 'The bench was reset. Every vessel went back to the tray; everything above happened before the reset.',
@@ -2092,6 +2229,7 @@ const dispatch = {
   // action. panels.js asks "are you sure?" before dispatching it.
   newSession: wrap(() => {
     if (experimentRunner.isRunning()) experimentRunner.stop();
+    exam = null;
     resetBenchState();
     notebook.clear();
     notebookEntryTags.clear();
@@ -2162,10 +2300,81 @@ const dispatch = {
       if (VESSEL_TYPES[item]) addVessel(item);
       else if (EQUIPMENT_TYPES[item]) addEquipment(item);
     }
+    // A practical exam starts with its own mark sheet (stage 2.9.1).
+    exam = null;
+    if (examChosen && experiment) {
+      const choices = observationChoices(experiment, engine, {
+        reactionIds: engine.getAllReactions().map((reaction) => reaction.id),
+        chemicals: engine.getAllChemicals(),
+      });
+      const entries = notebook.getEntries();
+      exam = {
+        sheet: createExamSheet(experiment, choices),
+        firstEntryId: (entries.at(-1)?.id ?? 0) + 1,
+        handedIn: false,
+        marks: null,
+      };
+    }
     experimentRunner.start(experimentId);
+    shownStepIndex = 0;
     guidedFeedback = null;
     guidedSummaryDismissed = false;
   }, null, 'startExperiment'),
+
+  // Projector mode, kept on this PC (stage 2.9.3).
+  setProjector: wrap((on) => {
+    projectorOn = !!on;
+    notebookOpen = false;
+    try {
+      globalThis.localStorage?.setItem(PROJECTOR_KEY, projectorOn ? 'on' : 'off');
+    } catch {
+      // A PC that keeps nothing starts without it next time.
+    }
+    applyProjector();
+  }, null, 'setProjector'),
+
+  setLockSteps: wrap((on) => {
+    lockSteps = !!on;
+    // Turning it on holds the class where the run is now.
+    shownStepIndex = experimentRunner.getState().stepIndex;
+  }, null, 'setLockSteps'),
+
+  // The teacher moves the class on to the next step.
+  nextShownStep: wrap(() => {
+    shownStepIndex += 1;
+  }, null, 'nextShownStep'),
+
+  toggleNotebook: wrap(() => {
+    notebookOpen = !notebookOpen;
+    applyProjector();
+  }, null, 'toggleNotebook'),
+
+  // The guided bar's "Practical exam" switch: it applies to the next start.
+  setExamChoice: wrap((on) => {
+    examChosen = !!on;
+  }, null, 'setExamChoice'),
+
+  // The statement a student picks at an observation step; it can be
+  // changed until the exam is handed in.
+  chooseObservation: wrap((stepIndex, statementIndex) => {
+    if (examRunning()) exam.sheet.choose(stepIndex, statementIndex);
+  }, null, 'chooseObservation'),
+
+  // Ends the exam, finished or not, and marks it. The notebook then shows
+  // everything it recorded.
+  handInExam: wrap(() => {
+    if (!examRunning()) return;
+    exam.marks = exam.sheet.mark();
+    exam.handedIn = true;
+    guidedSummaryDismissed = false;
+    const { total, outOf, passed } = exam.marks;
+    writeToNotebook({
+      text: `Handed in the practical exam: ${experimentRunner.getState().title}. ${total} out of ${outOf}, ${passed ? 'a pass' : 'not yet a pass'}.`,
+      containerId: null,
+      action: 'examHandedIn',
+      timestamp: Date.now(),
+    });
+  }, null, 'handInExam'),
 
   // Leaves the bench exactly as it is. Leaving guided mode is "let me
   // carry on freely from here", not "start over" - Reset stays the
@@ -2173,10 +2382,17 @@ const dispatch = {
   stopExperiment: wrap(() => {
     experimentRunner.stop();
     guidedFeedback = null;
+    exam = null;
   }, null, 'stopExperiment'),
 
   dismissGuidedSummary: wrap(() => {
     guidedSummaryDismissed = true;
+    // A handed-in exam is over: closing its results leaves guided mode.
+    if (exam?.handedIn) {
+      experimentRunner.stop();
+      exam = null;
+      guidedFeedback = null;
+    }
   }, null, 'dismissGuidedSummary'),
 
   // The apparatus tray, UI.md section 7's inventory of shelf controls. None
@@ -2481,7 +2697,14 @@ subscribe(() => {
   if (needsClock) ensureBurnerTicking();
 });
 
-document.getElementById('reset-bench').addEventListener('click', () => dispatch.resetBench());
+const resetBenchButton = document.getElementById('reset-bench');
+resetBenchButton.addEventListener('click', () => dispatch.resetBench());
+// No starting over in the middle of a practical exam (stage 2.9.1).
+subscribe(() => {
+  const locked = getState().examRunning;
+  resetBenchButton.disabled = locked;
+  resetBenchButton.title = locked ? 'A practical exam cannot be reset: hand it in first' : '';
+});
 
 // Undo (stage 2.6.4): the button and Ctrl+Z, Free Lab only.
 const undoButton = document.getElementById('undo-step');
@@ -2503,6 +2726,33 @@ document.addEventListener('keydown', (event) => {
 
 // The safety check (stage 2.6.3): the teacher's switch, and the check
 // itself when the lab opens.
+const projectorCheckbox = document.getElementById('projector-on');
+const lockStepsCheckbox = document.getElementById('lock-steps');
+const notebookToggle = document.getElementById('notebook-toggle');
+projectorCheckbox.addEventListener('change', (event) => dispatch.setProjector(event.target.checked));
+lockStepsCheckbox.addEventListener('change', (event) => dispatch.setLockSteps(event.target.checked));
+notebookToggle.addEventListener('click', () => dispatch.toggleNotebook());
+subscribe(() => {
+  const state = getState();
+  projectorCheckbox.checked = state.projectorOn;
+  lockStepsCheckbox.checked = state.lockSteps;
+  // Lock steps only means something on the projector.
+  lockStepsCheckbox.disabled = !state.projectorOn;
+  notebookToggle.hidden = !state.projectorOn;
+  notebookToggle.textContent = state.notebookOpen ? 'Hide notebook' : 'Show notebook';
+});
+// The Teacher menu closes when the page is clicked elsewhere or Escape is pressed.
+const teacherMenu = document.getElementById('teacher-menu');
+document.addEventListener('click', (event) => {
+  if (teacherMenu.open && !teacherMenu.contains(event.target)) teacherMenu.open = false;
+});
+teacherMenu.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && teacherMenu.open) {
+    teacherMenu.open = false;
+    teacherMenu.querySelector('summary').focus();
+  }
+});
+
 const safetyCheckbox = document.getElementById('safety-check-on');
 safetyCheckbox.addEventListener('change', (event) => dispatch.setSafetyCheck(event.target.checked));
 subscribe(() => {

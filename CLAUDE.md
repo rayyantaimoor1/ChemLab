@@ -78,7 +78,7 @@ chemlab/
 ├── package.json
 ├── main.js                   ← Electron main process (window, menu, file paths)
 ├── main/                     ← main-process helpers: IPC switchboard, argument checks, file writing, the menu and Help > About (about.js)
-├── preload.cjs               ← contextBridge (5 functions on window.chemlab); sandboxed renderer
+├── preload.cjs               ← contextBridge (6 functions on window.chemlab); sandboxed renderer
 ├── src/
 │   ├── index.html
 │   ├── core/                 ← PURE LOGIC. No DOM access anywhere in this folder.
@@ -91,6 +91,7 @@ chemlab/
 │   │   ├── precision.js      ← what each instrument is read to, and checking a reading a student typed (2.5)
 │   │   ├── contamination.js  ← the trace an unrinsed vessel keeps (2.6)
 │   │   ├── technique.js      ← technique hazards: checks that only look at how something was done (2.6)
+│   │   ├── exam.js           ← the practical exam: observation choices and the marks out of 30 (2.9)
 │   │   ├── container.js      ← vessel state (contents, volume, temp, pH)
 │   │   ├── actions.js        ← add / pour / heat / stir / dip
 │   │   ├── tools.js          ← pH paper, thermometer, litmus, conductivity
@@ -161,6 +162,7 @@ chemlab/
 ├── docs/ui-progress/         ← before-and-after screenshots for each UI stage
 ├── docs/PROJECT_REVIEW.md    ← the Phase 10.3 review: what falls short of this spec
 ├── docs/STAGE_2_2_SCHEMA.md  ← the approved schema for amounts (stage 2.2)
+├── docs/STAGE_2_9_DESIGN.md  ← the practical exam's marking scheme, viva, projector mode and printing (stage 2.9)
 └── build/                    ← electron-builder output (gitignored)
 ```
 
@@ -528,6 +530,23 @@ Owner approved 2026-12-14, `docs/STAGE_2_6_DESIGN.md`:
   to a note when none does. The validator fails a hazard type with no entry.
 - **Undo is in Free Lab only.** Guided mode, and so stage 2.9's exam, cannot take a step back.
 
+### The practical exam and the viva — `observe` and `viva` on an experiment (stage 2.9)
+
+Owner approved 2026-12-15, `docs/STAGE_2_9_DESIGN.md`:
+
+- **The exam is marked out of 30, a pass at 10.** Procedure 12, observations 9, calculation 9
+  (with no calculation, 15 and 15). `src/core/exam.js` does the marking; it only reads.
+- **`observe` on a `recordObservation` step** names what the student should have seen:
+  `{ "reaction": id }` or `{ "chemical": id }`. In an exam the student picks it from statements
+  the notebook really writes for other reactions. Curated, never guessed: a step without
+  `observe` is recorded but not marked.
+- **During an exam the notebook holds back what was seen** until the student hands in.
+- **`viva` on an experiment** is a list of multiple-choice questions:
+  `{ question, choices, answer, explanation, sources, notebookChecked }`. `answer` is the text of
+  the right choice, each source has `covers: ["viva"]`, and `notebookChecked` stays false until
+  a person has checked the question against the printed practical notebook. Shown after the
+  result, never scored.
+
 ### Electrolysis (variant)
 
 `conditions.requiresElectricity` gates a rule on the power supply being
@@ -805,7 +824,7 @@ owner has confirmed it. Each phase must leave the app in a working state.
 >
 > Each is a one-time capability addition. Content written after each one is
 > pure JSON again.
-| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); stage 2.4 (owner approved 2026-12-14) added separations that only move substances (`separation.js`); stage 2.5 (owner approved 2026-12-14) added instrument precision and checked readings (`precision.js`), with no random variation; stage 2.6 (owner approved 2026-12-14) added traces in unrinsed glassware (`contamination.js`) and technique hazards (`technique.js`); see §5 |
+| **9** | Real UI — built by Claude Code as the UI realism track in `BUILD_UI.md` (owner's decision, 2026-11-10; replaces the Claude Design plan) | Visual redesign required no changes inside `src/core/`; the bench never disagrees with the notebook. One owner-approved exception (2026-11-20, BUILD_UI.md UI.4.5): `setHeat` can be told what is under the vessel - a burner, an ice bath, a water bath - for the notebook sentence only; nothing about the chemistry changed. Phase 2 stage 2.2.5 (owner approved 2026-12-09) added indicators and hidden unknowns to `src/core/` for the titration; stage 2.3 (owner approved 2026-12-14) added gases that leave a vessel by its mouth (`gas-transfer.js`); stage 2.4 (owner approved 2026-12-14) added separations that only move substances (`separation.js`); stage 2.5 (owner approved 2026-12-14) added instrument precision and checked readings (`precision.js`), with no random variation; stage 2.6 (owner approved 2026-12-14) added traces in unrinsed glassware (`contamination.js`) and technique hazards (`technique.js`); stage 2.9 (owner approved 2026-12-15) added the practical exam's marking (`exam.js`) and a read-only `engine.observationFor`; see §5 |
 | **10** | Packaging, installer polish, testing on target hardware | Installs and runs on a real 8 GB / i5 5th gen lab PC |
 
 ---

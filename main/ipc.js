@@ -3,7 +3,7 @@
  *
  * WHY THIS FILE EXISTS
  * The page cannot touch the disk (contextIsolation, sandbox, no Node). When
- * it needs something saved it calls one of the five functions preload.cjs
+ * it needs something saved it calls one of the six functions preload.cjs
  * puts on window.chemlab, and that arrives here as an IPC message. This file
  * is the switchboard: for each message it
  *   1. checks the message really came from the app's own page (not some
@@ -111,6 +111,28 @@ export function registerBridge({
     await storage.writeExport(filePath, content);
     // Only the file's name goes back to the page, for a "Saved as ..."
     // message. The page has no use for the full path on disk.
+    return { saved: true, fileName: path.basename(filePath) };
+  });
+
+  // Printing the results page (BUILD_PHASE_2.md 2.9.4). The page sends
+  // nothing at all - not even the text - so there is nothing to check: the
+  // main process prints the window as it is, and the page's print styles
+  // leave only the results showing. Asks where first, so a cancelled
+  // dialog prints nothing.
+  handle(CHANNELS.PRINT_RESULTS, async () => {
+    const { canceled, filePath } = await dialog.showSaveDialog(getWindow(), {
+      title: 'Save the results as a PDF',
+      defaultPath: path.join(getDocumentsFolder(), `ChemLab results ${todayStamp(now)}.pdf`),
+      filters: [{ name: 'PDF document', extensions: ['pdf'] }],
+    });
+    if (canceled || !filePath) return { saved: false };
+
+    const pdf = await getWindow().webContents.printToPDF({
+      pageSize: 'A4',
+      printBackground: true,
+      margins: { marginType: 'default' },
+    });
+    await storage.writePdf(filePath, pdf);
     return { saved: true, fileName: path.basename(filePath) };
   });
 }

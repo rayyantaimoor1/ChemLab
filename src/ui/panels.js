@@ -223,7 +223,16 @@ export function mountPanels({ root, getState, dispatch, subscribe }) {
     text.textContent = entry.text;
     li.appendChild(text);
 
-    if (entry.type === 'observation') {
+    // During a practical exam the notebook keeps what was seen until the
+    // exam is handed in (stage 2.9.1): the line is recorded, not shown.
+    if (entry.examHidden) {
+      const held = document.createElement('p');
+      held.className = 'notebook-entry__held';
+      held.textContent = 'What was seen is shown when you hand in.';
+      li.appendChild(held);
+    }
+
+    if (entry.type === 'observation' && !entry.examLocked) {
       li.appendChild(renderComparison(entry));
     }
 

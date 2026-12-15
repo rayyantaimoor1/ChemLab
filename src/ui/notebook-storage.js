@@ -115,6 +115,22 @@ export async function exportNotebookText(text) {
 }
 
 /**
+ * Saves the results page as a PDF (BUILD_PHASE_2.md 2.9.4): the main
+ * process prints the window through the page's print styles.
+ * @returns {Promise<string|null>} a message, or null if they cancelled.
+ */
+export async function printResultsPdf() {
+  if (!bridge?.printResults) return 'Printing only works in the desktop app.';
+  try {
+    const result = await bridge.printResults();
+    return result.saved ? `Saved the results as "${result.fileName}".` : null;
+  } catch (error) {
+    console.error('Could not print the results:', error);
+    return `The results could not be saved: ${plainReason(error)}`;
+  }
+}
+
+/**
  * Sends a student's "This looks wrong" report to reports.json in the data
  * folder (BUILD_PHASE_2.md stage 2.1.4). The report itself is built in
  * app.js; main/validate.js checks every field before anything is written.

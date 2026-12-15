@@ -817,6 +817,20 @@ export function createEngine({
     getReaction: (id) => reactionsById.get(id) || null,
 
     /**
+     * What a student SEES when a rule runs, in the notebook's own words
+     * (stage 2.9.1, the practical exam's observation choices). The same
+     * sentences describeEffects writes, from the same curated effects, with
+     * the equation and the temperature left out: a temperature change is
+     * measured with a thermometer, not seen. Read-only; null for a rule
+     * that does not exist or that says nothing happens.
+     */
+    observationFor(id) {
+      const reaction = reactionsById.get(id);
+      if (!reaction || reaction.noReaction) return null;
+      return describeEffects({ ...reaction, equation: null }, colourNameFor, 0);
+    },
+
+    /**
      * Look up the curated flame colour for one element, for the flame test
      * wire in tools.js. Returns null for anything with no curated entry -
      * most cations give no flame colour at all, and inventing one would be

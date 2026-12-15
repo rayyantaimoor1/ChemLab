@@ -19,6 +19,7 @@ export const CHANNELS = Object.freeze({
   LOG_UNKNOWN: 'chemlab:unknown-log',
   EXPORT_NOTEBOOK: 'chemlab:notebook-export',
   REPORT_PROBLEM: 'chemlab:problem-report',
+  PRINT_RESULTS: 'chemlab:results-print',
 });
 
 export default CHANNELS;
